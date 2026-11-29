@@ -1,0 +1,9 @@
+# Gateways
+
+Gateways connect MMN to other systems. They are optional services on a **Gate** node. See the table in [`services/gateways/README.md`](https://github.com/mishmashmesh/net/blob/main/services/gateways/README.md).
+
+## Legal reminders
+
+- **Amateur bands**: no encryption, call sign identification, no commercial use. A gateway into amateur radio must be operated by a licensed amateur and must not carry paid traffic.
+- **CB and PMR446**: power and antenna limits; automated relaying may be restricted. Check national rules.
+- **SMS and internet uplinks**: operator terms and liability for public access apply.

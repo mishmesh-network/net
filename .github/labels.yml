@@ -1,0 +1,23 @@
+# Sync with https://github.com/EndBug/label-sync or the GitHub CLI.
+- { name: "type: bug",            color: "d73a4a", description: "Something is broken" }
+- { name: "type: feature",        color: "0FA3A3", description: "New capability" }
+- { name: "type: docs",           color: "64748B", description: "Documentation" }
+- { name: "type: router-report",  color: "F59E0B", description: "Information about a router model" }
+- { name: "type: hardware-report",color: "F59E0B", description: "Box, radio or field test results" }
+- { name: "type: rfc",            color: "0B1F33", description: "Protocol proposal" }
+- { name: "area: agent",          color: "1d4ed8", description: "mmn-agent (Go): role, channels, power, health" }
+- { name: "area: mesh",           color: "1d4ed8", description: "802.11s, batman-adv, Yggdrasil, addressing" }
+- { name: "area: rns",            color: "1d4ed8", description: "Reticulum configuration and bridges; extra human review" }
+- { name: "area: openwrt",        color: "1d4ed8", description: "OpenWrt feed, Box Lite, native nodes" }
+- { name: "area: lab",            color: "1d4ed8", description: "Tests, simulations, measurements" }
+- { name: "ai-assisted",          color: "c5def5", description: "Contribution made with AI assistance (see AI_POLICY.md)" }
+- { name: "area: drivers",        color: "1d4ed8", description: "Router web-UI drivers" }
+- { name: "area: gateways",       color: "1d4ed8", description: "Meshtastic, MeshCore, APRS, SMS, radio, Matrix" }
+- { name: "area: image",          color: "1d4ed8", description: "Box Pro system image" }
+- { name: "area: services",       color: "1d4ed8", description: "Portal, chat, offline knowledge" }
+- { name: "area: website",        color: "1d4ed8", description: "mishmashmesh.net" }
+- { name: "status: triage",       color: "ededed", description: "Needs a first look" }
+- { name: "status: blocked",      color: "b60205", description: "Waiting on something" }
+- { name: "good first issue",     color: "7057ff", description: "Good for newcomers" }
+- { name: "help wanted",          color: "008672", description: "Extra attention is needed" }
+- { name: "legal",                color: "5319e7", description: "Spectrum, privacy or financial regulation" }

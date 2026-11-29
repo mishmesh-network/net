@@ -1,0 +1,13 @@
+# Default owner until area maintainers are appointed.
+# Every pull request needs approval from a human code owner (see AI_POLICY.md).
+*                   @porczynski
+/docs/              @porczynski
+/agent/             @porczynski
+/drivers/           @porczynski
+/image/             @porczynski
+/openwrt-feed/      @porczynski
+/mesh/              @porczynski
+/rns/               @porczynski
+/services/          @porczynski
+/AI_POLICY.md       @porczynski
+/.github/           @porczynski

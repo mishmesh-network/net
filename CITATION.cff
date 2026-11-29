@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "MishMash Mesh (MMN)"
+message: "If you use or refer to MMN, please cite it as below."
+type: software
+authors:
+  - name: "MishMash Mesh contributors"
+repository-code: "https://github.com/mishmashmesh/net"
+url: "https://mishmashmesh.net"
+license: GPL-3.0-or-later
+version: 0.0.1
+date-released: 2026-11-28
+keywords: [mesh network, community network, wifi, reticulum, resilience]

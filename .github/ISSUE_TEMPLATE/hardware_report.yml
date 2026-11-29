@@ -1,0 +1,24 @@
+name: Hardware or field test report
+description: Share results with an MMN Box, USB WiFi adapter, antenna or a range test.
+labels: ["type: hardware-report"]
+body:
+  - type: input
+    id: box
+    attributes: { label: MMN Box hardware, placeholder: "Orange Pi Zero 3, Raspberry Pi 4, old laptop, ..." }
+    validations: { required: true }
+  - type: input
+    id: radio
+    attributes: { label: Mesh radio / USB adapter and chipset, placeholder: "Alfa AWUS036ACM (MT7612U)" }
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Distance, walls, antennas, band and channel, number of hops.
+    validations: { required: true }
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: iperf3 throughput, latency, packet loss, power draw.
+      render: text
+    validations: { required: true }

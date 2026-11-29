@@ -1,3 +1,143 @@
-# MishMash Mesh (MMN)
+<div align="center">
 
-Every router can be a bridge. Repository initialised; the project skeleton arrives in the first pull request.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mmn-logo-dark.svg">
+  <img alt="MishMash Mesh" src=".github/assets/mmn-logo-light.svg" width="460">
+</picture>
+
+### Every router can be a bridge
+
+**MishMash Mesh (MMN)** turns the millions of unused 2.4 GHz and 5 GHz WiFi routers in our drawers into an open, community-owned mesh network that keeps working when the internet and mobile networks do not.
+
+[![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-F59E0B?style=flat-square)](ROADMAP.md)
+[![Version](https://img.shields.io/github/v/release/mishmashmesh/net?include_prereleases&sort=semver&style=flat-square&color=0FA3A3)](https://github.com/mishmashmesh/net/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/mishmashmesh/net/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/mishmashmesh/net/actions/workflows/ci.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/code-GPL--3.0--or--later-0B1F33?style=flat-square)](LICENSE)
+[![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-0B1F33?style=flat-square)](LICENSE-DOCS)
+[![Conventional Commits](https://img.shields.io/badge/commits-conventional-64748B?style=flat-square)](https://www.conventionalcommits.org)
+[![SemVer](https://img.shields.io/badge/versioning-SemVer%202.0-64748B?style=flat-square)](https://semver.org)
+[![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-64748B?style=flat-square)](CODE_OF_CONDUCT.md)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-0FA3A3?style=flat-square)](CONTRIBUTING.md)
+<br>
+[![Discord](https://img.shields.io/badge/Discord-join%20chat-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/HUt8JbKnfG)
+[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?style=flat-square&logo=github)](https://github.com/orgs/mishmashmesh/discussions)
+[![Website](https://img.shields.io/badge/web-mishmashmesh.net-0FA3A3?style=flat-square)](https://www.mishmashmesh.net)
+[![YouTube](https://img.shields.io/badge/YouTube-videos-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA)
+
+[Website](https://www.mishmashmesh.net) · [YouTube](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA) · [Documentation](docs/index.md) · [Roadmap](ROADMAP.md) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/orgs/mishmashmesh/discussions) · [Wiki](https://github.com/mishmashmesh/net/wiki)
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> MMN is in the **design phase (pre-alpha)**. There is no installable release yet. This repository holds the architecture, decisions and the skeleton of the core. The best way to help today is to read the [architecture overview](docs/architecture/overview.md), join the [discussions](https://github.com/orgs/mishmashmesh/discussions) and tell us which router you have in your drawer.
+
+## Why
+
+When a flood, a blackout, a war or a simple outage takes down the internet and the cell towers, we lose contact with family, with help and with each other in an instant. At the same time, hundreds of millions of perfectly working WiFi routers sit unused after every ISP upgrade.
+
+MMN connects the two: **connectivity as a commons, built from hardware people already own.**
+
+## What MMN is (and is not)
+
+| MMN **is** | MMN **is not** |
+|---|---|
+| An **integration layer** over proven open protocols: an **IP core** ([batman-adv](https://www.open-mesh.org) over 802.11s, [Yggdrasil](https://yggdrasil-network.github.io), WireGuard) plus an optional [Reticulum](https://reticulum.network) resilience layer | Yet another network stack invented from scratch, or a fork of one |
+| A **small MMN Box** (Box Lite on OpenWrt, or Box Pro on a Raspberry Pi class computer) that turns a stock, unflashable router into a mesh access point | A firmware you must flash onto every router |
+| A network of **islands** (flat, building, village, town) that work fully **offline**, joined by bridges when possible | A promise of a global internet replacement at fibre speeds |
+| **Gateways** to Meshtastic, MeshCore, amateur radio, CB, SMS and messengers | A way around radio regulations |
+| **Open**: code, protocols, documentation and the node map | A token sale |
+
+## How it works
+
+<p align="center"><img src="docs/assets/diagrams/layers.svg" alt="MMN layers: IP as the core, Reticulum as the resilience layer" width="760"></p>
+
+```mermaid
+flowchart LR
+  subgraph Home["One home: an MMN node"]
+    R["Unused stock router<br/>(access point only)<br/>SSID: MMN-xxxx"]
+    B["MMN Box<br/>mmn-agent, Yggdrasil<br/>+ 5 GHz mesh radio"]
+    R <-- Ethernet --> B
+  end
+  P["Phone / laptop<br/>plain TCP/UDP"] -. WiFi .-> R
+  B <== "802.11s + batman-adv<br/>(island mesh)" ==> N1["Neighbour Box"]
+  B <== mesh ==> N2["Neighbour Box"]
+  N1 <-- "Bridge: WireGuard / 5 GHz PtP" --> I2["Another island"]
+  N2 -. "Reticulum LXMF over LoRa<br/>(when no IP link)" .- I3["Remote island"]
+  B --- G["Gateways on Anchors:<br/>Meshtastic · MeshCore · SMS · APRS"]
+```
+
+1. Take an unused, working router. It does **not** need internet and does **not** need to be flashed.
+2. Plug in an **MMN Box** running the MMN OS image. It configures the router through its own web interface and keeps the router password **locally**.
+3. The router broadcasts an `MMN-xxxx` hotspot; the Box links to neighbouring Boxes with its own 5 GHz radio (802.11s + batman-adv). Phones get normal IPv4/IPv6, so every app with TCP or UDP works unchanged.
+4. Anyone in range gets a local portal: chat, map, notice board, offline knowledge and gateways.
+5. Islands join into a wider network over **Yggdrasil** (IPv6 address derived from the node key): internet tunnels first, then volunteer-run 5 GHz links. Where only LoRa or radio is available, the optional **Reticulum** layer still carries messages (LXMF), with delay.
+
+Details: [architecture overview](docs/architecture/overview.md) · [node roles](docs/architecture/node-roles.md) · [addressing and transport](docs/architecture/addressing-and-transport.md) · [why IP core + Reticulum add-on](docs/architecture/reticulum.md).
+
+## Repository layout
+
+```text
+net/
+├── docs/           Documentation (MkDocs): whitepaper, architecture, ADRs, RFCs, guides
+├── agent/          mmn-agent in Go: role, channels, power, health, map, points
+├── drivers/        Router web-UI drivers (Python + Playwright), tested against recorded UIs
+├── image/          Box Pro system image (Debian/Armbian, A/B signed updates)
+├── openwrt-feed/   Packages for Box Lite and native OpenWrt nodes
+├── mesh/           Reference configs: 802.11s + batman-adv, Yggdrasil, MTU, QoS
+├── rns/            Reticulum configuration only (no Reticulum code, see AI_POLICY.md)
+├── services/       Local services: portal, chat, offline knowledge, gateways
+├── lab/            Tests, simulations, measurements
+├── wiki/           Source of the GitHub wiki
+└── .github/        Issue, PR and discussion forms, CI, funding
+```
+
+## Videos
+
+| | English | Polski |
+|---|---|---|
+| **Every router can be a bridge** (spot) | [▶ Watch](https://youtu.be/JoGBmAialQA) | [▶ Obejrzyj](https://youtu.be/2laFikocyLw) |
+| **#RouterFromTheDrawer** (Short) | [▶ Watch](https://youtube.com/shorts/bLzsqtHZfps) | [▶ Obejrzyj](https://youtube.com/shorts/Ae9AkcR2NBQ) |
+| **How MMN works: 5 steps** (explainer) | [▶ Watch](https://youtu.be/NkHircVfbcI) | [▶ Obejrzyj](https://youtu.be/98en5c_Skc4) |
+
+All videos: [MishMash Mesh on YouTube](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA).
+
+## Get involved
+
+- **Have an unused router?** Open a [router report](https://github.com/mishmashmesh/net/issues/new?template=router_report.yml). We are building the list of the 20 to 30 most common models per country.
+- **Developer (Go, Python, networking, OpenWrt)?** Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AI_POLICY.md](AI_POLICY.md), and pick an issue labelled [`good first issue`](https://github.com/mishmashmesh/net/labels/good%20first%20issue).
+- **Radio amateur, Meshtastic, MeshCore or Reticulum user?** Help design the [gateways](docs/architecture/gateways.md).
+- **Translator?** See [docs/community/translations.md](docs/community/translations.md).
+- **Municipality, fire brigade or NGO?** Write to [partners@mishmashmesh.net](mailto:partners@mishmashmesh.net).
+
+Our allies and the projects we build on are listed in [ALLIES.md](ALLIES.md).
+
+## Community
+
+| Where | What for |
+|---|---|
+| [Discord](https://discord.gg/HUt8JbKnfG) | Real-time chat, voice meet-ups, help |
+| [GitHub Discussions](https://github.com/orgs/mishmashmesh/discussions) | Ideas, proposals, Q&A, show and tell |
+| [Issues](https://github.com/mishmashmesh/net/issues) | Bugs, tasks, router and hardware reports |
+| [Wiki](https://github.com/mishmashmesh/net/wiki) | Community knowledge, field notes, local groups |
+| [mishmashmesh.net](https://www.mishmashmesh.net) ([mirror](https://mishmashmesh.pages.dev/)) | Website, news, node map (planned) |
+| [YouTube](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA) | Spots, explainers, build videos |
+| [info@mishmashmesh.net](mailto:info@mishmashmesh.net) | General contact |
+
+## Support the project
+
+MMN is community-funded and applies for public open-source grants (for example NLnet / NGI Zero). See [Sponsor](https://github.com/sponsors/mishmashmesh) and [FUNDING.yml](.github/FUNDING.yml). Money never buys influence over the protocol; see [GOVERNANCE.md](GOVERNANCE.md).
+
+## Security
+
+Please do **not** report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) and write to [security@mishmashmesh.net](mailto:security@mishmashmesh.net).
+
+## License
+
+- Code: [GNU GPL v3.0 or later](LICENSE) (proposed; Apache-2.0 is under discussion)
+- Documentation, diagrams and website text: [CC BY-SA 4.0](LICENSE-DOCS)
+- The MishMash Mesh name and logo are project trademarks; see [docs/community/brand.md](docs/community/brand.md).
+- Third-party components keep their own licences. Reticulum is an optional external dependency under the Reticulum License and is **not** included in this repository.
+
+<div align="center"><sub>Connectivity belongs to people. Let's build it together.</sub></div>

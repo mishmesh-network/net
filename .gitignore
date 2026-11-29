@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.egg-info/
+dist/
+build/
+site/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+# never commit secrets or node keys
+*.key
+*.pem
+secrets/
+image/out/
+agent/bin/
+drivers/.venv/
+.DS_Store

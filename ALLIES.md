@@ -1,0 +1,57 @@
+# Allies and upstream projects
+
+MMN does not reinvent what already works. These are the projects we build on, bridge to or learn from. Being listed does not imply endorsement by those projects.
+
+## Network core and resilience layer
+
+| Project | Role for MMN | Links |
+|---|---|---|
+| Reticulum (RNS) | Optional resilience layer (LXMF, LoRa), used **unmodified** as an external dependency; Reticulum License, not OSI; mirror only | [site](https://reticulum.network) · [repo](https://github.com/markqvist/Reticulum) · [manual](https://reticulum.network/manual/) |
+| LXMF | Store-and-forward messaging over Reticulum | [repo](https://github.com/markqvist/LXMF) |
+| Sideband, NomadNet, MeshChatX, Columba | Reticulum clients compatible with MMN Boxes | [Sideband](https://github.com/markqvist/Sideband) · [NomadNet](https://github.com/markqvist/NomadNet) |
+| Reticulum community | Community implementations and coordination | [Reticulum-Community](https://github.com/Reticulum-Community) · [microReticulum](https://github.com/attermann/microReticulum) · [awesome-reticulum](https://github.com/lorien/awesome-reticulum) |
+| Yggdrasil | **Global IP core**: encrypted IPv6 overlay, address derived from key | [site](https://yggdrasil-network.github.io) · [repo](https://github.com/yggdrasil-network/yggdrasil-go) |
+| B.A.T.M.A.N. advanced | **Island core**: layer-2 mesh routing over 802.11s | [site](https://www.open-mesh.org) |
+| Babel | Distance-vector routing for IP meshes | [site](https://www.irif.fr/~jch/software/babel/) |
+| WireGuard | Tunnels between islands over the internet | [site](https://www.wireguard.com) |
+
+## Community networks
+
+| Project | Why it matters | Links |
+|---|---|---|
+| Freifunk | Volunteer router mesh in Germany, Gluon firmware | [freifunk.net](https://freifunk.net) · [Gluon](https://github.com/freifunk-gluon/gluon) |
+| Guifi.net | Largest community network, commons licence | [guifi.net](https://guifi.net) |
+| NYC Mesh | City network funded by members | [nycmesh.net](https://www.nycmesh.net) |
+| LibreMesh | OpenWrt firmware for community networks | [libremesh.org](https://libremesh.org) |
+| AREDN | Amateur radio emergency data network | [arednmesh.org](https://www.arednmesh.org) |
+| OpenWrt | Router operating system for the flashable minority | [openwrt.org](https://openwrt.org) |
+
+## LoRa and radio
+
+| Project | Role | Links |
+|---|---|---|
+| Meshtastic | LoRa mesh messaging, gateway target | [meshtastic.org](https://meshtastic.org) |
+| MeshCore | LoRa mesh with repeaters, gateway target | [repo](https://github.com/meshcore-dev/MeshCore) |
+| RNode | LoRa hardware for Reticulum | [docs](https://unsigned.io/rnode/) |
+| Direwolf | Software TNC, APRS and packet radio | [repo](https://github.com/wb2osz/direwolf) |
+| DVSwitch, AllStarLink | Digital voice and radio-over-IP | [DVSwitch](https://dvswitch.org) · [AllStarLink](https://www.allstarlink.org) |
+| Winlink, JS8Call | HF messaging without internet | [Winlink](https://winlink.org) · [JS8Call](http://js8call.com) |
+
+## Services and apps
+
+| Project | Role | Links |
+|---|---|---|
+| Matrix and bridges | Federated chat, bridges to messengers | [matrix.org](https://matrix.org) · [mautrix](https://github.com/mautrix) |
+| Kiwix | Offline Wikipedia and knowledge | [kiwix.org](https://kiwix.org) |
+| Briar | Offline messenger over WiFi and Bluetooth | [briarproject.org](https://briarproject.org) |
+| Gammu | SMS gateway with GSM modems | [wammu.eu](https://wammu.eu/gammu/) |
+
+## Funding and support organisations
+
+| Organisation | Links |
+|---|---|
+| NLnet Foundation / NGI Zero | [nlnet.nl](https://nlnet.nl) |
+| Prototype Fund (DE) | [prototypefund.de](https://prototypefund.de) |
+| Open Technology Fund | [opentech.fund](https://www.opentech.fund) |
+
+Want your project listed? Open a pull request.

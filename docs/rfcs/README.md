@@ -1,0 +1,8 @@
+# Requests for Comments
+
+Protocol and interface changes are proposed as RFCs: copy `0000-template.md`, open a pull request labelled `type: rfc`, and allow at least 14 days for comments.
+
+| RFC | Title | Status |
+|---|---|---|
+| 0001 | Node identity and addressing | Planned |
+| 0002 | MMN Box to router driver interface | Planned |
