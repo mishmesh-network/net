@@ -1,0 +1,56 @@
+name: Router report
+description: Tell us about an unused router so we can write a driver for it.
+title: "[router] <vendor> <model> <hardware version>"
+labels: ["type: router-report", "area: drivers"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every report helps us pick the 20 to 30 most common models per country. **Remove passwords, serial numbers and MAC addresses from screenshots.**
+  - type: input
+    id: vendor
+    attributes: { label: Vendor, placeholder: "TP-Link, Huawei, ZTE, Sagemcom, Technicolor, Netgear, ASUS, ..." }
+    validations: { required: true }
+  - type: input
+    id: model
+    attributes: { label: Model and hardware version, placeholder: "Archer C6 v3.20" }
+    validations: { required: true }
+  - type: input
+    id: firmware
+    attributes: { label: Firmware version }
+  - type: input
+    id: country
+    attributes: { label: Country }
+    validations: { required: true }
+  - type: dropdown
+    id: isp
+    attributes:
+      label: Is it an ISP router?
+      options: ["No, bought in a shop", "Yes (name the ISP below)", "Not sure"]
+    validations: { required: true }
+  - type: input
+    id: ispname
+    attributes: { label: ISP name, placeholder: "Orange, Play, T-Mobile, Vodafone, ..." }
+  - type: checkboxes
+    id: bands
+    attributes:
+      label: Radio bands
+      options:
+        - label: 2.4 GHz
+        - label: 5 GHz
+  - type: checkboxes
+    id: modes
+    attributes:
+      label: Modes available in the admin UI
+      options:
+        - label: Access point (AP) mode / DHCP can be disabled
+        - label: Repeater / range extender
+        - label: WISP / client mode
+        - label: WDS
+        - label: Vendor mesh (EasyMesh, Deco, AiMesh, ...)
+        - label: Supported by OpenWrt (check https://openwrt.org/toh)
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots of the admin UI
+      description: Login page, wireless settings, LAN/DHCP settings, operation mode.

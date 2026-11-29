@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as described.
+labels: ["type: bug", "status: triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug. Never paste router passwords or private keys.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: MMN version or commit
+      placeholder: "v0.1.0 or a1b2c3d"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [mmn-agent, Router driver, Mesh / Yggdrasil config, Reticulum config, Gateway, Box Pro image, OpenWrt feed, Local services, Documentation, Other]
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: MMN Box hardware and router model
+      placeholder: "Raspberry Pi 4 + MT7612U; TP-Link Archer C6 v3.20, firmware 1.3.6"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Output of `mmn-agent diag` or relevant log lines (remove secrets).
+      render: shell

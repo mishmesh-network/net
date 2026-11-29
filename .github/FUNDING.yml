@@ -1,0 +1,16 @@
+# Funding options shown as the "Sponsor" button on GitHub.
+# Docs: https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
+#
+# Proposal (2026-11-28). Uncomment a line only AFTER the account exists,
+# otherwise GitHub shows a broken link.
+
+github: [mishmashmesh]                 # GitHub Sponsors for the organisation (0% fee)
+# open_collective: mishmashmesh        # Transparent budget, fiscal host (e.g. Open Source Collective / Open Collective Europe)
+# liberapay: mishmashmesh              # Recurring donations, popular with FOSS users in the EU
+# ko_fi: mishmashmesh                  # One-off small donations
+# polar: mishmashmesh                  # Funding of individual issues
+# buy_me_a_coffee: mishmashmesh
+# patreon: mishmashmesh                # Only if we publish regular content (videos)
+# thanks_dev: u/gh/mishmashmesh
+custom:
+  - https://mishmashmesh.net/support   # Overview page: grants, hardware donations, bank transfer for the future foundation

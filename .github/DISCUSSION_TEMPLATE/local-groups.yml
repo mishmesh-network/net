@@ -1,0 +1,11 @@
+title: "[group] <city or region>"
+body:
+  - type: input
+    id: place
+    attributes: { label: City or region }
+    validations: { required: true }
+  - type: textarea
+    id: about
+    attributes:
+      label: About the group
+      description: How many people, existing Meshtastic/ham/Freifunk activity, meeting place, contact channel.

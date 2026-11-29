@@ -1,0 +1,54 @@
+site_name: MishMash Mesh documentation
+site_url: https://docs.mishmashmesh.net/
+site_description: Open community mesh network from unused WiFi routers.
+repo_url: https://github.com/mishmashmesh/net
+repo_name: mishmashmesh/net
+edit_uri: edit/main/docs/
+copyright: Text CC BY-SA 4.0 · Code GPL-3.0-or-later
+
+theme:
+  name: material
+  logo: assets/mmn-mark.svg
+  favicon: assets/mmn-mark.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      toggle: { icon: material/weather-sunny, name: Light mode }
+  features: [navigation.sections, navigation.top, content.code.copy, search.suggest]
+
+extra_css: [assets/mmn.css]
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.superfences:
+      custom_fences:
+        - { name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
+
+nav:
+  - Home: index.md
+  - Whitepaper: whitepaper.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Node roles: architecture/node-roles.md
+      - Addressing and transport: architecture/addressing-and-transport.md
+      - Reticulum in MMN: architecture/reticulum.md
+      - Gateways: architecture/gateways.md
+      - Security and privacy: architecture/security.md
+  - Guides:
+      - Hardware: guides/hardware.md
+      - Router drivers: guides/router-drivers.md
+  - Workstreams: workstreams.md
+  - Decisions (ADR): adr/README.md
+  - Proposals (RFC): rfcs/README.md
+  - Community:
+      - Translations: community/translations.md
+      - Brand: community/brand.md
+  - FAQ: faq.md
+  - Glossary: glossary.md

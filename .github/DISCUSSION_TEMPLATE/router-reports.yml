@@ -1,0 +1,15 @@
+title: "[router] "
+body:
+  - type: markdown
+    attributes:
+      value: Quick router report. For a full report use the issue form "Router report".
+  - type: input
+    id: model
+    attributes: { label: Vendor and model }
+    validations: { required: true }
+  - type: input
+    id: country
+    attributes: { label: Country and ISP }
+  - type: textarea
+    id: notes
+    attributes: { label: What can its admin UI do? }

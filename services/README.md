@@ -1,0 +1,11 @@
+# Local services
+
+Everything here works **without internet** inside an island.
+
+| Service | Contents |
+|---|---|
+| [`portal/`](portal/README.md) | captive portal and web app shown after joining `MMN-xxxx` |
+| chat | LXMF via MeshChatX/Sideband (optional Reticulum layer), local Matrix later |
+| knowledge | Kiwix (offline Wikipedia), OSM map tiles |
+| notice board | estate and village announcements |
+| [`gateways/`](gateways/README.md) | Meshtastic, MeshCore, SMS, APRS/packet, Matrix (on Anchors) |
