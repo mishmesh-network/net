@@ -14,4 +14,4 @@ The official, reviewed documentation lives in [`docs/`](https://github.com/mishm
 
 ## Links
 
-[Website](https://mishmashmesh.net) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/orgs/mishmashmesh/discussions) · [Roadmap](https://github.com/mishmashmesh/net/blob/main/ROADMAP.md)
+[Website](https://www.mishmashmesh.net) · [YouTube](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/orgs/mishmashmesh/discussions) · [Roadmap](https://github.com/mishmashmesh/net/blob/main/ROADMAP.md)

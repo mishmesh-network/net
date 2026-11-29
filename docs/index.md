@@ -18,4 +18,4 @@ MishMash Mesh (MMN) is an open community network built from unused WiFi routers,
 
 ## Community
 
-[Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/orgs/mishmashmesh/discussions) · [GitHub](https://github.com/mishmashmesh) · [mishmashmesh.net](https://mishmashmesh.net)
+[Discord](https://discord.gg/HUt8JbKnfG) · [YouTube](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA) · [Discussions](https://github.com/orgs/mishmashmesh/discussions) · [GitHub](https://github.com/mishmashmesh) · [mishmashmesh.net](https://mishmashmesh.net)
