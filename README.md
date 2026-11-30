@@ -95,7 +95,11 @@ net/
 
 ## Videos
 
-New spots and explainers (English and Polish) are being recorded and will be linked here.
+| | English | Polski |
+|---|---|---|
+| **Every router can be a bridge** (spot) | [▶ Watch](https://youtu.be/sgd9pIwrAuw) | [▶ Obejrzyj](https://youtu.be/lm3V6hs9J-k) |
+| **#RouterFromTheDrawer** (Short) | [▶ Watch](https://youtube.com/shorts/V7NWJ08qZOg) | [▶ Obejrzyj](https://youtube.com/shorts/gPjtoMX3XTQ) |
+| **How MMN works: 5 steps** (explainer) | [▶ Watch](https://youtu.be/1wWHhV1vxQc) | [▶ Obejrzyj](https://youtu.be/lANR2q4Q7qU) |
 
 All videos: [MishMash Mesh on YouTube](https://www.youtube.com/@mishmashmesh-net).
 
