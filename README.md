@@ -22,9 +22,9 @@
 [![Discord](https://img.shields.io/badge/Discord-join%20chat-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/HUt8JbKnfG)
 [![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?style=flat-square&logo=github)](https://github.com/orgs/mishmashmesh/discussions)
 [![Website](https://img.shields.io/badge/web-mishmashmesh.net-0FA3A3?style=flat-square)](https://www.mishmashmesh.net)
-[![YouTube](https://img.shields.io/badge/YouTube-videos-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA)
+[![YouTube](https://img.shields.io/badge/YouTube-videos-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@mishmashmesh-net)
 
-[Website](https://www.mishmashmesh.net) · [YouTube](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA) · [Documentation](docs/index.md) · [Roadmap](ROADMAP.md) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/orgs/mishmashmesh/discussions) · [Wiki](https://github.com/mishmashmesh/net/wiki)
+[Website](https://www.mishmashmesh.net) · [YouTube](https://www.youtube.com/@mishmashmesh-net) · [Documentation](docs/index.md) · [Roadmap](ROADMAP.md) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/orgs/mishmashmesh/discussions) · [Wiki](https://github.com/mishmashmesh/net/wiki)
 
 </div>
 
@@ -97,11 +97,11 @@ net/
 
 | | English | Polski |
 |---|---|---|
-| **Every router can be a bridge** (spot) | [▶ Watch](https://youtu.be/JoGBmAialQA) | [▶ Obejrzyj](https://youtu.be/2laFikocyLw) |
-| **#RouterFromTheDrawer** (Short) | [▶ Watch](https://youtube.com/shorts/bLzsqtHZfps) | [▶ Obejrzyj](https://youtube.com/shorts/Ae9AkcR2NBQ) |
-| **How MMN works: 5 steps** (explainer) | [▶ Watch](https://youtu.be/NkHircVfbcI) | [▶ Obejrzyj](https://youtu.be/98en5c_Skc4) |
+| **Every router can be a bridge** (spot) | [▶ Watch](https://youtu.be/sgd9pIwrAuw) | [▶ Obejrzyj](https://youtu.be/lm3V6hs9J-k) |
+| **#RouterFromTheDrawer** (Short) | [▶ Watch](https://youtube.com/shorts/V7NWJ08qZOg) | [▶ Obejrzyj](https://youtube.com/shorts/gPjtoMX3XTQ) |
+| **How MMN works: 5 steps** (explainer) | [▶ Watch](https://youtu.be/1wWHhV1vxQc) | [▶ Obejrzyj](https://youtu.be/lANR2q4Q7qU) |
 
-All videos: [MishMash Mesh on YouTube](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA).
+All videos: [MishMash Mesh on YouTube](https://www.youtube.com/@mishmashmesh-net).
 
 ## Get involved
 
@@ -122,7 +122,7 @@ Our allies and the projects we build on are listed in [ALLIES.md](ALLIES.md).
 | [Issues](https://github.com/mishmashmesh/net/issues) | Bugs, tasks, router and hardware reports |
 | [Wiki](https://github.com/mishmashmesh/net/wiki) | Community knowledge, field notes, local groups |
 | [mishmashmesh.net](https://www.mishmashmesh.net) ([mirror](https://mishmashmesh.pages.dev/)) | Website, news, node map (planned) |
-| [YouTube](https://www.youtube.com/channel/UCWWKHxf2SZFMD-DwH1NPkWA) | Spots, explainers, build videos |
+| [YouTube](https://www.youtube.com/@mishmashmesh-net) | Spots, explainers, build videos |
 | [info@mishmashmesh.net](mailto:info@mishmashmesh.net) | General contact |
 
 ## Support the project
