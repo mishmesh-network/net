@@ -10,6 +10,7 @@ Indicative prices, 2026.
 | Identity | ATECC608B module (I²C) or TPM 2.0 | 3 to 10 USD |
 | Anchor | Box Pro + outdoor 5 GHz (NanoStation, MikroTik SXT, TP-Link CPE) + RNode LoRa (LilyGO T-Beam, Heltec V3/V4) | 200 to 500 USD |
 | 5 to 15 km bridge | pair of 5 GHz directional antennas (LiteBeam, MikroTik LHG, CPE610) | 100 to 300 USD per pair |
+| Phone (Gate, Spot, Box leaf) | an unused Android smartphone, 2017 or newer; see [old phones](old-phones.md) | 0 |
 | Target | own MMN Box on an OpenWrt SoC, two radios, secure element, BOM about 25 to 35 USD in volume | to be designed |
 
 Power: router 5 to 12 W + Box 2 to 5 W, about 25 to 40 USD of electricity per year.
