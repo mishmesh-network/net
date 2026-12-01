@@ -12,5 +12,5 @@ github: [mishmashmesh]                 # GitHub Sponsors for the organisation (0
 # buy_me_a_coffee: mishmashmesh
 # patreon: mishmashmesh                # Only if we publish regular content (videos)
 # thanks_dev: u/gh/mishmashmesh
-custom:
-  - https://mishmashmesh.net/support   # Overview page: grants, hardware donations, bank transfer for the future foundation
+# custom:
+#   - https://mishmashmesh.net/support   # Enable when the page exists. Overview page: grants, hardware donations, bank transfer for the future foundation
