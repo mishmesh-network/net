@@ -5,11 +5,11 @@ build-backend = "hatchling.build"
 [project]
 name = "mmn-drivers"
 version = "0.0.1"  # x-release-please-version
-description = "MishMash Mesh router drivers: configure stock routers through their web UI"
+description = "MishMesh Network router drivers: configure stock routers through their web UI"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.10"
-authors = [{ name = "MishMash Mesh contributors", email = "dev@mishmashmesh.net" }]
+authors = [{ name = "MishMesh Network contributors", email = "dev@mishmesh.network" }]
 dependencies = []
 
 [project.optional-dependencies]

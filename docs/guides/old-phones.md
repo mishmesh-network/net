@@ -2,7 +2,7 @@
 
 Status: proposal (2026-12-01). Role names are working names, like the rest of the [node roles](../architecture/node-roles.md).
 
-An unused smartphone already has what an MMN Box needs: a battery that acts as a UPS, Wi-Fi, Bluetooth LE, GPS, a screen and a camera for QR setup, and an ARM CPU. GSMA estimates 5 to 10 billion dormant phones worldwide; our estimate is about **1.0 billion** (range 0.35 to 2.7 billion) old smartphones still able to run current apps, about twice the pool of unused routers. Full analysis and sources: [radio repository, 2026-12-01](https://github.com/mishmashmesh/radio/blob/main/docs/mishmash-mesh/2026-12-01-old-phones.md).
+An unused smartphone already has what an MMN Box needs: a battery that acts as a UPS, Wi-Fi, Bluetooth LE, GPS, a screen and a camera for QR setup, and an ARM CPU. GSMA estimates 5 to 10 billion dormant phones worldwide; our estimate is about **1.0 billion** (range 0.35 to 2.7 billion) old smartphones still able to run current apps, about twice the pool of unused routers. Full analysis and sources: [radio repository, 2026-12-01](https://github.com/mishmesh-network/radio/blob/main/docs/mishmesh/2026-12-01-old-phones.md).
 
 ## Phone roles
 

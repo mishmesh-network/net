@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-title: "MishMash Mesh (MMN)"
+title: "MishMesh Network (MMN)"
 message: "If you use or refer to MMN, please cite it as below."
 type: software
 authors:
-  - name: "MishMash Mesh contributors"
-repository-code: "https://github.com/mishmashmesh/net"
-url: "https://mishmashmesh.net"
+  - name: "MishMesh Network contributors"
+repository-code: "https://github.com/mishmesh-network/net"
+url: "https://mishmesh.network"
 license: GPL-3.0-or-later
 version: 0.0.1
 date-released: 2026-11-28

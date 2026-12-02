@@ -6,7 +6,7 @@ Summary of the deep analysis of 2026-11-28 (full documents in the project worksp
 
 - **Core = IP**: batman-adv over 802.11s inside islands, Yggdrasil between them. Ordinary apps work unchanged, the Linux kernel does the heavy lifting, MTU 1500, packages exist in OpenWrt and Debian.
 - **Reticulum = resilience layer**, running from the first pilot: unmodified `rnsd` + LXMF on every Box (optional package), RNode LoRa on Anchors, compatibility with Sideband, MeshChatX, Columba and NomadNet. It runs **over** the IP core (`AutoInterface` on `bat0`, `BackboneInterface` to Anchors over Yggdrasil).
-- **Own repository, no fork**: `mishmashmesh/net` integrates existing projects the way Freifunk Gluon integrates OpenWrt and batman-adv.
+- **Own repository, no fork**: `mishmesh-network/net` integrates existing projects the way Freifunk Gluon integrates OpenWrt and batman-adv.
 
 ## Why not Reticulum as the only core
 
@@ -22,7 +22,7 @@ Summary of the deep analysis of 2026-11-28 (full documents in the project worksp
 
 - `markqvist/Reticulum` is a public mirror since 2026; it does not accept issues or changes.
 - Since 2025-04-15 the Reticulum License adds use restrictions (including creating AI training datasets) and is not OSI-approved.
-- The author opposes AI-generated implementations derived from Reticulum. MMN is developed with AI assistance, so MMN must not fork or re-implement it. See [AI_POLICY.md](https://github.com/mishmashmesh/net/blob/main/AI_POLICY.md).
+- The author opposes AI-generated implementations derived from Reticulum. MMN is developed with AI assistance, so MMN must not fork or re-implement it. See [AI_POLICY.md](https://github.com/mishmesh-network/net/blob/main/AI_POLICY.md).
 - The community is fragmented (Reticulum-Community, RetiNet, Rust and Go ports, microReticulum). MMN stays a neutral, well-organised user and can offer large-scale testing.
 - Replaceability: if needed, Reticulum-Go, microReticulum or RetiNet are alternatives for the resilience layer.
 

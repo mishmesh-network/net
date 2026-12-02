@@ -1,6 +1,6 @@
 # Workstreams
 
-How the work is split. Each workstream has an owner (a maintainer, a contributor, or an AI-assisted thread supervised by a human, see [AI_POLICY.md](https://github.com/mishmashmesh/net/blob/main/AI_POLICY.md)) and a GitHub label.
+How the work is split. Each workstream has an owner (a maintainer, a contributor, or an AI-assisted thread supervised by a human, see [AI_POLICY.md](https://github.com/mishmesh-network/net/blob/main/AI_POLICY.md)) and a GitHub label.
 
 | No. | Workstream | Output | Depends on | Directory |
 |---|---|---|---|---|
@@ -10,11 +10,11 @@ How the work is split. Each workstream has an owner (a maintainer, a contributor
 | W4 | Identity and security | keys in ATECC608/TPM, offline Anchor certificates, threat model | – | `agent/`, `docs/` |
 | W5 | Reticulum and gateways | `rnsd` + LXMF on Boxes, propagation node, RNode, Meshtastic bridge (human-written) | W3 | `rns/`, `services/gateways/` |
 | W6 | Local services | portal, chat, Kiwix, maps, notice board | W1 | `services/` |
-| W7 | Registry, map, install app | mishmashmesh.net/register, hexagon map, phone wizard | W4 | separate repo |
+| W7 | Registry, map, install app | mishmesh.network/register, hexagon map, phone wizard | W4 | separate repo |
 | W8 | Points and rewards | neighbour-confirmed proof of coverage, points ledger (no token) | W4, W7 | `agent/` |
 | W9 | Legal | UKE, GDPR, Reticulum licence, MiCA, terms, user agreement | – | `docs/` |
 | W10 | Pilot | 10 to 30 nodes in one building or estate, measurements, report | W1 to W6 | `lab/` |
-| W11 | Website and community | website, this repository, Discord, campaign | – | `mishmashmesh/website` |
+| W11 | Website and community | website, this repository, Discord, campaign | – | `mishmesh-network/website` |
 
 ## Milestones
 

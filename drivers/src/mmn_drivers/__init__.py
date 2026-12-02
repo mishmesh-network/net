@@ -1,4 +1,4 @@
-"""MishMash Mesh router drivers."""
+"""MishMesh Network router drivers."""
 
 from mmn_drivers.plan import RouterPlan
 

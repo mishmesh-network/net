@@ -1,6 +1,6 @@
 # Translations
 
-The repository is English only. Translations live on the website [mishmashmesh.net](https://mishmashmesh.net) and later in the portal.
+The repository is English only. Translations live on the website [mishmesh.network](https://mishmesh.network) and later in the portal.
 
 | Language | Code | Status |
 |---|---|---|
@@ -10,4 +10,4 @@ The repository is English only. Translations live on the website [mishmashmesh.n
 | German, French, Italian, Czech, Slovak, Ukrainian, Spanish, Portuguese, Dutch, Lithuanian | de fr it cs sk uk es pt nl lt | planned |
 | Japanese, Chinese, Korean, Hindi, Turkish | ja zh ko hi tr | planned |
 
-A hosted translation platform (Weblate, libre plan) is planned. Contact: <i18n@mishmashmesh.net>.
+A hosted translation platform (Weblate, libre plan) is planned. Contact: <i18n@mishmesh.network>.

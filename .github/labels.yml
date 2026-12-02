@@ -15,7 +15,7 @@
 - { name: "area: gateways",       color: "1d4ed8", description: "Meshtastic, MeshCore, APRS, SMS, radio, Matrix" }
 - { name: "area: image",          color: "1d4ed8", description: "Box Pro system image" }
 - { name: "area: services",       color: "1d4ed8", description: "Portal, chat, offline knowledge" }
-- { name: "area: website",        color: "1d4ed8", description: "mishmashmesh.net" }
+- { name: "area: website",        color: "1d4ed8", description: "mishmesh.network" }
 - { name: "status: triage",       color: "ededed", description: "Needs a first look" }
 - { name: "status: blocked",      color: "b60205", description: "Waiting on something" }
 - { name: "good first issue",     color: "7057ff", description: "Good for newcomers" }

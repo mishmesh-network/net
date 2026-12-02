@@ -24,7 +24,7 @@ jobs:
           rsync -a --delete --exclude .git wiki/ wiki-repo/
           cd wiki-repo
           git config user.name "mmn-bot"
-          git config user.email "noreply@mishmashmesh.net"
+          git config user.email "noreply@mishmesh.network"
           git add -A
           git diff --cached --quiet || git commit -m "docs(wiki): sync from main"
           git push

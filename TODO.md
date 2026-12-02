@@ -1,6 +1,6 @@
 # TODO
 
-Short-term checklist for maintainers. Long-term plans live in [ROADMAP.md](ROADMAP.md); tasks become [issues](https://github.com/mishmashmesh/net/issues).
+Short-term checklist for maintainers. Long-term plans live in [ROADMAP.md](ROADMAP.md); tasks become [issues](https://github.com/mishmesh-network/net/issues).
 
 ## Repository and community
 

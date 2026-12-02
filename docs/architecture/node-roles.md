@@ -13,7 +13,7 @@ Working names (functional names in code; an optional maritime naming set may be 
 | **Island** | Area with one batman-adv mesh (building, estate, village); works fully offline |
 | **Region** | Islands joined over Yggdrasil |
 | **Phone Gate / Spot / Box** | An unused smartphone as a radio controller, a local hotspot or a Box replacement; see [old phones](../guides/old-phones.md) |
-| **Core** | MMN registry, map and update signing (mishmashmesh.net + copies on Anchors); the network works without it |
+| **Core** | MMN registry, map and update signing (mishmesh.network + copies on Anchors); the network works without it |
 
 ```mermaid
 flowchart TB
