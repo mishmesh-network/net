@@ -1,4 +1,4 @@
-# MishMash Mesh whitepaper
+# MishMesh Network whitepaper
 
 Draft 0.1 · 2026-11-28 · Text licensed CC BY-SA 4.0
 
@@ -51,8 +51,8 @@ People run Meshtastic nodes for independence, technical fun, local community and
 
 ## 8. Roadmap
 
-M0 lab bench (3 Boxes), M1 first router drivers and Box Pro image, M2 pilot in one building (10 to 30 nodes), M3 two islands with a 5 GHz bridge and LoRa, M4 first city with an institutional partner. See [workstreams](workstreams.md). Details in [ROADMAP.md](https://github.com/mishmashmesh/net/blob/main/ROADMAP.md).
+M0 lab bench (3 Boxes), M1 first router drivers and Box Pro image, M2 pilot in one building (10 to 30 nodes), M3 two islands with a 5 GHz bridge and LoRa, M4 first city with an institutional partner. See [workstreams](workstreams.md). Details in [ROADMAP.md](https://github.com/mishmesh-network/net/blob/main/ROADMAP.md).
 
 ## 9. Open questions
 
-The current list of open questions is tracked in [Discussions](https://github.com/orgs/mishmashmesh/discussions) and in the [TODO](https://github.com/mishmashmesh/net/blob/main/TODO.md).
+The current list of open questions is tracked in [Discussions](https://github.com/orgs/mishmesh-network/discussions) and in the [TODO](https://github.com/mishmesh-network/net/blob/main/TODO.md).

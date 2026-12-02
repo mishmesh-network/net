@@ -2,16 +2,18 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mmn-logo-dark.svg">
-  <img alt="MishMash Mesh" src=".github/assets/mmn-logo-light.svg" width="460">
+  <img alt="MishMesh Network" src=".github/assets/mmn-logo-light.svg" width="460">
 </picture>
 
 ### Every router can be a bridge
 
-**MishMash Mesh (MMN)** turns the millions of unused 2.4 GHz and 5 GHz WiFi routers in our drawers into an open, community-owned mesh network that keeps working when the internet and mobile networks do not.
+**MishMesh Network (MMN)** turns the millions of unused 2.4 GHz and 5 GHz WiFi routers in our drawers into an open, community-owned mesh network that keeps working when the internet and mobile networks do not.
+
+<sub>Formerly MishMash Mesh (mishmashmesh.net); renamed to MishMesh Network on 2026-12-02.</sub>
 
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-F59E0B?style=flat-square)](ROADMAP.md)
-[![Version](https://img.shields.io/github/v/release/mishmashmesh/net?include_prereleases&sort=semver&style=flat-square&color=0FA3A3)](https://github.com/mishmashmesh/net/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/mishmashmesh/net/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/mishmashmesh/net/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/release/mishmesh-network/net?include_prereleases&sort=semver&style=flat-square&color=0FA3A3)](https://github.com/mishmesh-network/net/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/mishmesh-network/net/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/mishmesh-network/net/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/code-GPL--3.0--or--later-0B1F33?style=flat-square)](LICENSE)
 [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-0B1F33?style=flat-square)](LICENSE-DOCS)
 [![Conventional Commits](https://img.shields.io/badge/commits-conventional-64748B?style=flat-square)](https://www.conventionalcommits.org)
@@ -20,18 +22,18 @@
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-0FA3A3?style=flat-square)](CONTRIBUTING.md)
 <br>
 [![Discord](https://img.shields.io/badge/Discord-join%20chat-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/HUt8JbKnfG)
-[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?style=flat-square&logo=github)](https://github.com/orgs/mishmashmesh/discussions)
-[![Website](https://img.shields.io/badge/web-mishmashmesh.net-0FA3A3?style=flat-square)](https://www.mishmashmesh.net)
-[![YouTube](https://img.shields.io/badge/YouTube-videos-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@mishmashmesh-net)
+[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?style=flat-square&logo=github)](https://github.com/orgs/mishmesh-network/discussions)
+[![Website](https://img.shields.io/badge/web-mishmesh.network-0FA3A3?style=flat-square)](https://mishmesh.network)
+[![YouTube](https://img.shields.io/badge/YouTube-videos-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@mishmesh.network)
 
-[Website](https://www.mishmashmesh.net) · [YouTube](https://www.youtube.com/@mishmashmesh-net) · [Documentation](docs/index.md) · [Roadmap](ROADMAP.md) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/orgs/mishmashmesh/discussions) · [Wiki](https://github.com/mishmashmesh/net/wiki)
+[Website](https://mishmesh.network) · [YouTube](https://www.youtube.com/@mishmesh.network) · [Documentation](docs/index.md) · [Roadmap](ROADMAP.md) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/orgs/mishmesh-network/discussions) · [Wiki](https://github.com/mishmesh-network/net/wiki)
 
 </div>
 
 ---
 
 > [!IMPORTANT]
-> MMN is in the **design phase (pre-alpha)**. There is no installable release yet. This repository holds the architecture, decisions and the skeleton of the core. The best way to help today is to read the [architecture overview](docs/architecture/overview.md), join the [discussions](https://github.com/orgs/mishmashmesh/discussions) and tell us which router you have in your drawer.
+> MMN is in the **design phase (pre-alpha)**. There is no installable release yet. This repository holds the architecture, decisions and the skeleton of the core. The best way to help today is to read the [architecture overview](docs/architecture/overview.md), join the [discussions](https://github.com/orgs/mishmesh-network/discussions) and tell us which router you have in your drawer.
 
 ## Why
 
@@ -101,15 +103,15 @@ net/
 | **#RouterFromTheDrawer** (Short) | [▶ Watch](https://youtube.com/shorts/V7NWJ08qZOg) | [▶ Obejrzyj](https://youtube.com/shorts/gPjtoMX3XTQ) |
 | **How MMN works: 5 steps** (explainer) | [▶ Watch](https://youtu.be/1wWHhV1vxQc) | [▶ Obejrzyj](https://youtu.be/lANR2q4Q7qU) |
 
-All videos: [MishMash Mesh on YouTube](https://www.youtube.com/@mishmashmesh-net).
+All videos: [MishMesh Network on YouTube](https://www.youtube.com/@mishmesh.network).
 
 ## Get involved
 
-- **Have an unused router?** Open a [router report](https://github.com/mishmashmesh/net/issues/new?template=router_report.yml). We are building the list of the 20 to 30 most common models per country.
-- **Developer (Go, Python, networking, OpenWrt)?** Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AI_POLICY.md](AI_POLICY.md), and pick an issue labelled [`good first issue`](https://github.com/mishmashmesh/net/labels/good%20first%20issue).
+- **Have an unused router?** Open a [router report](https://github.com/mishmesh-network/net/issues/new?template=router_report.yml). We are building the list of the 20 to 30 most common models per country.
+- **Developer (Go, Python, networking, OpenWrt)?** Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AI_POLICY.md](AI_POLICY.md), and pick an issue labelled [`good first issue`](https://github.com/mishmesh-network/net/labels/good%20first%20issue).
 - **Radio amateur, Meshtastic, MeshCore or Reticulum user?** Help design the [gateways](docs/architecture/gateways.md).
 - **Translator?** See [docs/community/translations.md](docs/community/translations.md).
-- **Municipality, fire brigade or NGO?** Write to [partners@mishmashmesh.net](mailto:partners@mishmashmesh.net).
+- **Municipality, fire brigade or NGO?** Write to [partners@mishmesh.network](mailto:partners@mishmesh.network).
 
 Our allies and the projects we build on are listed in [ALLIES.md](ALLIES.md).
 
@@ -118,26 +120,26 @@ Our allies and the projects we build on are listed in [ALLIES.md](ALLIES.md).
 | Where | What for |
 |---|---|
 | [Discord](https://discord.gg/HUt8JbKnfG) | Real-time chat, voice meet-ups, help |
-| [GitHub Discussions](https://github.com/orgs/mishmashmesh/discussions) | Ideas, proposals, Q&A, show and tell |
-| [Issues](https://github.com/mishmashmesh/net/issues) | Bugs, tasks, router and hardware reports |
-| [Wiki](https://github.com/mishmashmesh/net/wiki) | Community knowledge, field notes, local groups |
-| [mishmashmesh.net](https://www.mishmashmesh.net) ([mirror](https://mishmashmesh.pages.dev/)) | Website, news, node map (planned) |
-| [YouTube](https://www.youtube.com/@mishmashmesh-net) | Spots, explainers, build videos |
-| [info@mishmashmesh.net](mailto:info@mishmashmesh.net) | General contact |
+| [GitHub Discussions](https://github.com/orgs/mishmesh-network/discussions) | Ideas, proposals, Q&A, show and tell |
+| [Issues](https://github.com/mishmesh-network/net/issues) | Bugs, tasks, router and hardware reports |
+| [Wiki](https://github.com/mishmesh-network/net/wiki) | Community knowledge, field notes, local groups |
+| [mishmesh.network](https://mishmesh.network) | Website, news, node map (planned) |
+| [YouTube](https://www.youtube.com/@mishmesh.network) | Spots, explainers, build videos |
+| [info@mishmesh.network](mailto:info@mishmesh.network) | General contact |
 
 ## Support the project
 
-MMN is community-funded and applies for public open-source grants (for example NLnet / NGI Zero). See [Sponsor](https://github.com/sponsors/mishmashmesh) and [FUNDING.yml](.github/FUNDING.yml). Money never buys influence over the protocol; see [GOVERNANCE.md](GOVERNANCE.md).
+MMN is community-funded and applies for public open-source grants (for example NLnet / NGI Zero). See [Sponsor](https://github.com/sponsors/mishmesh-network) and [FUNDING.yml](.github/FUNDING.yml). Money never buys influence over the protocol; see [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Security
 
-Please do **not** report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) and write to [security@mishmashmesh.net](mailto:security@mishmashmesh.net).
+Please do **not** report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) and write to [security@mishmesh.network](mailto:security@mishmesh.network).
 
 ## License
 
 - Code: [GNU GPL v3.0 or later](LICENSE) (proposed; Apache-2.0 is under discussion)
 - Documentation, diagrams and website text: [CC BY-SA 4.0](LICENSE-DOCS)
-- The MishMash Mesh name and logo are project trademarks; see [docs/community/brand.md](docs/community/brand.md).
+- The MishMesh Network name and logo are project trademarks; see [docs/community/brand.md](docs/community/brand.md).
 - Third-party components keep their own licences. Reticulum is an optional external dependency under the Reticulum License and is **not** included in this repository.
 
 <div align="center"><sub>Connectivity belongs to people. Let's build it together.</sub></div>

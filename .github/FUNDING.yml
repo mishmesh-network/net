@@ -4,13 +4,13 @@
 # Proposal (2026-11-28). Uncomment a line only AFTER the account exists,
 # otherwise GitHub shows a broken link.
 
-github: [mishmashmesh]                 # GitHub Sponsors for the organisation (0% fee)
-# open_collective: mishmashmesh        # Transparent budget, fiscal host (e.g. Open Source Collective / Open Collective Europe)
-# liberapay: mishmashmesh              # Recurring donations, popular with FOSS users in the EU
-# ko_fi: mishmashmesh                  # One-off small donations
-# polar: mishmashmesh                  # Funding of individual issues
-# buy_me_a_coffee: mishmashmesh
-# patreon: mishmashmesh                # Only if we publish regular content (videos)
-# thanks_dev: u/gh/mishmashmesh
+github: [mishmesh-network]             # GitHub Sponsors for the organisation (0% fee)
+# open_collective: mishmesh-network    # Transparent budget, fiscal host (e.g. Open Source Collective / Open Collective Europe)
+# liberapay: mishmesh-network          # Recurring donations, popular with FOSS users in the EU
+# ko_fi: mishmesh-network              # One-off small donations
+# polar: mishmesh-network              # Funding of individual issues
+# buy_me_a_coffee: mishmesh-network
+# patreon: mishmesh-network            # Only if we publish regular content (videos)
+# thanks_dev: u/gh/mishmesh-network
 # custom:
-#   - https://mishmashmesh.net/support   # Enable when the page exists. Overview page: grants, hardware donations, bank transfer for the future foundation
+#   - https://mishmesh.network/support   # Enable when the page exists. Overview page: grants, hardware donations, bank transfer for the future foundation

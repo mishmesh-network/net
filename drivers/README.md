@@ -21,7 +21,7 @@ class RouterDriver(Protocol):
 
 Start with the 20 to 30 most common models per country (market study: TP-Link, Huawei, ZTE, Sagemcom, Technicolor/Vantiva lead). Unknown models fall back to a guided step-by-step page.
 
-Submit a [router report](https://github.com/mishmashmesh/net/issues/new?template=router_report.yml) to get your model on the list.
+Submit a [router report](https://github.com/mishmesh-network/net/issues/new?template=router_report.yml) to get your model on the list.
 
 ## Development
 

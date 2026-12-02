@@ -1,6 +1,6 @@
 # AI Policy
 
-MishMash Mesh is developed with the help of AI coding assistants. We say so openly, and we hold ourselves to clear rules so that every line in this repository has a human who understands it and answers for it.
+MishMesh Network is developed with the help of AI coding assistants. We say so openly, and we hold ourselves to clear rules so that every line in this repository has a human who understands it and answers for it.
 
 ## Rules for every contribution
 
@@ -26,4 +26,4 @@ Never paste router credentials, private keys, personal data or non-public inform
 
 ## Questions
 
-Ask in [Discussions](https://github.com/orgs/mishmashmesh/discussions) or write to <dev@mishmashmesh.net>.
+Ask in [Discussions](https://github.com/orgs/mishmesh-network/discussions) or write to <dev@mishmesh.network>.

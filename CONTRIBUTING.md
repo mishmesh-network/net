@@ -1,4 +1,4 @@
-# Contributing to MishMash Mesh
+# Contributing to MishMesh Network
 
 Thank you for helping build a network that belongs to people. This guide explains how to propose changes and what we expect from a contribution.
 
@@ -8,16 +8,16 @@ By taking part you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 | You are | Start here |
 |---|---|
-| Owner of an unused router | Open a [router report](https://github.com/mishmashmesh/net/issues/new?template=router_report.yml) with the model, firmware version and screenshots of the admin UI |
+| Owner of an unused router | Open a [router report](https://github.com/mishmesh-network/net/issues/new?template=router_report.yml) with the model, firmware version and screenshots of the admin UI |
 | Developer (Go, Python, networking, OpenWrt, embedded Linux) | Issues labelled `good first issue` or `help wanted` |
 | Radio amateur, Meshtastic, MeshCore or Reticulum user | Gateway design in [docs/architecture/gateways.md](docs/architecture/gateways.md) |
 | Writer or translator | [docs/community/translations.md](docs/community/translations.md) |
 | Designer | Portal UI, enclosures, antenna mounts, diagrams |
-| Field tester | Range tests and node reports in the [wiki](https://github.com/mishmashmesh/net/wiki) |
+| Field tester | Range tests and node reports in the [wiki](https://github.com/mishmesh-network/net/wiki) |
 
 ## Before you start
 
-1. **Search first.** Check [issues](https://github.com/mishmashmesh/net/issues) and [discussions](https://github.com/orgs/mishmashmesh/discussions).
+1. **Search first.** Check [issues](https://github.com/mishmesh-network/net/issues) and [discussions](https://github.com/orgs/mishmesh-network/discussions).
 2. **Small fixes** (typos, docs, small bugs): open a pull request directly.
 3. **Larger changes** (new protocol behaviour, new component, breaking change): open a discussion in the *Ideas* category first. Architectural decisions are recorded as [ADRs](docs/adr/README.md); protocol changes go through an [RFC](docs/rfcs/README.md).
 
@@ -28,7 +28,7 @@ MMN is developed with the help of AI assistants. Read [AI_POLICY.md](AI_POLICY.m
 ## Development setup
 
 ```bash
-git clone https://github.com/mishmashmesh/net.git
+git clone https://github.com/mishmesh-network/net.git
 cd net
 pre-commit install
 

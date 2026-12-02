@@ -13,8 +13,8 @@ MMN is pre-alpha software. Still, we take security seriously from day one, becau
 
 Please **do not** open a public issue.
 
-- Use [GitHub private vulnerability reporting](https://github.com/mishmashmesh/net/security/advisories/new), or
-- write to <security@mishmashmesh.net> (PGP key: to be published at `https://mishmashmesh.net/.well-known/security.txt`).
+- Use [GitHub private vulnerability reporting](https://github.com/mishmesh-network/net/security/advisories/new), or
+- write to <security@mishmesh.network> (PGP key: to be published at `https://mishmesh.network/.well-known/security.txt`).
 
 Include affected component, version or commit, reproduction steps and impact. We acknowledge within **3 working days** and aim to publish a fix and advisory within **90 days**, coordinated with you. We credit reporters who wish to be credited.
 

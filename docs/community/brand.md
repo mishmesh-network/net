@@ -1,6 +1,6 @@
 # Brand
 
-- Name: **MishMash Mesh**; short name **MMN**; SSID prefix `MMN-`.
-- Logo: draft 1 (mark "Mesh-M", wordmark mishmashmesh.net). Final mark not chosen yet.
+- Name: **MishMesh Network**; short name **MMN**; SSID prefix `MMN-`.
+- Logo: draft 1 (mark "Mesh-M", wordmark mishmesh.network). Final mark not chosen yet.
 - Palette: Navy `#0B1F33`, Teal `#0FA3A3`, Amber `#F59E0B`, Mist `#F1F5F9`, Slate `#64748B`.
-- Use of the name and logo for community nodes and local groups is welcome; do not use them for commercial products or token sales without written permission (<brand@mishmashmesh.net>).
+- Use of the name and logo for community nodes and local groups is welcome; do not use them for commercial products or token sales without written permission (<brand@mishmesh.network>).

@@ -18,7 +18,7 @@
 | Bridges | Anchors | WireGuard over internet (MMN traffic only), then 5 GHz PtP |
 | Resilience layer (optional) | Boxes, Anchors | unmodified `rnsd` + LXMF, RNode LoRa on Anchors |
 | Local services | Boxes | portal, chat, Kiwix, OSM tiles, notice board |
-| Registry and map | mishmashmesh.net + copies on Anchors | public keys, hexagon map, update signatures; the network works without it |
+| Registry and map | mishmesh.network + copies on Anchors | public keys, hexagon map, update signatures; the network works without it |
 
 ![MMN node](../assets/diagrams/node.svg)
 

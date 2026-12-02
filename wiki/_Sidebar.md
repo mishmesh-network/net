@@ -1,4 +1,4 @@
-### MishMash Mesh
+### MishMesh Network
 
 - [[Home]]
 - [[Getting Started]]
@@ -7,4 +7,4 @@
 - [[Field Tests]]
 - [[FAQ]]
 
-[Docs](https://github.com/mishmashmesh/net/tree/main/docs) · [Discord](https://discord.gg/HUt8JbKnfG)
+[Docs](https://github.com/mishmesh-network/net/tree/main/docs) · [Discord](https://discord.gg/HUt8JbKnfG)

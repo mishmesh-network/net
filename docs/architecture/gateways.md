@@ -1,6 +1,6 @@
 # Gateways
 
-Gateways connect MMN to other systems. They are optional services on a **Gate** node. See the table in [`services/gateways/README.md`](https://github.com/mishmashmesh/net/blob/main/services/gateways/README.md).
+Gateways connect MMN to other systems. They are optional services on a **Gate** node. See the table in [`services/gateways/README.md`](https://github.com/mishmesh-network/net/blob/main/services/gateways/README.md).
 
 ## Legal reminders
 

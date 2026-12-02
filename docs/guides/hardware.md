@@ -17,7 +17,7 @@ Power: router 5 to 12 W + Box 2 to 5 W, about 25 to 40 USD of electricity per ye
 
 ## Tested WiFi adapters
 
-Realtek-based adapters usually do not support mesh mode. Add tested adapters with the [hardware report form](https://github.com/mishmashmesh/net/issues/new?template=hardware_report.yml).
+Realtek-based adapters usually do not support mesh mode. Add tested adapters with the [hardware report form](https://github.com/mishmesh-network/net/issues/new?template=hardware_report.yml).
 
 | Adapter | Chipset | Driver | 802.11s | Tested by |
 |---|---|---|---|---|

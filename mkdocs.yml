@@ -1,8 +1,8 @@
-site_name: MishMash Mesh documentation
-site_url: https://docs.mishmashmesh.net/
+site_name: MishMesh Network documentation
+site_url: https://docs.mishmesh.network/
 site_description: Open community mesh network from unused WiFi routers.
-repo_url: https://github.com/mishmashmesh/net
-repo_name: mishmashmesh/net
+repo_url: https://github.com/mishmesh-network/net
+repo_name: mishmesh-network/net
 edit_uri: edit/main/docs/
 copyright: Text CC BY-SA 4.0 · Code GPL-3.0-or-later
 

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-02: the project was renamed from MishMash Mesh to MishMesh Network; main domain mishmesh.network. Repositories move to the GitHub organization `mishmesh-network` (Go module path `github.com/mishmesh-network/net/agent`), documentation to docs.mishmesh.network, contact addresses to `@mishmesh.network`, YouTube to `@mishmesh.network`.
+
 ## [0.0.1] - 2026-11-28
 
 ### Added
@@ -20,5 +24,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Issue forms (bug, feature, router report, hardware report), PR template, discussion forms.
 - CI: lint, tests, link check, docs build; release-please; Dependabot.
 
-[Unreleased]: https://github.com/mishmashmesh/net/compare/v0.0.1...HEAD
-[0.0.1]: https://github.com/mishmashmesh/net/releases/tag/v0.0.1
+[Unreleased]: https://github.com/mishmesh-network/net/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/mishmesh-network/net/releases/tag/v0.0.1

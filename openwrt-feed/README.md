@@ -7,5 +7,5 @@ Target: OpenWrt 24.10. Planned packages: `mmn-agent`, `mmn-mesh` (802.11s + batm
 Use in `feeds.conf`:
 
 ```text
-src-git mmn https://github.com/mishmashmesh/net.git;main
+src-git mmn https://github.com/mishmesh-network/net.git;main
 ```

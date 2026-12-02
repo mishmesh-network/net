@@ -2,7 +2,7 @@
 
 | Term | Meaning |
 |---|---|
-| MMN | MishMash Mesh (Network) |
+| MMN | MishMesh Network |
 | Box | MMN microcomputer attached to a router: Box Lite (OpenWrt) or Box Pro (Raspberry Pi class) |
 | mmn-agent | Go daemon on every Box |
 | Leaf | Box that serves its cell but does not mesh, used in dense areas |

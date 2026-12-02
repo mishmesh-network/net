@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/mishmashmesh/net/agent/internal/version"
+	"github.com/mishmesh-network/net/agent/internal/version"
 )
 
 func main() {

@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Questions and ideas
-    url: https://github.com/orgs/mishmashmesh/discussions
+    url: https://github.com/orgs/mishmesh-network/discussions
     about: Ask questions and discuss ideas in GitHub Discussions.
   - name: Chat on Discord
     url: https://discord.gg/HUt8JbKnfG
     about: Real-time help and community.
   - name: Report a security vulnerability
-    url: https://github.com/mishmashmesh/net/security/advisories/new
+    url: https://github.com/mishmesh-network/net/security/advisories/new
     about: Please report vulnerabilities privately.

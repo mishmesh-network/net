@@ -1,6 +1,6 @@
-# MishMash Mesh documentation
+# MishMesh Network documentation
 
-MishMash Mesh (MMN) is an open community network built from unused WiFi routers, small Linux computers and existing open mesh protocols. It works **offline first**: every island of nodes is useful on its own, and islands join together when links exist.
+MishMesh Network (MMN) is an open community network built from unused WiFi routers, small Linux computers and existing open mesh protocols. It works **offline first**: every island of nodes is useful on its own, and islands join together when links exist.
 
 !!! warning "Pre-alpha"
     The project is in the design phase. These pages describe the intended design and are updated as decisions are made.
@@ -18,4 +18,4 @@ MishMash Mesh (MMN) is an open community network built from unused WiFi routers,
 
 ## Community
 
-[Discord](https://discord.gg/HUt8JbKnfG) · [YouTube](https://www.youtube.com/@mishmashmesh-net) · [Discussions](https://github.com/orgs/mishmashmesh/discussions) · [GitHub](https://github.com/mishmashmesh) · [mishmashmesh.net](https://mishmashmesh.net)
+[Discord](https://discord.gg/HUt8JbKnfG) · [YouTube](https://www.youtube.com/@mishmesh.network) · [Discussions](https://github.com/orgs/mishmesh-network/discussions) · [GitHub](https://github.com/mishmesh-network) · [mishmesh.network](https://mishmesh.network)
