@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Questions and ideas
-    url: https://github.com/orgs/mishmesh-network/discussions
+    url: https://github.com/mishmesh-network/net/discussions
     about: Ask questions and discuss ideas in GitHub Discussions.
+  - name: Chat
+    url: https://chat.mishmesh.network
+    about: Our own community chat (Stoat).
   - name: Chat on Discord
     url: https://discord.gg/HUt8JbKnfG
     about: Real-time help and community.

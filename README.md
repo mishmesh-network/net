@@ -21,19 +21,20 @@
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-64748B?style=flat-square)](CODE_OF_CONDUCT.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-0FA3A3?style=flat-square)](CONTRIBUTING.md)
 <br>
+[![Chat](https://img.shields.io/badge/chat-chat.mishmesh.network-0FA3A3?style=flat-square)](https://chat.mishmesh.network)
 [![Discord](https://img.shields.io/badge/Discord-join%20chat-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/HUt8JbKnfG)
-[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?style=flat-square&logo=github)](https://github.com/orgs/mishmesh-network/discussions)
+[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?style=flat-square&logo=github)](https://github.com/mishmesh-network/net/discussions)
 [![Website](https://img.shields.io/badge/web-mishmesh.network-0FA3A3?style=flat-square)](https://mishmesh.network)
 [![YouTube](https://img.shields.io/badge/YouTube-videos-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@mishmesh.network)
 
-[Website](https://mishmesh.network) · [YouTube](https://www.youtube.com/@mishmesh.network) · [Documentation](docs/index.md) · [Roadmap](ROADMAP.md) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/orgs/mishmesh-network/discussions) · [Wiki](https://github.com/mishmesh-network/net/wiki)
+[Website](https://mishmesh.network) · [YouTube](https://www.youtube.com/@mishmesh.network) · [Documentation](docs/index.md) · [Roadmap](ROADMAP.md) · [Chat](https://chat.mishmesh.network) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/mishmesh-network/net/discussions) · [Wiki](https://github.com/mishmesh-network/net/tree/main/wiki)
 
 </div>
 
 ---
 
 > [!IMPORTANT]
-> MMN is in the **design phase (pre-alpha)**. There is no installable release yet. This repository holds the architecture, decisions and the skeleton of the core. The best way to help today is to read the [architecture overview](docs/architecture/overview.md), join the [discussions](https://github.com/orgs/mishmesh-network/discussions) and tell us which router you have in your drawer.
+> MMN is in the **design phase (pre-alpha)**. There is no installable release yet. This repository holds the architecture, decisions and the skeleton of the core. The best way to help today is to read the [architecture overview](docs/architecture/overview.md), join the [discussions](https://github.com/mishmesh-network/net/discussions) and tell us which router you have in your drawer.
 
 ## Why
 
@@ -99,9 +100,9 @@ net/
 
 | | English | Polski |
 |---|---|---|
-| **Every router can be a bridge** (spot) | [▶ Watch](https://youtu.be/sgd9pIwrAuw) | [▶ Obejrzyj](https://youtu.be/lm3V6hs9J-k) |
-| **#RouterFromTheDrawer** (Short) | [▶ Watch](https://youtube.com/shorts/V7NWJ08qZOg) | [▶ Obejrzyj](https://youtube.com/shorts/gPjtoMX3XTQ) |
-| **How MMN works: 5 steps** (explainer) | [▶ Watch](https://youtu.be/1wWHhV1vxQc) | [▶ Obejrzyj](https://youtu.be/lANR2q4Q7qU) |
+| **Every router can be a bridge** (spot) | [▶ Watch](https://youtu.be/fgZjnfqsKMk) | [▶ Obejrzyj](https://youtu.be/UrSE0SDlOSY) |
+| **#RouterFromTheDrawer** (Short) | [▶ Watch](https://youtube.com/shorts/hTBaNbS4_m8) | [▶ Obejrzyj](https://youtube.com/shorts/DnDk_um1J-k) |
+| **How MishMesh Network works** (explainer) | [▶ Watch](https://youtu.be/a711pH_NZEE) | [▶ Obejrzyj](https://youtu.be/Vn0kQ9U-FuQ) |
 
 All videos: [MishMesh Network on YouTube](https://www.youtube.com/@mishmesh.network).
 
@@ -119,17 +120,19 @@ Our allies and the projects we build on are listed in [ALLIES.md](ALLIES.md).
 
 | Where | What for |
 |---|---|
+| [Chat](https://chat.mishmesh.network) | Our own open-source chat (Stoat), no Discord account needed |
 | [Discord](https://discord.gg/HUt8JbKnfG) | Real-time chat, voice meet-ups, help |
-| [GitHub Discussions](https://github.com/orgs/mishmesh-network/discussions) | Ideas, proposals, Q&A, show and tell |
+| [GitHub Discussions](https://github.com/mishmesh-network/net/discussions) | Ideas, proposals, Q&A, show and tell |
 | [Issues](https://github.com/mishmesh-network/net/issues) | Bugs, tasks, router and hardware reports |
-| [Wiki](https://github.com/mishmesh-network/net/wiki) | Community knowledge, field notes, local groups |
-| [mishmesh.network](https://mishmesh.network) | Website, news, node map (planned) |
+| [Wiki](https://github.com/mishmesh-network/net/tree/main/wiki) | Community knowledge, field notes, local groups |
+| [mishmesh.network](https://mishmesh.network) | Website, news |
+| [map.mishmesh.network](https://map.mishmesh.network) | Node map |
 | [YouTube](https://www.youtube.com/@mishmesh.network) | Spots, explainers, build videos |
 | [info@mishmesh.network](mailto:info@mishmesh.network) | General contact |
 
 ## Support the project
 
-MMN is community-funded and applies for public open-source grants (for example NLnet / NGI Zero). See [Sponsor](https://github.com/sponsors/mishmesh-network) and [FUNDING.yml](.github/FUNDING.yml). Money never buys influence over the protocol; see [GOVERNANCE.md](GOVERNANCE.md).
+MMN is community-funded and applies for public open-source grants (for example NLnet / NGI Zero). Donation channels (GitHub Sponsors and others) will be listed in [FUNDING.yml](.github/FUNDING.yml) and shown as the Sponsor button once the accounts are live; until then, write to [info@mishmesh.network](mailto:info@mishmesh.network). Money never buys influence over the protocol; see [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Security
 

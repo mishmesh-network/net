@@ -24,5 +24,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Issue forms (bug, feature, router report, hardware report), PR template, discussion forms.
 - CI: lint, tests, link check, docs build; release-please; Dependabot.
 
-[Unreleased]: https://github.com/mishmesh-network/net/compare/v0.0.1...HEAD
-[0.0.1]: https://github.com/mishmesh-network/net/releases/tag/v0.0.1
+[Unreleased]: https://github.com/mishmesh-network/net/commits/main
+[0.0.1]: https://github.com/mishmesh-network/net/commit/5e8032e43c14a2d699174f231d94571b333810e9

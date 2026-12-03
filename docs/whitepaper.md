@@ -55,4 +55,4 @@ M0 lab bench (3 Boxes), M1 first router drivers and Box Pro image, M2 pilot in o
 
 ## 9. Open questions
 
-The current list of open questions is tracked in [Discussions](https://github.com/orgs/mishmesh-network/discussions) and in the [TODO](https://github.com/mishmesh-network/net/blob/main/TODO.md).
+The current list of open questions is tracked in [Discussions](https://github.com/mishmesh-network/net/discussions) and in the [TODO](https://github.com/mishmesh-network/net/blob/main/TODO.md).

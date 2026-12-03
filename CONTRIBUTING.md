@@ -13,11 +13,11 @@ By taking part you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 | Radio amateur, Meshtastic, MeshCore or Reticulum user | Gateway design in [docs/architecture/gateways.md](docs/architecture/gateways.md) |
 | Writer or translator | [docs/community/translations.md](docs/community/translations.md) |
 | Designer | Portal UI, enclosures, antenna mounts, diagrams |
-| Field tester | Range tests and node reports in the [wiki](https://github.com/mishmesh-network/net/wiki) |
+| Field tester | Range tests and node reports in the [wiki](https://github.com/mishmesh-network/net/tree/main/wiki) |
 
 ## Before you start
 
-1. **Search first.** Check [issues](https://github.com/mishmesh-network/net/issues) and [discussions](https://github.com/orgs/mishmesh-network/discussions).
+1. **Search first.** Check [issues](https://github.com/mishmesh-network/net/issues) and [discussions](https://github.com/mishmesh-network/net/discussions).
 2. **Small fixes** (typos, docs, small bugs): open a pull request directly.
 3. **Larger changes** (new protocol behaviour, new component, breaking change): open a discussion in the *Ideas* category first. Architectural decisions are recorded as [ADRs](docs/adr/README.md); protocol changes go through an [RFC](docs/rfcs/README.md).
 

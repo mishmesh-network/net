@@ -2,7 +2,7 @@
 
 Status legend: ✅ done · 🚧 in progress · 🗓️ planned · 💭 idea
 
-Dates are targets, not promises. Workstreams W1 to W11 are described in [docs/workstreams.md](docs/workstreams.md). Discuss the roadmap in [Discussions](https://github.com/orgs/mishmesh-network/discussions).
+Dates are targets, not promises. Workstreams W1 to W11 are described in [docs/workstreams.md](docs/workstreams.md). Discuss the roadmap in [Discussions](https://github.com/mishmesh-network/net/discussions).
 
 ## Phase 0: Foundations (Q4 2026) 🚧
 
