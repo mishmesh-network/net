@@ -4,7 +4,7 @@
 # Proposal (2026-11-28). Uncomment a line only AFTER the account exists,
 # otherwise GitHub shows a broken link.
 
-github: [mishmesh-network]             # GitHub Sponsors for the organisation (0% fee)
+# github: [mishmesh-network]           # GitHub Sponsors for the organisation (0% fee). Disabled 2026-12-03: no Sponsors profile yet, the button led to the org page
 # open_collective: mishmesh-network    # Transparent budget, fiscal host (e.g. Open Source Collective / Open Collective Europe)
 # liberapay: mishmesh-network          # Recurring donations, popular with FOSS users in the EU
 # ko_fi: mishmesh-network              # One-off small donations

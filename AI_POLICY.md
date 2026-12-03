@@ -26,4 +26,4 @@ Never paste router credentials, private keys, personal data or non-public inform
 
 ## Questions
 
-Ask in [Discussions](https://github.com/orgs/mishmesh-network/discussions) or write to <dev@mishmesh.network>.
+Ask in [Discussions](https://github.com/mishmesh-network/net/discussions) or write to <dev@mishmesh.network>.
