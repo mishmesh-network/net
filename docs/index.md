@@ -18,4 +18,4 @@ MishMesh Network (MMN) is an open community network built from unused WiFi route
 
 ## Community
 
-[Chat](https://chat.mishmesh.network) · [Discord](https://discord.gg/HUt8JbKnfG) · [YouTube](https://www.youtube.com/@mishmesh.network) · [Discussions](https://github.com/mishmesh-network/net/discussions) · [GitHub](https://github.com/mishmesh-network) · [mishmesh.network](https://mishmesh.network)
+[Chat](https://chat.mishmesh.network) · [Discord](https://discord.com/channels/1576352227658825970/1576352228313145346) · [YouTube](https://www.youtube.com/@mishmesh.network) · [Discussions](https://github.com/mishmesh-network/net/discussions) · [GitHub](https://github.com/mishmesh-network) · [mishmesh.network](https://mishmesh.network)

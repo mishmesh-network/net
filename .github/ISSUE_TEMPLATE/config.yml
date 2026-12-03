@@ -7,7 +7,7 @@ contact_links:
     url: https://chat.mishmesh.network
     about: Our own community chat (Stoat).
   - name: Chat on Discord
-    url: https://discord.gg/HUt8JbKnfG
+    url: https://discord.com/channels/1576352227658825970/1576352228313145346
     about: Real-time help and community.
   - name: Report a security vulnerability
     url: https://github.com/mishmesh-network/net/security/advisories/new
