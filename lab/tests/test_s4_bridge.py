@@ -32,8 +32,8 @@ def test_islands_talk_through_bridges(lab_ready: None) -> None:
 
         ka = ba.wireguard("wg0", "10.200.0.1/30", port=51820)
         kb = bb.wireguard("wg0", "10.200.0.2/30", port=51820)
-        ba.wg_peer("wg0", kb, "192.0.2.2:51820", "10.200.0.2/32")
-        bb.wg_peer("wg0", ka, "192.0.2.1:51820", "10.200.0.1/32")
+        ba.wg_peer("wg0", kb, "10.200.0.2/32", endpoint="192.0.2.2:51820")  # bridge A dials
+        bb.wg_peer("wg0", ka, "10.200.0.1/32")  # bridge B waits
         assert ba.ping("10.200.0.2"), "WireGuard tunnel between bridges"
 
         ygg_a1 = a1.yggdrasil(multicast="^bat0$")

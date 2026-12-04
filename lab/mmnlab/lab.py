@@ -217,10 +217,12 @@ class Node:
         self.sh(f"ip addr add {cidr} dev {ifname} && ip link set {ifname} up")
         return run(f"wg pubkey < {key}").stdout.strip()
 
-    def wg_peer(self, ifname: str, pubkey: str, endpoint: str, allowed: str) -> None:
-        self.sh(
-            f"wg set {ifname} peer {pubkey} endpoint {endpoint} allowed-ips {allowed} persistent-keepalive 5"
-        )
+    def wg_peer(self, ifname: str, pubkey: str, allowed: str, endpoint: str | None = None) -> None:
+        """Add a WireGuard peer. Leave ``endpoint`` empty on the side that waits to be
+        called (as a bridge behind NAT would); having both sides dial at once can make
+        the handshake race."""
+        dial = f"endpoint {endpoint} persistent-keepalive 5 " if endpoint else ""
+        self.sh(f"wg set {ifname} peer {pubkey} {dial}allowed-ips {allowed}")
 
     def yggdrasil(
         self, *, peers: tuple[str, ...] = (), listen: tuple[str, ...] = (), multicast: str | None = None
