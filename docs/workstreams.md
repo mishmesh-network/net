@@ -15,6 +15,9 @@ How the work is split. Each workstream has an owner (a maintainer, a contributor
 | W9 | Legal | UKE, GDPR, Reticulum licence, MiCA, terms, user agreement | – | `docs/` |
 | W10 | Pilot | 10 to 30 nodes in one building or estate, measurements, report | W1 to W6 | `lab/` |
 | W11 | Website and community | website, this repository, Discord, campaign | – | `mishmesh-network/website` |
+| W12 | Core model and blocks | vocabulary, block manifest, resource arbiter, function engine | – | `docs/architecture/core-model.md`, `spec/`, `agent/` |
+| W13 | Image delivery and flasher | automatic image releases, browser-made setup file, Web Serial flasher for radios | W1 | `image/`, website |
+| W14 | Emulated test lab | QEMU image boot, `mac80211_hwsim` WiFi, recorded router UIs, CI on every commit | W1, W2 | `lab/` |
 
 ## Milestones
 

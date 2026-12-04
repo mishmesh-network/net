@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{index .T "title"}}</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#0b1f33;--mute:#55657a;--accent:#0fa3a3;--line:#dde3ea;--bad:#b42318;--good:#067647}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1520;--card:#122232;--ink:#e6edf3;--mute:#9fb0c3;--line:#23384d;--accent:#2cc5c5;--bad:#f97066;--good:#47cd89}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+header b{font-size:17px}header a,header button{color:var(--mute);font-size:14px}
+main{max-width:760px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px}
+h1{font-size:20px;margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}p{margin:6px 0 12px;color:var(--mute)}
+label{display:block;font-size:14px;margin:10px 0 4px;color:var(--mute)}
+input[type=text],input[type=password]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+button{margin-top:12px;padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer}
+button.link{background:none;padding:0;margin:0;text-decoration:underline}
+button.alt{background:var(--line);color:var(--ink)}
+dl{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:6px 12px;margin:0}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+code{background:var(--bg);padding:2px 6px;border-radius:6px}
+.msg{padding:10px 12px;border-radius:8px;margin-bottom:16px;border:1px solid var(--line)}.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+.next{border-left:4px solid var(--accent)}.tags span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <b>{{index .T "title"}}</b>
+  <span class="row">
+    <a href="/lang?l={{if eq .Lang "pl"}}en{{else}}pl{{end}}">{{index .T "lang_other"}}</a>
+    {{if .LoggedIn}}<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="link">{{index .T "logout"}}</button></form>{{end}}
+  </span>
+</header>
+<main>
+{{if .Error}}<div class="msg err">{{.Error}}</div>{{end}}
+{{if .OK}}<div class="msg ok">{{.OK}}</div>{{end}}
+
+{{if eq .Page "claim"}}
+<section>
+  <h1>{{index .T "claim_h"}}</h1>
+  <p>{{index .T "claim_p"}}</p>
+  <p><b>{{.S.NodeID}}</b> · {{.S.Hostname}}</p>
+  <form method="post" action="/claim">
+    <label for="p1">{{index .T "password"}}</label><input id="p1" type="password" name="password" autocomplete="new-password" minlength="10" required>
+    <label for="p2">{{index .T "password_repeat"}}</label><input id="p2" type="password" name="password2" autocomplete="new-password" minlength="10" required>
+    <p>{{index .T "password_hint"}}</p>
+    <button>{{index .T "save"}}</button>
+  </form>
+</section>
+{{else if eq .Page "closed"}}
+<section><h1>{{index .T "claim_closed_h"}}</h1><p>{{index .T "claim_closed_p"}}</p></section>
+{{else if eq .Page "login"}}
+<section>
+  <h1>{{index .T "login_h"}}</h1>
+  <p><b>{{.S.NodeID}}</b> · {{.S.Hostname}}</p>
+  <form method="post" action="/login">
+    <label for="pw">{{index .T "password"}}</label><input id="pw" type="password" name="password" autocomplete="current-password" required autofocus>
+    <button>{{index .T "login"}}</button>
+  </form>
+</section>
+{{else}}
+
+<section class="next">
+  <h2>{{index .T "next_h"}}</h2>
+  {{if eq .S.Waiting "router"}}<p>{{index .T "next_router"}}</p>
+  {{else if eq .S.Waiting "manager"}}<p>{{index .T "next_manager"}}</p>
+  {{else if .S.Router}}<p>{{index .T (printf "phase_%s" .S.Router.Phase)}}</p>{{end}}
+</section>
+
+<section>
+  <h2>{{index .T "status_h"}}</h2>
+  <dl>
+    <dt>{{index .T "node_id"}}</dt><dd><code>{{.S.NodeID}}</code></dd>
+    <dt>{{index .T "hostname"}}</dt><dd>{{.S.Hostname}}.local</dd>
+    <dt>{{index .T "version"}}</dt><dd>mmn-agent {{.S.Version}}</dd>
+    <dt>{{index .T "mode"}}</dt><dd>{{if eq .S.Mode "zerotier"}}{{index .T "mode_zerotier"}}{{else}}{{index .T "mode_lan"}}{{end}}</dd>
+    <dt>{{index .T "addresses"}}</dt><dd>{{range $i, $a := .S.Addresses}}{{$i}}: {{range $a}}{{.}} {{end}}<br>{{end}}</dd>
+    <dt>{{index .T "functions"}}</dt><dd class="tags">{{range .S.Caps.Functions}}<span>{{index $.T (printf "fn_%s" .)}}</span>{{end}}</dd>
+    <dt>{{index .T "capabilities"}}</dt><dd class="tags">{{range .S.Caps.Capabilities}}<span>{{.}}</span>{{end}}{{if not .S.Caps.Radios}} {{index .T "no_radio"}}{{end}}</dd>
+  </dl>
+</section>
+
+<section>
+  <h2>{{index .T "router_h"}}</h2>
+  <p>{{index .T "router_p"}}</p>
+  {{if .S.Router}}<p><b>{{index .T "router_state"}}:</b> {{index .T (printf "phase_%s" .S.Router.Phase)}}{{with .S.Router.Fingerprint.Title}} · {{.}}{{end}}{{with .S.Router.Fingerprint.BasicAuth}} · {{.}}{{end}}</p>{{end}}
+  <form method="post" action="/router">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label for="rip">{{index .T "router_ip"}}</label><input id="rip" type="text" name="ip" inputmode="decimal" value="{{if .S.Router}}{{.S.Router.IP}}{{else}}{{.S.Gateway}}{{end}}" required>
+    <label for="ru">{{index .T "router_user"}}</label><input id="ru" type="text" name="user" autocomplete="off" value="{{if .S.Router}}{{.S.Router.User}}{{else}}admin{{end}}">
+    <label for="rp">{{index .T "router_pass"}}</label><input id="rp" type="password" name="password" autocomplete="off">
+    {{if .S.Router}}{{if .S.Router.HasPassword}}<p>{{index .T "router_pass_keep"}}</p>{{end}}{{end}}
+    <button>{{index .T "router_check"}}</button>
+  </form>
+  {{if .S.Router}}<form method="post" action="/router/recheck"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="alt">{{index .T "router_recheck"}}</button></form>{{end}}
+  {{if .S.Router}}{{if eq .S.Router.Phase "needs-driver"}}
+  <h2 style="margin-top:16px">{{index .T "manual_h"}}</h2>
+  <ol>
+    <li>{{index .T "manual_ssid"}} <code>{{.SSID}}</code></li>
+    <li>{{index .T "manual_key"}} <code>{{.APKey}}</code></li>
+    <li>{{index .T "manual_wps"}}</li>
+    <li>{{index .T "manual_remote"}}</li>
+    <li>{{index .T "manual_admin"}}</li>
+  </ol>
+  {{end}}{{end}}
+</section>
+
+{{if .S.ZeroTier}}
+<section>
+  <h2>{{index .T "zt_h"}}</h2>
+  <dl>
+    <dt>{{index .T "zt_node"}}</dt><dd><code>{{.S.ZeroTier.NodeID}}</code></dd>
+    <dt>{{index .T "zt_status"}}</dt><dd>{{.S.ZeroTier.Status}}{{.S.ZeroTier.ErrorMsg}} {{range .S.ZeroTier.Addrs}}<code>{{.}}</code> {{end}}</dd>
+  </dl>
+  {{if eq .S.ZeroTier.Status "ACCESS_DENIED"}}<p>{{index .T "zt_denied"}}</p>{{end}}
+</section>
+{{end}}
+
+<section>
+  <h2>{{index .T "ap_h"}}</h2>
+  {{if .S.AP.Enabled}}
+  <dl><dt>{{index .T "ap_ssid"}}</dt><dd><code>{{.S.AP.SSID}}</code> ({{.S.AP.Iface}})</dd><dt>{{index .T "ap_key"}}</dt><dd><code>{{.APKey}}</code></dd></dl>
+  <form method="post" action="/ap"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="on" value="0"><button class="alt">{{index .T "ap_off"}}</button></form>
+  {{else}}
+  {{with .S.AP.Error}}<p>{{.}}</p>{{end}}
+  <form method="post" action="/ap"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="on" value="1"><button>{{index .T "ap_on"}}</button></form>
+  {{end}}
+</section>
+
+<section>
+  <h2>{{index .T "wifi_h"}}</h2>
+  <p>{{index .T "wifi_p"}}</p>
+  {{with .S.Uplink.SSID}}<p><code>{{.}}</code> {{$.S.Uplink.Iface}} {{$.S.Uplink.Error}}</p>{{end}}
+  <form method="post" action="/wifi">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label for="ws">{{index .T "wifi_ssid"}}</label><input id="ws" type="text" name="ssid" required>
+    <label for="wp">{{index .T "wifi_pass"}}</label><input id="wp" type="password" name="password" autocomplete="off">
+    <button>{{index .T "wifi_join"}}</button>
+  </form>
+</section>
+
+<section>
+  <h2>{{index .T "settings_h"}}</h2>
+  <form method="post" action="/settings">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label for="cc">{{index .T "country"}}</label><input id="cc" type="text" name="country" maxlength="2" value="{{.S.Country}}">
+    <label><input type="radio" name="mode" value="lan" {{if ne .S.Mode "zerotier"}}checked{{end}}> {{index .T "mode_lan"}}</label>
+    <label><input type="radio" name="mode" value="zerotier" {{if eq .S.Mode "zerotier"}}checked{{end}}> {{index .T "mode_zerotier"}}</label>
+    <label for="zt">{{index .T "zt_network"}}</label><input id="zt" type="text" name="zerotier" maxlength="16" value="{{.ZTNetwork}}">
+    <button>{{index .T "save"}}</button>
+  </form>
+</section>
+
+<section>
+  <h2>{{index .T "change_pw_h"}}</h2>
+  <form method="post" action="/password">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label for="np1">{{index .T "password"}}</label><input id="np1" type="password" name="password" autocomplete="new-password" minlength="10" required>
+    <label for="np2">{{index .T "password_repeat"}}</label><input id="np2" type="password" name="password2" autocomplete="new-password" minlength="10" required>
+    <button>{{index .T "save"}}</button>
+  </form>
+</section>
+{{end}}
+</main>
+</body>
+</html>

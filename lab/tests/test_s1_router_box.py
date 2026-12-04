@@ -15,7 +15,7 @@ SSID, PSK = "MMN-s1", "mmn-test-key-1"
 def test_phone_reaches_box_through_stock_router(lab_ready: None) -> None:
     with lab("s1", radios=2) as lb:
         router = lb.node("router", Role.AP)
-        box = lb.node("box", Role.BRIDGE)
+        box = lb.node("box", Role.MANAGER)
         phone = lb.node("phone", Role.CLIENT)
 
         lb.cable(router, "lan1", box, "eth0")

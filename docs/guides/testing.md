@@ -40,7 +40,7 @@ Each scenario is one short pytest file in `lab/tests/`.
 
 | No. | Scenario | Roles | Media | Checks |
 |---|---|---|---|---|
-| S1 | Any stock router + microcomputer on Ethernet | client, AP (stock router), Box | WiFi, Ethernet | phone gets an address from the Box through the router; router stays AP-only |
+| S1 | Any stock router + microcomputer on Ethernet | client, ap (Spot), manager (Box) | WiFi, Ethernet | phone gets an address from the Box through the router; router stays AP-only |
 | S2 | Microcomputer with its own WiFi card: AP and manager at once | client, AP, manager | 2 WiFi radios | manager joins the upstream AP and serves its own network; phone reaches the upstream Box |
 | S3 | Island of three Boxes | AP, island | 802.11s + batman-adv | island forms; phone on Box 1 reaches Box 3; island heals when Box 2 is switched off |
 | S4 | Two islands joined by bridges | bridge, island | 802.11s, Ethernet "internet" with loss, WireGuard, Yggdrasil | a node in island A reaches a node in island B over Yggdrasil, both ways |
