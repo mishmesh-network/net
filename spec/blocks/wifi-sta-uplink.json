@@ -1,0 +1,12 @@
+{
+  "id": "wifi-sta-uplink",
+  "kind": "link",
+  "version": "0.1.0",
+  "api": "mmn-block/1",
+  "summary": "Join a neighbour's MMN-xxxx network as a WiFi client and run batman-adv over it",
+  "licence": "GPL-3.0-or-later",
+  "requires": { "capabilities": ["wifi-sta"], "kernel_modules": ["batman_adv"] },
+  "claims": [{ "resource": "radio:any", "mode": "shared" }],
+  "link": { "plane": "ip", "mtu": 1532, "cost": 20 },
+  "run": { "exec": "mmn-block-sta" }
+}

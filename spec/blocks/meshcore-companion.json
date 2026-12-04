@@ -1,0 +1,16 @@
+{
+  "id": "meshcore-companion",
+  "kind": "gateway",
+  "version": "0.1.0",
+  "api": "mmn-block/1",
+  "summary": "Gateway between the MMN message plane and a MeshCore companion radio over BLE or USB serial",
+  "licence": "GPL-3.0-or-later",
+  "requires": { "capabilities": ["lora"] },
+  "provides": { "functions": ["gateway"] },
+  "claims": [
+    { "resource": "serial:auto", "mode": "exclusive" },
+    { "resource": "band:868", "mode": "shared" }
+  ],
+  "link": { "plane": "message", "mtu": 184, "cost": 1000, "max_duty_cycle": 0.1 },
+  "run": { "exec": "mmn-block-meshcore" }
+}

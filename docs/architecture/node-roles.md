@@ -1,11 +1,12 @@
 # Node roles
 
-Working names (functional names in code; an optional maritime naming set may be used for the public brand). Final names are not decided yet.
+Element names confirmed by the founder on 2026-12-04. The words client, ap, manager, bridge and gateway name the **functions** these elements perform; see the [core model](core-model.md) for functions, capabilities and blocks, and [deployment scenarios](deployment-scenarios.md) for concrete setups.
 
 | Role | Description |
 |---|---|
-| **Spot** | The user's stock router, configured as an access point only |
-| **Box** | MMN microcomputer next to the router: Box Lite (OpenWrt) or Box Pro (Raspberry Pi class) |
+| **Client** | Phone, laptop or other end device; function: client |
+| **Spot** | The user's stock router, configured as an access point only; function: ap, never manager |
+| **Box** | MMN microcomputer next to the router: Box Lite (OpenWrt) or Box Pro (Raspberry Pi class); function: manager, plus ap, bridge or gateway when its hardware allows |
 | **Node** | Spot + Box (or a native OpenWrt node) with an identity; mesh or leaf role |
 | **Anchor** | Well-placed node (rooftop, fire station, school) with extra radios, LoRa (RNode) and links to other islands; first neighbour for new nodes; signs node certificates offline |
 | **Gate** | Node with gateways (Meshtastic, MeshCore, SMS, APRS) |
