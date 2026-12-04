@@ -1,0 +1,62 @@
+name: Provisioning (image generator and web flasher)
+
+on:
+  push:
+    branches: [main]
+    paths: ["provisioning/**", "agent/internal/provision/**", ".github/workflows/provisioning.yml"]
+  pull_request:
+    paths: ["provisioning/**", "agent/internal/provision/**", ".github/workflows/provisioning.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    name: image tool (Python) + libarchive check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get install -y libarchive-tools
+      - run: pip install pytest
+      - run: python -m pytest -q provisioning/tests
+
+  web:
+    name: worker + browser modules (Node)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: provisioning/worker } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm test
+
+  agent-provision:
+    name: agent provision reader (Go) against the Python slot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: agent/go.mod }
+      - run: python3 provisioning/tools/mmn_image.py slot provisioning/tests/fixtures/router.json provisioning/tests/fixtures/router.slot
+      - run: go test ./internal/provision/...
+        working-directory: agent
+
+  container:
+    name: container build + smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mmn-flasher:ci provisioning
+      - name: Smoke test
+        run: |
+          mkdir -p /tmp/data && chmod 777 /tmp/data
+          docker run -d --name mf -p 8080:8080 -v /tmp/data:/data mmn-flasher:ci
+          for i in $(seq 1 20); do curl -fs localhost:8080/ >/dev/null && break; sleep 1; done
+          curl -fs localhost:8080/ | grep -q 'MMN Flasher'
+          id=$(curl -fs -XPOST -H 'content-type: application/json' \
+            -d '{"v":1,"iv":"AAAAAAAAAAAAAAAA","ct":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}' localhost:8080/api/drop | jq -r .id)
+          curl -fs localhost:8080/api/drop/$id | jq -e '.ct'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/drop/$id)" = 404
+          docker logs mf
