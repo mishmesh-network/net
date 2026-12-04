@@ -5,20 +5,22 @@
 #   --userconf          create user "mmn" (password "mmn") for stock Raspberry Pi OS,
 #                       which otherwise stops at the first-boot user wizard
 #   --http              require the MMN agent: GET /healthz == ok and /api/status JSON
+#   --ssh               require an SSH banner from the guest (proves guest networking)
 #   --marker TEXT       require TEXT on the serial console (default: "login:")
 #   --timeout SECONDS   boot timeout (default 900; QEMU emulates the CPU, so it is slow)
 #   --workdir DIR       keep work files and console.log here (default: mktemp)
 #
-# Needs: qemu-system-aarch64 (>= 8.0), qemu-img, mtools, fdtput, sfdisk, xz, curl, python3.
+# Needs: qemu-system-aarch64 (>= 8.0), qemu-img, mtools, fdtput, debugfs, sfdisk, xz, curl, python3.
 # Exit code 0 = boot OK. The serial console is in $WORKDIR/console.log.
 set -euo pipefail
 
-IMAGE=""; USERCONF=0; HTTP=0; MARKER="login:"; TIMEOUT=900; WORKDIR=""
+IMAGE=""; USERCONF=0; HTTP=0; SSH=0; MARKER="login:"; TIMEOUT=900; WORKDIR=""
 HTTP_PORT="${HTTP_PORT:-8080}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --userconf) USERCONF=1 ;;
     --http) HTTP=1 ;;
+    --ssh) SSH=1 ;;
     --marker) MARKER="$2"; shift ;;
     --timeout) TIMEOUT="$2"; shift ;;
     --workdir) WORKDIR="$2"; shift ;;
@@ -51,6 +53,34 @@ fdtput -r "$WORKDIR/rpi3.dtb" /soc/serial@7e201000/bluetooth 2>/dev/null || true
 if [ "$USERCONF" = 1 ]; then
   printf 'mmn:%s\n' "$(openssl passwd -6 mmn)" > "$WORKDIR/userconf.txt"
   mcopy -o -i "$FAT" "$WORKDIR/userconf.txt" ::userconf.txt
+fi
+
+# QEMU's emulated USB network card drops broadcast frames, so DHCP never gets an
+# answer. Give the guest a fixed address on QEMU's user network instead
+# (NetworkManager profile, test only; real hardware uses DHCP as usual).
+ROOT_START=$(sfdisk -J "$IMG" | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["partitions"][1]["start"])')
+cat > "$WORKDIR/qemu-lab.nmconnection" <<'NM'
+[connection]
+id=qemu-lab
+type=ethernet
+autoconnect-priority=100
+
+[ipv4]
+method=manual
+address1=10.0.2.15/24,10.0.2.2
+dns=10.0.2.3;
+
+[ipv6]
+method=auto
+NM
+NMDIR=/etc/NetworkManager/system-connections
+ROOTFS="$IMG?offset=$((ROOT_START * 512))"
+NMFILE=$NMDIR/qemu-lab.nmconnection
+if ! { debugfs -w -R "write $WORKDIR/qemu-lab.nmconnection $NMFILE" "$ROOTFS" \
+    && debugfs -w -R "set_inode_field $NMFILE mode 0100600" "$ROOTFS" \
+    && debugfs -w -R "set_inode_field $NMFILE uid 0" "$ROOTFS" \
+    && debugfs -w -R "set_inode_field $NMFILE gid 0" "$ROOTFS"; } >/dev/null 2>&1; then
+  log "warning: could not add the static network profile"
 fi
 
 # The emulated SD card must be a power of two in size.
@@ -86,6 +116,17 @@ until grep -qF "$MARKER" "$CONSOLE"; do
 done
 log "console shows '$MARKER' after $((SECONDS - START_T))s"
 grep -E 'MMN-BOOT-OK|Failed to start' "$CONSOLE" | tr -d '\r' || true
+
+if [ "$SSH" = 1 ]; then
+  log "waiting for the guest's SSH server on :2222"
+  ok=""
+  for _ in $(seq 1 60); do
+    if python3 -c 'import socket,sys; s=socket.create_connection(("127.0.0.1",2222),5); s.settimeout(15); sys.exit(0 if s.recv(8).startswith(b"SSH-") else 1)' 2>/dev/null; then ok=1; break; fi
+    sleep 5
+  done
+  [ -n "$ok" ] || fail "no SSH banner: guest network is down"
+  log "guest network OK (SSH banner)"
+fi
 
 if [ "$HTTP" = 1 ]; then
   log "waiting for the MMN panel on :$HTTP_PORT"

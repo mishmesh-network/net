@@ -44,7 +44,7 @@ Each scenario is one short pytest file in `lab/tests/`.
 | S2 | Microcomputer with its own WiFi card: AP and manager at once | client, AP, manager | 2 WiFi radios | manager joins the upstream AP and serves its own network; phone reaches the upstream Box |
 | S3 | Island of three Boxes | AP, island | 802.11s + batman-adv | island forms; phone on Box 1 reaches Box 3; island heals when Box 2 is switched off |
 | S4 | Two islands joined by bridges | bridge, island | 802.11s, Ethernet "internet" with loss, WireGuard, Yggdrasil | a node in island A reaches a node in island B over Yggdrasil, both ways |
-| Q1 | Raspberry Pi image boots | Box | QEMU raspi3b | serial console reaches login; with MMN OS also `/healthz` and `/api/status` |
+| Q1 | Raspberry Pi image boots | Box | QEMU raspi3b, USB network | serial console reaches login, guest network answers (SSH); with MMN OS also `/healthz` and `/api/status` |
 
 ### Scenarios planned
 
@@ -66,9 +66,20 @@ Each scenario is one short pytest file in `lab/tests/`.
 partition, and boots it with `qemu-system-aarch64 -M raspi3b`. The emulated
 Pi has a USB network card; port 80 of the Pi is forwarded to the runner.
 
+Three test-only adjustments make the Pi 3 model usable; none of them changes
+the image for real hardware:
+
+- the Bluetooth node is removed from the device tree copy, so the UART becomes a console;
+- the watchdog is kept off (QEMU resets the board as soon as it is armed);
+- a NetworkManager profile with the fixed address `10.0.2.15` is written into
+  the image copy, because QEMU's USB network card drops broadcast frames and
+  DHCP never gets an answer.
+
 The image workflow calls `lab-qemu.yml` after each build with its artifact
 `mmn-os-rpi-arm64`. The test passes when the console shows a login prompt,
-`GET /healthz` returns `ok` and `GET /api/status` returns JSON.
+`GET /healthz` returns `ok` and `GET /api/status` returns JSON. Stock Raspberry
+Pi OS Lite (pinned, trixie 2026-12-01) boots in about 4 to 5 minutes on a
+GitHub runner.
 
 Run it on your own Linux machine:
 
