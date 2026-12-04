@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "id": "k7q2m4x5vbn3h6yt",
+  "created": "2026-12-04T10:00:00Z",
+  "not_after": "2026-12-11T10:00:00Z",
+  "node": { "name": "wroclaw-test-1", "lang": "pl", "roles": ["ap"] },
+  "router": { "ip": "192.168.1.1", "user": "admin", "password": "changeme123" },
+  "bind": { "gateway_mac": "a4:2b:b0:11:22:33" },
+  "wifi": { "country": "PL" }
+}

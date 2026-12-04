@@ -41,10 +41,13 @@ nav:
       - Reticulum in MMN: architecture/reticulum.md
       - Gateways: architecture/gateways.md
       - Security and privacy: architecture/security.md
+      - Provisioning and web flasher: architecture/provisioning.md
   - Guides:
       - Hardware: guides/hardware.md
       - Router drivers: guides/router-drivers.md
       - Old phones: guides/old-phones.md
+  - Research:
+      - Flashing from a web page: research/web-flashing.md
   - Workstreams: workstreams.md
   - Decisions (ADR): adr/README.md
   - Proposals (RFC): rfcs/README.md
