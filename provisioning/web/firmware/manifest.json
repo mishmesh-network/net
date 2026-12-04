@@ -1,0 +1,36 @@
+{
+  "format": "mmn-firmware-manifest/1",
+  "note": "Binaries are mirrored to the same origin (/fw/...) by the release workflow, with pinned SHA-256, because upstream release hosts do not send CORS headers. Entries stay disabled until a maintainer has tested them on real hardware.",
+  "firmware": [
+    {
+      "id": "rnode-heltec-v3",
+      "name": "RNode (Reticulum) - Heltec LoRa32 V3",
+      "family": "esp32",
+      "chip": "ESP32-S3",
+      "licence": "GPL-3.0",
+      "source": "https://github.com/markqvist/RNode_Firmware",
+      "enabled": false,
+      "files": [{ "url": "/fw/rnode/heltec32v3/merged.bin", "address": 0, "sha256": null }]
+    },
+    {
+      "id": "meshcore-heltec-v3-companion",
+      "name": "MeshCore companion (BLE) - Heltec LoRa32 V3",
+      "family": "esp32",
+      "chip": "ESP32-S3",
+      "licence": "MIT",
+      "source": "https://github.com/meshcore-dev/MeshCore",
+      "enabled": false,
+      "files": [{ "url": "/fw/meshcore/heltec_v3_companion_ble/merged.bin", "address": 0, "sha256": null }]
+    },
+    {
+      "id": "meshtastic-rak4631",
+      "name": "Meshtastic - RAK4631 (nRF52840, UF2)",
+      "family": "uf2",
+      "chip": "nRF52840",
+      "licence": "GPL-3.0",
+      "source": "https://github.com/meshtastic/firmware",
+      "enabled": false,
+      "files": [{ "url": "/fw/meshtastic/rak4631/firmware.uf2", "sha256": null }]
+    }
+  ]
+}

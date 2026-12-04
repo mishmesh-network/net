@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "id": "p3r6t2w7yq4zm5ka",
+  "created": "2026-12-04T10:00:00Z",
+  "not_after": "2026-12-05T10:00:00Z",
+  "mode": "zerotier",
+  "remote": { "zerotier_network": "8056c2e21c000001" },
+  "panel": { "password_hash": "pbkdf2-sha256$210000$c2FsdHNhbHRzYWx0c2FsdA==$K2V5a2V5a2V5a2V5a2V5a2V5a2V5a2V5a2V5a2V5a2U=" }
+}
