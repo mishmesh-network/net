@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // MMN flasher backend. Runs on Cloudflare Workers (R2 + static assets) and, via
 // server-node.mjs, in a Docker container on our own servers.
 //

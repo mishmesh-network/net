@@ -54,3 +54,14 @@ Cloudflare:
 3. Run the **Deploy web flasher (manual)** workflow with target `cloudflare`. The custom domain in `wrangler.toml` is created on the first deploy.
 
 Netol Docker Swarm: run the workflow with target `ghcr`, create `/mnt/gv1/flash.mishmesh.network` writable by uid 1000, then `docker stack deploy -c provisioning/deploy/swarm/stack.yml mmn-flasher` and add the hostname to HAProxy.
+
+## Licence
+
+| Path | Licence |
+|---|---|
+| `worker/`, `deploy/` (network service) | [AGPL-3.0-or-later](worker/LICENSE) |
+| `schema/` | [Apache-2.0](schema/LICENSE) |
+| `web/`, `tools/`, `tests/`, `Dockerfile` | [GPL-3.0-or-later](../LICENSE) |
+| `web/vendor/esptool-js-*` | Apache-2.0 (third party, see [NOTICE](../NOTICE)) |
+
+The flasher page links to this source, which is how a hosted copy meets AGPL section 13. Keep that link if you run a modified copy. See [LICENSING.md](../LICENSING.md).

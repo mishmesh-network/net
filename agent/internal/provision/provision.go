@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package provision reads the first-boot provisioning payload of an MMN Box.
 //
 // The payload (schema: provisioning/schema/provision.v1.json) comes from one

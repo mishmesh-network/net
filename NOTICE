@@ -1,0 +1,18 @@
+MishMesh Network (MMN)
+Copyright 2026 MishMesh Network contributors
+
+Licences of the parts of this repository are listed in LICENSING.md.
+
+This repository includes third-party software:
+
+- esptool-js 0.7.1 (provisioning/web/vendor/esptool-js-0.7.1.mjs)
+  Copyright Espressif Systems and esptool-js contributors
+  Licensed under the Apache License, Version 2.0
+  (provisioning/web/vendor/esptool-js-0.7.1.LICENSE)
+
+The MMN OS image built from image/ is a compilation of Debian and
+Raspberry Pi OS packages, each under its own licence; see the
+*.packages.tsv file published with every release.
+
+Reticulum is not included in this repository. It is an optional external
+package under the Reticulum License.

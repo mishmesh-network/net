@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package system runs the operating-system commands the agent needs
 // (NetworkManager, ZeroTier, hostname, regulatory domain, SSH). Every call
 // goes through a Runner so tests and the laptop "fake root" mode can record

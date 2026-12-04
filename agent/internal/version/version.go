@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package version holds the MMN agent version, bumped by release-please.
 package version
 

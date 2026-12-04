@@ -1,0 +1,56 @@
+name: Licensing
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  spdx:
+    name: SPDX headers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every source file declares its licence
+        run: |
+          missing=0
+          while IFS= read -r f; do
+            if ! head -n 5 "$f" | grep -q 'SPDX-License-Identifier:'; then
+              echo "::error file=$f::missing SPDX-License-Identifier header (see LICENSING.md)"
+              missing=1
+            fi
+          done < <(git ls-files '*.go' '*.py' '*.sh' '*.mjs' '*.js' '*.css' '*.html' \
+                     'image/rootfs/usr/libexec/mmn/*' | grep -v '/vendor/' | grep -v '^docs/')
+          exit $missing
+
+  dco:
+    name: DCO sign-off
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Every commit has Signed-off-by
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          bad=0
+          for c in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            author=$(git log -1 --format='%an <%ae>' "$c")
+            case "$author" in *'[bot]'*) continue ;; esac
+            if ! git log -1 --format='%B' "$c" | grep -q '^Signed-off-by: '; then
+              echo "::error::commit $(git log -1 --format='%h %s' "$c") has no Signed-off-by line"
+              bad=1
+            fi
+          done
+          if [ "$bad" = 1 ]; then
+            echo "Sign off your commits: git rebase --signoff $BASE && git push --force-with-lease"
+            echo "See CONTRIBUTING.md (DCO)."
+          fi
+          exit $bad

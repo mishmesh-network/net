@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """MishMesh Network router drivers."""
 
 from mmn_drivers.plan import RouterPlan

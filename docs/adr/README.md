@@ -11,3 +11,4 @@ We record significant decisions as ADRs ([Michael Nygard's format](https://cogni
 | [0005](0005-own-repository-no-fork.md) | Own repository, no fork of Reticulum, explicit AI policy | Accepted |
 | [0006](0006-capability-based-functions-and-blocks.md) | Element names stay; functions from capabilities; technologies as blocks | Proposed |
 | [0007](0007-os-image-from-official-base.md) | Box Pro OS image: official base image customised in a chroot | Proposed |
+| [0008](0008-licensing.md) | Licensing: GPL for nodes, AGPL for services, Apache for specifications | Accepted |

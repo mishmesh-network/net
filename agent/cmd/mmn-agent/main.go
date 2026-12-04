@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Command mmn-agent runs on every MMN Box.
 //
 //	mmn-agent boot            apply mmn.conf and provisioning (systemd oneshot, every boot)

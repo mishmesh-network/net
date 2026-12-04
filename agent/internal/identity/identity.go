@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package identity creates and loads the node's ed25519 key and derives the
 // human-readable node ID from it.
 //

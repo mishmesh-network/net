@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package router finds the user's stock router on the local network, checks
 // that it answers and, where possible, that the login works.
 //

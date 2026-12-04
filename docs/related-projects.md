@@ -15,6 +15,7 @@ MishMesh Network (MMN) is an independent community project. It plans to work wit
 | [I2P](https://geti2p.net/) | Open source anonymous overlay network | Mix of public domain, BSD, MIT and GPL parts (open source) | The I2P project community. No registered trademark found. |
 | [B.A.T.M.A.N. advanced (batman-adv)](https://www.open-mesh.org/) | Layer-2 mesh routing in the Linux kernel | GPL-2.0 (open source) | The open-mesh.org community. |
 | [WireGuard®](https://www.wireguard.com/) | Open source VPN tunnel | GPL-2.0 (kernel), various open licences (tools) | "WireGuard" and the "WireGuard" logo are registered trademarks of Jason A. Donenfeld. |
+| [ZeroTier One](https://www.zerotier.com/) | Peer-to-peer virtual network client; used in the MMN OS image for remote setup (disabled by default) | Since v1.16 (2025): client and core MPL-2.0 (open source); network controller under a source-available licence that requires a paid licence for commercial and government use | The name belongs to ZeroTier, Inc. |
 
 ## Routers and devices
 

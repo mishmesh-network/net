@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Runs the Worker on Node.js (Docker / Netol Swarm). Storage is a directory.
 //   PORT=8080 DATA_DIR=/data WEB_DIR=../web node server-node.mjs
 // Put generic image parts in $DATA_DIR/images/ and firmware in $DATA_DIR/fw/.

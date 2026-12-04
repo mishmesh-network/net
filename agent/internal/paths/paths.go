@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package paths holds the file locations the agent uses on a Box.
 //
 // Every path hangs off a Root so the agent can run against a fake root

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Prepare an Ubuntu 24.04 machine (GitHub runner or your laptop VM) for the lab.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive

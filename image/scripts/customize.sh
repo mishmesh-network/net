@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Runs INSIDE the image (chroot) during the build. Installs the MMN packages
 # and enables the MMN services. Inputs are in /tmp/mmn (copied by build.sh).
 set -euxo pipefail

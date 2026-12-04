@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package passwd hashes and checks the web panel password.
 //
 // Format: "pbkdf2-sha256$<iterations>$<salt b64>$<hash b64>" (standard
