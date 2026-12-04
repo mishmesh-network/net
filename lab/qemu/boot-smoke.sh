@@ -90,7 +90,7 @@ qemu-img resize -q -f raw "$IMG" "$P"
 # QEMU's BCM2835 power manager resets the board as soon as the watchdog is
 # armed, so keep the watchdog off; real hardware is not affected.
 CMDLINE="earlycon=pl011,0x3f201000 console=ttyAMA1,115200 console=ttyAMA0,115200"
-CMDLINE="$CMDLINE root=/dev/mmcblk0p2 rootfstype=ext4 rootwait rw dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0"
+CMDLINE="$CMDLINE root=/dev/mmcblk0p2 rootfstype=ext4 rootwait rw dwc_otg.lpm_enable=0 dwc_otg.fiq_enable=0 dwc_otg.fiq_fsm_enable=0"
 CMDLINE="$CMDLINE initcall_blacklist=bcm2835_wdt_driver_init modprobe.blacklist=bcm2835_wdt systemd.watchdog_device=/dev/null"
 
 CONSOLE="$WORKDIR/console.log"; : > "$CONSOLE"
