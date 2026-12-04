@@ -45,6 +45,7 @@ nav:
       - Security and privacy: architecture/security.md
       - Provisioning and web flasher: architecture/provisioning.md
   - Guides:
+      - Set up a node: guides/install-node.md
       - This repository: guides/repository.md
       - Hardware: guides/hardware.md
       - Router drivers: guides/router-drivers.md
