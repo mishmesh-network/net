@@ -50,6 +50,7 @@ nav:
       - Hardware: guides/hardware.md
       - Router drivers: guides/router-drivers.md
       - Old phones: guides/old-phones.md
+      - Testing and emulators: guides/testing.md
   - Research:
       - Flashing from a web page: research/web-flashing.md
   - Workstreams: workstreams.md

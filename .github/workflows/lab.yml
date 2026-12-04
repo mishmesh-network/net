@@ -1,0 +1,60 @@
+name: Lab (emulators)
+
+# Emulated MMN networks on every change to code: virtual WiFi radios
+# (mac80211_hwsim), islands (802.11s + batman-adv), bridges (WireGuard +
+# Yggdrasil). See docs/guides/testing.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore: ["docs/**", "wiki/**", "*.md"]
+  schedule:
+    - cron: "17 3 * * 1" # weekly, catches breakage from new Ubuntu kernels and packages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: shellcheck scripts/*.sh qemu/*.sh
+      - run: pytest tests/test_roles.py
+
+  netns:
+    name: scenarios (netns + hwsim)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: lab/scripts/ci-prepare.sh
+      - run: sudo python3 -m pip install --break-system-packages -q pytest
+      - name: Run scenarios
+        working-directory: lab
+        env:
+          MMNLAB_REQUIRE: "1"
+          MMNLAB_KEEP_LOGS: ${{ runner.temp }}/lab-logs
+        run: sudo -E env "PATH=$PATH" python3 -m pytest -v --junitxml=${{ runner.temp }}/lab-junit.xml
+      - if: always()
+        run: sudo chmod -R a+rX "$RUNNER_TEMP/lab-logs" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-logs
+          path: |
+            ${{ runner.temp }}/lab-logs
+            ${{ runner.temp }}/lab-junit.xml
+          if-no-files-found: ignore
+

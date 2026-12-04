@@ -117,6 +117,13 @@ jobs:
           retention-days: ${{ env.TAG && 30 || 7 }}
           compression-level: 0
 
+  qemu-smoke:
+    name: boot in QEMU
+    needs: build
+    uses: ./.github/workflows/lab-qemu.yml
+    with:
+      artifact: mmn-os-rpi-arm64
+
   release:
     name: attach to release
     if: ${{ inputs.tag || startsWith(github.ref, 'refs/tags/v') }}
