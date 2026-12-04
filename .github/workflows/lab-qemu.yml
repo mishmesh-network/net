@@ -1,0 +1,68 @@
+name: Lab QEMU boot
+
+# Boots a Raspberry Pi image in QEMU (raspi3b) and checks it.
+# Without an artifact it boots pinned stock Raspberry Pi OS Lite, which proves
+# the harness itself (runs on changes to the harness and weekly).
+# The image workflow calls it after the build:
+#   qemu-smoke:
+#     needs: build
+#     uses: ./.github/workflows/lab-qemu.yml
+#     with: { artifact: mmn-os-rpi-arm64 }
+
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: Actions artifact (same run) with an .img or .img.xz of MMN OS; empty = stock image
+        type: string
+        default: ""
+  pull_request:
+    paths: ["lab/qemu/**", ".github/workflows/lab-qemu.yml"]
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  STOCK_URL: https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-01/2026-12-01-raspios-trixie-arm64-lite.img.xz
+  STOCK_SHA256: 5823c1617a3a7e352574ff671e3da521156014f044269fb08bd2d0cc4d4b64d5
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install QEMU
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends qemu-system-arm qemu-utils mtools fdisk xz-utils openssl
+      - name: Get stock image
+        if: inputs.artifact == '' || inputs.artifact == null
+        run: |
+          mkdir -p img && curl -fsSL -o img/stock.img.xz "$STOCK_URL"
+          echo "$STOCK_SHA256  img/stock.img.xz" | sha256sum -c -
+      - name: Get MMN image
+        if: inputs.artifact != '' && inputs.artifact != null
+        uses: actions/download-artifact@v4
+        with: { name: "${{ inputs.artifact }}", path: img }
+      - name: Boot
+        run: |
+          set -euo pipefail
+          image=$(ls img/*.img.xz img/*.img 2>/dev/null | head -n1)
+          echo "image: $image"
+          if [ -z "${{ inputs.artifact }}" ]; then
+            lab/qemu/boot-smoke.sh "$image" --userconf --workdir "$RUNNER_TEMP/qemu"
+          else
+            lab/qemu/boot-smoke.sh "$image" --http --workdir "$RUNNER_TEMP/qemu"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-console-${{ inputs.artifact || 'stock' }}
+          path: |
+            ${{ runner.temp }}/qemu/console.log
+            ${{ runner.temp }}/qemu/status.json
+          if-no-files-found: ignore

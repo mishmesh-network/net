@@ -45,6 +45,7 @@ nav:
       - Hardware: guides/hardware.md
       - Router drivers: guides/router-drivers.md
       - Old phones: guides/old-phones.md
+      - Testing and emulators: guides/testing.md
   - Workstreams: workstreams.md
   - Decisions (ADR): adr/README.md
   - Proposals (RFC): rfcs/README.md
