@@ -22,12 +22,12 @@
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-0FA3A3?style=flat-square)](CONTRIBUTING.md)
 <br>
 [![Chat](https://img.shields.io/badge/chat-chat.mishmesh.network-0FA3A3?style=flat-square)](https://chat.mishmesh.network)
-[![Discord](https://img.shields.io/badge/Discord-join%20chat-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/channels/1576352227658825970/1576352228313145346)
+[![Discord](https://img.shields.io/badge/Discord-join%20chat-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/HUt8JbKnfG)
 [![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?style=flat-square&logo=github)](https://github.com/mishmesh-network/net/discussions)
 [![Website](https://img.shields.io/badge/web-mishmesh.network-0FA3A3?style=flat-square)](https://mishmesh.network)
 [![YouTube](https://img.shields.io/badge/YouTube-videos-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@mishmesh.network)
 
-[Website](https://mishmesh.network) · [YouTube](https://www.youtube.com/@mishmesh.network) · [Documentation](docs/index.md) · [Roadmap](ROADMAP.md) · [Chat](https://chat.mishmesh.network) · [Discord](https://discord.com/channels/1576352227658825970/1576352228313145346) · [Discussions](https://github.com/mishmesh-network/net/discussions) · [Wiki](https://github.com/mishmesh-network/net/tree/main/wiki)
+[Website](https://mishmesh.network) · [YouTube](https://www.youtube.com/@mishmesh.network) · [Documentation](docs/index.md) · [Roadmap](ROADMAP.md) · [Chat](https://chat.mishmesh.network) · [Discord](https://discord.gg/HUt8JbKnfG) · [Discussions](https://github.com/mishmesh-network/net/discussions) · [Wiki](https://github.com/mishmesh-network/net/tree/main/wiki)
 
 </div>
 
@@ -123,7 +123,7 @@ Our allies and the projects we build on are listed in [ALLIES.md](ALLIES.md).
 | Where | What for |
 |---|---|
 | [Chat](https://chat.mishmesh.network) | Our own open-source chat (Stoat), no Discord account needed |
-| [Discord](https://discord.com/channels/1576352227658825970/1576352228313145346) | Real-time chat, voice meet-ups, help |
+| [Discord](https://discord.gg/HUt8JbKnfG) | Real-time chat, voice meet-ups, help |
 | [GitHub Discussions](https://github.com/mishmesh-network/net/discussions) | Ideas, proposals, Q&A, show and tell |
 | [Issues](https://github.com/mishmesh-network/net/issues) | Bugs, tasks, router and hardware reports |
 | [Wiki](https://github.com/mishmesh-network/net/tree/main/wiki) | Community knowledge, field notes, local groups |
