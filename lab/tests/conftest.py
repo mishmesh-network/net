@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Shared fixtures. Lab tests need root and mac80211_hwsim; they skip elsewhere
 unless MMNLAB_REQUIRE=1 (set in CI), in which case a missing tool is a failure."""
 

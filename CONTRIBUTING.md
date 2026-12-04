@@ -65,6 +65,14 @@ We use the [Developer Certificate of Origin](https://developercertificate.org). 
 git commit -s -m "feat: …"
 ```
 
+The `Signed-off-by:` line certifies that you have the right to submit the change under the licence of the files it touches. A CI check rejects pull requests with unsigned commits; fix them with `git rebase --signoff main` and force-push your branch.
+
+## Licensing
+
+Your contribution is licensed under the licence of the directory you change (see [LICENSING.md](LICENSING.md)): GPL-3.0-or-later for node software, AGPL-3.0-or-later for network services, Apache-2.0 for specifications and schemas, CC BY-SA 4.0 for documentation.
+Start every new source file with an SPDX header, for example `// SPDX-License-Identifier: GPL-3.0-or-later`.
+Do not add code whose licence is incompatible with the target directory, and never add Reticulum code ([AI_POLICY.md](AI_POLICY.md)).
+
 ## Versioning and releases
 
 - We follow [Semantic Versioning 2.0](https://semver.org). Until `1.0.0`, minor versions may contain breaking changes.

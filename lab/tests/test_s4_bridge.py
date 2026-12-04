@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Scenario 4: two islands joined by bridges over the internet.
 
     island A: a1 ~mesh~ bridgeA ==WireGuard over "internet"== bridgeB ~mesh~ b1 :island B

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """The settings the MMN Box applies to a stock router."""
 
 from __future__ import annotations

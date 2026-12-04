@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package role decides which mesh role a Box takes in a dense area.
 //
 // A Box that already hears many strong neighbours becomes a leaf: it serves

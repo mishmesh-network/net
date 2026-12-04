@@ -8,3 +8,7 @@ Machine-readable interfaces of the MMN core. See [docs/architecture/core-model.m
 | `blocks/*.json` | example manifests: mesh link, WiFi client uplink, MeshCore gateway, setup hotspot, ZeroTier |
 
 CI validates every manifest in `blocks/` against the schema.
+
+## Licence
+
+Everything in `spec/` is licensed under the [Apache License 2.0](LICENSE), so router makers and other projects can implement MMN in any product. See [LICENSING.md](../LICENSING.md).

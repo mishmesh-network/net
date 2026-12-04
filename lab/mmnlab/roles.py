@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Functions (roles) used by the lab, as in docs/architecture/core-model.md.
 
 Tests refer to functions only through this module, so a rename touches one file.

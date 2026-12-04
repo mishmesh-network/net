@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Scenario 1: any stock router + a microcomputer (Box) on Ethernet.
 
     phone ))) stock router (AP only, bridged) ==eth== Box (DHCP, MMN services)

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package model holds the MMN core vocabulary: capabilities a device reports,
 // the functions derived from them, and the element names used on the map.
 //

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Network-namespace lab for MishMesh Network.
 
 Every MMN device (client phone, stock router, Box, bridge) is a Linux network

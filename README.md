@@ -148,8 +148,11 @@ Please do **not** report vulnerabilities in public issues. See [SECURITY.md](SEC
 
 ## License
 
-- Code: [GNU GPL v3.0 or later](LICENSE) (proposed; Apache-2.0 is under discussion)
+- Node software (agent, drivers, OS image, lab): [GNU GPL v3.0 or later](LICENSE)
+- Network services (`provisioning/worker/`, `services/`): [GNU AGPL v3.0 or later](services/LICENSE)
+- Specifications and schemas (`spec/`, `provisioning/schema/`): [Apache-2.0](spec/LICENSE)
 - Documentation, diagrams and website text: [CC BY-SA 4.0](LICENSE-DOCS)
+- Details, third-party notices and the reasons: [LICENSING.md](LICENSING.md), [NOTICE](NOTICE), [ADR 0008](docs/adr/0008-licensing.md)
 - The MishMesh Network name and logo are project trademarks; see [docs/community/brand.md](docs/community/brand.md).
 - Third-party components keep their own licences. Reticulum is an optional external dependency under the Reticulum License and is **not** included in this repository.
 

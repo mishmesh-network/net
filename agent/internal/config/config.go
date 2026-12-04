@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package config reads mmn.conf, the small settings file on the boot
 // partition that a user can edit from any computer before first boot.
 //

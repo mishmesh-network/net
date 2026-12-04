@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Publish "mmn.local" for this node's current IPv4 address, so a user with one
 # node can always open http://mmn.local. Every node is also reachable as
 # http://<hostname>.local (e.g. mmn-k3vq.local). If two nodes publish

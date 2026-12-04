@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Function rules from docs/architecture/core-model.md (no root needed)."""
 
 from mmnlab.roles import Role, can

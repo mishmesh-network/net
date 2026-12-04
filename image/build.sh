@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Build the MishMesh Network OS image for a board.
 #
 #   sudo image/build.sh --agent PATH/mmn-agent [--board rpi-arm64] [--version 0.1.0] [--out image/out]

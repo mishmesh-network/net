@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Minimal R2-compatible bucket on a local directory, for server-node.mjs and tests.
 // Implements only what src/index.mjs uses: get (with range), put, delete, list.
 

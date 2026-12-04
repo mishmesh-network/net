@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package caps probes what the hardware of a Box can do (Ethernet ports,
 // WiFi radios and their modes, Bluetooth, USB serial radios).
 //

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package panel is the node's local web panel: first-time claim, login,
 // router credentials, access point, manager connection and settings.
 //

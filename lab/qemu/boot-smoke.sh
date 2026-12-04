@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Boot a Raspberry Pi image in QEMU (raspi3b machine) and check that it comes up.
 #
 # Usage: boot-smoke.sh IMAGE(.img|.img.xz) [options]

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Write a Raspberry Pi Imager repository file (os_list v3) for one image.
 
 Users add the published file in Raspberry Pi Imager under

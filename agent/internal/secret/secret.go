@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package secret is the Box's small encrypted store for router credentials
 // and other secrets.
 //

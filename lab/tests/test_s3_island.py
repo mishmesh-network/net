@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Scenario 3: an island of three Boxes meshing over 802.11s + batman-adv.
 
 Each Box has a mesh radio and an AP radio. The test checks that the island

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Scenario 2: a microcomputer with a software-managed WiFi card.
 
     phone ))) Box B [AP + manager] ))) Box A [AP] -- MMN services

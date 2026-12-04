@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Package node is the agent's core: it ties together identity, settings,
 // the secret store, hardware capabilities and OS operations, and keeps the
 // node's state. Both "mmn-agent boot" and the web panel go through it.

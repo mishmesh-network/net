@@ -1,0 +1,44 @@
+# Machine-readable licence map (https://reuse.software/spec-3.3/).
+# Files with an SPDX header in the file itself take precedence ("closest").
+# Brand assets (logos, marks) and third-party files are deliberately not listed:
+# see LICENSING.md, NOTICE and docs/community/brand.md.
+version = 1
+
+[[annotations]]
+path = ["docs/**", "wiki/**", "**/*.md"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 MishMesh Network contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["spec/**", "provisioning/schema/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 MishMesh Network contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["provisioning/worker/**", "provisioning/deploy/**", "services/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 MishMesh Network contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = [
+  "agent/**", "drivers/**", "lab/**", "image/boards/**", "image/rootfs/**",
+  "provisioning/web/firmware/**", "provisioning/web/images/**", "provisioning/web/_headers",
+  "provisioning/tests/**", "provisioning/Dockerfile", "VERSION",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 MishMesh Network contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = [
+  ".github/workflows/**", ".github/ISSUE_TEMPLATE/**", ".github/DISCUSSION_TEMPLATE/**",
+  ".github/*.yml", ".github/PULL_REQUEST_TEMPLATE.md", ".github/CODEOWNERS",
+  ".gitignore", ".gitattributes", ".markdownlint.yaml", ".pre-commit-config.yaml",
+  ".release-please-manifest.json", "release-please-config.json", "mkdocs.yml", "CITATION.cff",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 MishMesh Network contributors"
+SPDX-License-Identifier = "CC0-1.0"
