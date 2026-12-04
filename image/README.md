@@ -23,9 +23,11 @@ No user account with a password, no SSH and no outside connections in the defaul
 |---|---|---|---|---|
 | **LAN** (default) | nothing | no | the user, on the same network: <http://mmn.local> | in the panel |
 | **ZeroTier** | `mode = zerotier` + `zerotier_network = …` in `mmn.conf`, or in the panel | yes | the network operator, from anywhere, at the node's ZeroTier address (after approving the node in ZeroTier) | in the panel, remotely |
-| **Personal image** | the web image generator (`provisioning/`) writes a provisioning slot | no | nobody needs to: router data, panel password and router binding are already in the image | before download |
+| **Personal image** | the web image generator (`provisioning/`) writes the provisioning slot, or the user copies `mmn/provision.json` to the boot partition | no | nobody needs to: router data, panel password and router binding are already in the image | before download |
 
 `mmn.conf` lives on the FAT boot partition, so it can be edited on any computer after flashing. See [`bootfs/mmn.conf`](bootfs/mmn.conf).
+
+On first boot `mmn-agent boot` reads provisioning (schema `provisioning/schema/provision.v1.json`, reader `agent/internal/provision`), moves the router login into the encrypted store, then zeroes the slot and deletes the file. Expired payloads are ignored and erased.
 
 ## Panel security
 
@@ -76,7 +78,7 @@ Release assets per board:
 | `….img.xz.sha256`, `….img.sha256`, `SHA256SUMS` | checksums of the compressed and the raw image |
 | `….packages.tsv` | every Debian package and version in the image |
 | `….os-list.json` | Raspberry Pi Imager repository entry (App Options → Content Repository → custom URL) |
-| `….head.img.gz`, `….tail.img.gz`, `….parts.json` | parts for the web image generator, when `provisioning/tools/mmn_image.py` is present |
+| `….head.img.gz`, `….tail.img.gz`, `….parts.json` | parts for the web image generator ([provisioning](../provisioning/)) |
 
 Every asset gets a [GitHub artifact attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations) (Sigstore-signed build provenance). Verify a download with:
 

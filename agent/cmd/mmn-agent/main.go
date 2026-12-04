@@ -133,6 +133,12 @@ func runBoot(args []string) error {
 	if err != nil {
 		return err
 	}
+	if prov != nil {
+		// The secrets are now in the encrypted store: wipe the slot and file.
+		if err := clearProvision(n.P); err != nil {
+			log.Printf("boot: %v", err)
+		}
+	}
 	line := fmt.Sprintf("MMN-BOOT-OK %s %s", n.ID.ID(), version.Version)
 	fmt.Println(line)
 	if !c.dryRun {
@@ -144,10 +150,12 @@ func runBoot(args []string) error {
 	return nil
 }
 
-// loadProvision reads a personal image's provisioning data. The reader for
-// provision.v1 (raw slot + provision.json) lives in internal/provision; until
-// it is wired in, this returns nothing.
-var loadProvision = func(paths.Paths) (*node.Provisioned, error) { return nil, nil }
+// loadProvision reads a personal image's provisioning data and
+// clearProvision erases it once applied (see provision.go).
+var (
+	loadProvision  = func(paths.Paths) (*node.Provisioned, error) { return nil, nil }
+	clearProvision = func(paths.Paths) error { return nil }
+)
 
 func runServe(args []string) error {
 	var listen string
