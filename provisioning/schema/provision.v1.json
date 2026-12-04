@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mishmesh.network/schema/provision.v1.json",
+  "title": "MMN provisioning payload v1",
+  "description": "First-boot settings for an MMN Box. Stored in the 64 KiB provisioning slot of the image (offset 1 MiB, magic MMNPROV1) or in /boot/firmware/mmn/provision.json. Consumed and erased on first boot. router is required when mode is 'router' (the default).",
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "created",
+    "not_after"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "id": {
+      "description": "Random provisioning id (base32, 16+ chars). Lets the Box refuse a payload it has already consumed.",
+      "type": "string",
+      "pattern": "^[a-z2-7]{16,52}$"
+    },
+    "created": {
+      "description": "Creation time, RFC 3339 UTC.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "not_after": {
+      "description": "The Box refuses the payload after this time, if it knows the time (NTP or router HTTP Date header).",
+      "type": "string",
+      "format": "date-time"
+    },
+    "mode": {
+      "description": "How the Box gets the rest of its settings. 'router': router credentials are in this payload. 'lan': wait for the local panel (http://mmn-setup.local). 'zerotier': join remote.zerotier_network and wait for the remote panel.",
+      "type": "string",
+      "enum": [
+        "router",
+        "lan",
+        "zerotier"
+      ],
+      "default": "router"
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9-]*$"
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "en",
+            "pl",
+            "ru",
+            "uk",
+            "de"
+          ]
+        },
+        "roles": {
+          "description": "Requested roles; the agent may downgrade them if the hardware cannot do it.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ap",
+              "manager",
+              "bridge",
+              "gateway"
+            ]
+          }
+        }
+      }
+    },
+    "router": {
+      "description": "The stock router this Box will drive. The Box replaces the admin password after the first successful login unless keep_password is true.",
+      "type": "object",
+      "required": [
+        "ip",
+        "user",
+        "password"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ip": {
+          "type": "string",
+          "format": "ipv4"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "https": {
+          "type": "boolean"
+        },
+        "user": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "password": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "driver": {
+          "description": "Optional driver hint, e.g. tplink-archer-c6-v3; empty means autodetect.",
+          "type": "string",
+          "maxLength": 64
+        },
+        "keep_password": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "bind": {
+      "description": "Binds the payload to one router. If gateway_mac is set, the Box applies the payload only when the router at router.ip answers ARP with a MAC within mac_tolerance of it. Without it the Box binds to the first router it sees (trust on first use).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gateway_mac": {
+          "type": "string",
+          "pattern": "^([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}$"
+        },
+        "mac_tolerance": {
+          "description": "Label MAC often differs from the LAN MAC by a few units.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "default": 4
+        }
+      }
+    },
+    "wifi": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "ssid_suffix": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[A-Za-z0-9-]*$"
+        }
+      }
+    },
+    "remote": {
+      "description": "Optional remote management. Off by default; see docs/architecture/provisioning.md for the trade-offs.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "zerotier_network": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "ssh_authorized_keys": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "maxLength": 800
+          }
+        }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "password_hash": {
+          "description": "Local/remote panel password, 'pbkdf2-sha256$<iterations>$<salt_b64>$<hash_b64>'. Never the plain password.",
+          "type": "string",
+          "pattern": "^pbkdf2-sha256\\$[0-9]{5,7}\\$[A-Za-z0-9+/=]{16,}\\$[A-Za-z0-9+/=]{32,}$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "zerotier"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "remote"
+        ],
+        "properties": {
+          "remote": {
+            "required": [
+              "zerotier_network"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "not": {
+              "required": [
+                "mode"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "mode": {
+                "const": "router"
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "router"
+        ]
+      }
+    }
+  ]
+}

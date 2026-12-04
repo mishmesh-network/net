@@ -1,0 +1,59 @@
+Wiphy phy0
+	wiphy index: 0
+	max # scan SSIDs: 10
+	max scan IEs length: 2048 bytes
+	Supported Ciphers:
+		* WEP40 (00-0f-ac:1)
+		* CCMP-128 (00-0f-ac:4)
+	Available Antennas: TX 0 RX 0
+	Supported interface modes:
+		 * IBSS
+		 * managed
+		 * AP
+		 * P2P-client
+		 * P2P-GO
+		 * P2P-device
+	Band 1:
+		Capabilities: 0x1062
+			HT20/HT40
+			Static SM Power Save
+		Maximum RX AMPDU length 65535 bytes (exponent: 0x003)
+		Bitrates (non-HT):
+			* 1.0 Mbps
+			* 2.0 Mbps (short preamble supported)
+		Frequencies:
+			* 2412.0 MHz [1] (20.0 dBm)
+			* 2437.0 MHz [6] (20.0 dBm)
+	Band 2:
+		Capabilities: 0x1062
+			HT20/HT40
+		Bitrates (non-HT):
+			* 6.0 Mbps
+		Frequencies:
+			* 5180.0 MHz [36] (20.0 dBm)
+			* 5260.0 MHz [52] (20.0 dBm) (radar detection)
+	Supported commands:
+		 * new_interface
+		 * set_interface
+	software interface modes (can always be added):
+	valid interface combinations:
+		 * #{ managed } <= 1, #{ P2P-device } <= 1, #{ P2P-client, P2P-GO } <= 1,
+		   total <= 3, #channels <= 2
+		 * #{ managed } <= 1, #{ AP } <= 1, #{ P2P-client } <= 1, #{ P2P-device } <= 1,
+		   total <= 4, #channels <= 1
+	Device supports scan flush.
+Wiphy phy1
+	wiphy index: 1
+	Supported interface modes:
+		 * managed
+		 * AP
+		 * AP/VLAN
+		 * monitor
+		 * mesh point
+	Band 2:
+		Frequencies:
+			* 5180.0 MHz [36] (23.0 dBm)
+			* 5955.0 MHz [1] (disabled)
+	valid interface combinations:
+		 * #{ IBSS } <= 1, #{ managed, AP, mesh point } <= 2,
+		   total <= 2, #channels <= 1

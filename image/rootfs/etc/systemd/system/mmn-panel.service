@@ -1,0 +1,17 @@
+[Unit]
+Description=MishMesh Network: local web panel
+Documentation=https://github.com/mishmesh-network/net/tree/main/image
+After=mmn-boot.service network.target
+Wants=mmn-boot.service
+
+[Service]
+# Runs as root: it drives NetworkManager, ZeroTier and the hostname.
+ExecStart=/usr/bin/mmn-agent serve -listen :80
+Restart=always
+RestartSec=3
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

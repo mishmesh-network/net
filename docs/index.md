@@ -8,6 +8,9 @@ MishMesh Network (MMN) is an open community network built from unused WiFi route
 ## Start here
 
 - [Whitepaper](whitepaper.md): the problem, the idea and the plan in one document
+- [What this repository does and how to use it](guides/repository.md)
+- [Core model: elements, functions, links and blocks](architecture/core-model.md)
+- [Deployment scenarios](architecture/deployment-scenarios.md)
 - [Architecture overview](architecture/overview.md)
 - [Node roles](architecture/node-roles.md)
 - [Addressing and transport](architecture/addressing-and-transport.md)

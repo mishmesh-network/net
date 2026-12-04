@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MMN Flasher</title>
+  <meta name="description" content="Build a personal MishMesh Network Box image in your browser and flash LoRa boards over USB.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="assets/mmn-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/mmn-mark.svg" alt="" width="28" height="28"> <span>MishMesh Network</span> <b data-i18n="title">Flasher</b></a>
+    <nav class="lang"><button data-lang="en">EN</button><button data-lang="pl">PL</button></nav>
+  </header>
+
+  <main>
+    <p class="lead" data-i18n="lead"></p>
+    <div id="caps" class="caps" aria-live="polite"></div>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="box" data-i18n="tab_box"></button>
+      <button role="tab" aria-selected="false" data-tab="lora" data-i18n="tab_lora"></button>
+      <button role="tab" aria-selected="false" data-tab="help" data-i18n="tab_help"></button>
+    </div>
+
+    <!-- Box (Raspberry Pi) -->
+    <section id="tab-box" class="tab" role="tabpanel">
+      <div id="drop-banner" class="banner" hidden></div>
+      <form id="box-form" autocomplete="off" novalidate>
+        <fieldset>
+          <legend data-i18n="step1"></legend>
+          <label><span data-i18n="image"></span>
+            <select name="image" id="image-select"></select>
+          </label>
+          <label><span data-i18n="mode"></span>
+            <select name="mode">
+              <option value="router" data-i18n="mode_router"></option>
+              <option value="lan" data-i18n="mode_lan"></option>
+              <option value="zerotier" data-i18n="mode_zerotier"></option>
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset data-show="router">
+          <legend data-i18n="step2"></legend>
+          <p class="hint" data-i18n="router_hint"></p>
+          <div class="row">
+            <label><span data-i18n="router_ip"></span><input name="routerIp" inputmode="decimal" placeholder="192.168.1.1" value="192.168.1.1"></label>
+            <label><span data-i18n="router_user"></span><input name="routerUser" placeholder="admin" autocapitalize="off" spellcheck="false"></label>
+            <label><span data-i18n="router_password"></span><input name="routerPassword" type="password" autocomplete="new-password"></label>
+          </div>
+          <details>
+            <summary data-i18n="more"></summary>
+            <div class="row">
+              <label><span data-i18n="gateway_mac"></span><input name="gatewayMac" placeholder="A4:2B:B0:11:22:33" autocapitalize="characters" spellcheck="false"></label>
+              <label class="check"><input type="checkbox" name="keepPassword"> <span data-i18n="keep_password"></span></label>
+            </div>
+          </details>
+        </fieldset>
+
+        <fieldset data-show="zerotier">
+          <legend data-i18n="zt_legend"></legend>
+          <label><span data-i18n="zt_network"></span><input name="zerotierNetwork" placeholder="8056c2e21c000001" spellcheck="false"></label>
+          <p class="hint warn" data-i18n="zt_warn"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="step3"></legend>
+          <div class="row">
+            <label><span data-i18n="node_name"></span><input name="nodeName" placeholder="wroclaw-1" spellcheck="false"></label>
+            <label><span data-i18n="country"></span><input name="country" value="PL" maxlength="2" autocapitalize="characters"></label>
+            <label><span data-i18n="valid"></span>
+              <select name="validHours"><option value="24">24 h</option><option value="168" selected>7 d</option><option value="720">30 d</option></select>
+            </label>
+          </div>
+          <label data-show="lan zerotier"><span data-i18n="panel_password"></span><input name="panelPassword" type="password" autocomplete="new-password" minlength="10"></label>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" class="primary" data-action="build" data-i18n="act_build"></button>
+          <button type="button" data-action="bootfs" data-i18n="act_bootfs"></button>
+          <button type="button" data-action="json" data-i18n="act_json"></button>
+          <button type="button" data-action="link" data-i18n="act_link"></button>
+        </div>
+        <p class="hint" data-i18n="privacy"></p>
+      </form>
+      <div id="box-out" class="out" aria-live="polite"></div>
+    </section>
+
+    <!-- LoRa / radio boards -->
+    <section id="tab-lora" class="tab" role="tabpanel" hidden>
+      <p class="hint" data-i18n="lora_intro"></p>
+      <label><span data-i18n="fw_pick"></span><select id="fw-select"></select></label>
+      <div id="fw-custom" class="row">
+        <label><span data-i18n="fw_file"></span><input id="fw-file" type="file" accept=".bin,.uf2"></label>
+        <label><span data-i18n="fw_addr"></span><input id="fw-addr" value="0x0" spellcheck="false"></label>
+        <label class="check"><input type="checkbox" id="fw-erase"> <span data-i18n="fw_erase"></span></label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="fw-go" data-i18n="fw_go"></button></div>
+      <progress id="fw-progress" max="1" value="0" hidden></progress>
+      <pre id="fw-log" class="log" hidden></pre>
+    </section>
+
+    <!-- Help -->
+    <section id="tab-help" class="tab" role="tabpanel" hidden>
+      <div data-i18n-html="help"></div>
+    </section>
+  </main>
+
+  <footer><span data-i18n="footer"></span> · <a href="https://github.com/mishmesh-network/net/tree/main/provisioning">Source</a></footer>
+</body>
+</html>

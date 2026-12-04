@@ -1,0 +1,1 @@
+{ "v": 1, "id": "k7q2m4x5vbn3h6yt", "created": "2026-12-04T10:00:00Z", "not_after": "2026-12-11T10:00:00Z", "router": { "ip": "192.168.1.1", "user": "admin", "password": "x" }, "evil": true }

@@ -1,0 +1,26 @@
+# Netol Docker Swarm stack for the MMN flasher (alternative to Cloudflare).
+# NOT deployed. Follows the Netol pattern: Traefik 2.11 entrypoint `web`,
+# network PROXY_NETOL_PROD, TLS terminated on HAProxy, data on Gluster.
+#   docker stack deploy -c stack.yml mmn-flasher
+version: "3.8"
+services:
+  flasher:
+    image: ghcr.io/mishmesh-network/mmn-flasher:${TAG:-latest}
+    environment:
+      PORT: "8080"
+      DATA_DIR: /data
+    volumes:
+      - /mnt/gv1/flash.mishmesh.network:/data
+    networks: [PROXY_NETOL_PROD]
+    deploy:
+      replicas: 1   # drops live on disk; keep 1 replica unless /data is shared
+      restart_policy: { condition: any }
+      labels:
+        - traefik.enable=true
+        - traefik.docker.network=PROXY_NETOL_PROD
+        - traefik.http.routers.mmn-flasher.rule=Host(`flash.mishmesh.network`)
+        - traefik.http.routers.mmn-flasher.entrypoints=web
+        - traefik.http.services.mmn-flasher.loadbalancer.server.port=8080
+networks:
+  PROXY_NETOL_PROD:
+    external: true

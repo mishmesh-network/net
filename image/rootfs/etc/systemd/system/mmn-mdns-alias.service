@@ -1,0 +1,12 @@
+[Unit]
+Description=MishMesh Network: publish mmn.local on the local network
+After=avahi-daemon.service network-online.target
+Requires=avahi-daemon.service
+
+[Service]
+ExecStart=/usr/libexec/mmn/mdns-alias
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

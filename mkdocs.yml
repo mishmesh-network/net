@@ -36,15 +36,22 @@ nav:
   - Whitepaper: whitepaper.md
   - Architecture:
       - Overview: architecture/overview.md
+      - Core model: architecture/core-model.md
+      - Deployment scenarios: architecture/deployment-scenarios.md
       - Node roles: architecture/node-roles.md
       - Addressing and transport: architecture/addressing-and-transport.md
       - Reticulum in MMN: architecture/reticulum.md
       - Gateways: architecture/gateways.md
       - Security and privacy: architecture/security.md
+      - Provisioning and web flasher: architecture/provisioning.md
   - Guides:
+      - Set up a node: guides/install-node.md
+      - This repository: guides/repository.md
       - Hardware: guides/hardware.md
       - Router drivers: guides/router-drivers.md
       - Old phones: guides/old-phones.md
+  - Research:
+      - Flashing from a web page: research/web-flashing.md
   - Workstreams: workstreams.md
   - Decisions (ADR): adr/README.md
   - Proposals (RFC): rfcs/README.md

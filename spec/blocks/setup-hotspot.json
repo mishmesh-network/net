@@ -1,0 +1,14 @@
+{
+  "id": "setup-hotspot",
+  "kind": "provisioner",
+  "version": "0.1.0",
+  "api": "mmn-block/1",
+  "summary": "MMN-Setup-xxxx hotspot with a captive portal for first setup; stops after setup",
+  "licence": "GPL-3.0-or-later",
+  "requires": { "capabilities": ["wifi-ap"] },
+  "claims": [
+    { "resource": "radio:any", "mode": "exclusive" },
+    { "resource": "port:tcp/80", "mode": "exclusive" }
+  ],
+  "run": { "exec": "mmn-block-setup-hotspot" }
+}
