@@ -17,25 +17,27 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/mishmesh-network/net/agent/internal/model"
 )
 
-// Capabilities (same strings as agent/internal/model).
+// Capabilities probed here (names from agent/internal/model).
 const (
-	CapEth            = "eth"
-	CapWiFiAP         = "wifi-ap"
-	CapWiFiSTA        = "wifi-sta"
-	CapWiFiMesh       = "wifi-mesh"
-	CapWiFiConcurrent = "wifi-concurrent"
-	CapBLE            = "ble"
-	CapSerialRadio    = "serial-radio" // USB serial: LoRa companion, TNC, radio CAT
+	CapEth            = string(model.Eth)
+	CapWiFiAP         = string(model.WiFiAP)
+	CapWiFiSTA        = string(model.WiFiSTA)
+	CapWiFiMesh       = string(model.WiFiMesh)
+	CapWiFiConcurrent = string(model.WiFiConcurrent)
+	CapBLE            = string(model.BLE)
+	CapSerialRadio    = string(model.SerialRadio) // USB serial: LoRa companion, TNC, radio CAT
 )
 
-// Functions (same strings as agent/internal/model).
+// Functions (names from agent/internal/model).
 const (
-	FuncAP      = "ap"      // broadcasts MMN-xxxx and serves clients
-	FuncManager = "manager" // runs mmn-agent: always true on a Box
-	FuncBridge  = "bridge"  // two or more independent links
-	FuncGateway = "gateway" // a foreign network can be attached (BLE, USB radio)
+	FuncAP      = string(model.AP)      // broadcasts MMN-xxxx and serves clients
+	FuncManager = string(model.Manager) // runs mmn-agent: always true on a Box
+	FuncBridge  = string(model.Bridge)  // two or more independent links
+	FuncGateway = string(model.Gateway) // a foreign network can be attached (BLE, USB radio)
 )
 
 // Radio is one WiFi PHY.

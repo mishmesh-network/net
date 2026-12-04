@@ -1,0 +1,15 @@
+{
+  "id": "wifi-mesh-80211s",
+  "kind": "link",
+  "version": "0.1.0",
+  "api": "mmn-block/1",
+  "summary": "802.11s mesh (forwarding off) with batman-adv on a dedicated 5 GHz channel",
+  "licence": "GPL-3.0-or-later",
+  "requires": { "capabilities": ["wifi-mesh"], "kernel_modules": ["batman_adv"] },
+  "claims": [
+    { "resource": "radio:any", "mode": "exclusive" },
+    { "resource": "band:5", "mode": "shared" }
+  ],
+  "link": { "plane": "ip", "mtu": 1532, "cost": 10 },
+  "run": { "exec": "mmn-block-mesh", "health": "mmn-block-mesh --health" }
+}
