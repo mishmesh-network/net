@@ -1,7 +1,99 @@
-# Box Pro system image
+# MishMesh Network OS image
 
-Debian/Armbian-based image for **Box Pro** (Raspberry Pi 4/5 or similar + USB WiFi adapter with mesh support, MediaTek MT7612U / MT7921AU, mt76 driver). Box Lite and native nodes use the [OpenWrt feed](../openwrt-feed/README.md).
+A ready-to-flash system image for a **Box** (see the [core model](../docs/architecture/core-model.md)): a Raspberry Pi class computer that sits next to a stock router, runs `mmn-agent` and gives the user a simple web panel. Today it supports **Raspberry Pi 3, 4, 5, Zero 2 W and CM3/4/5 (64-bit)**; other boards are added as board files (see [Adding a board](#adding-a-board)).
 
-Planned: automated reproducible build, A/B updates (RAUC or SWUpdate) signed by MMN with rollback, first-boot wizard, `mmn-agent`, router drivers with a headless browser, batman-adv, Yggdrasil, WireGuard, optional `rnsd` + LXMF, local services.
+User guide: [Set up a node with the MMN OS image](../docs/guides/install-node.md).
 
-Realtek-based adapters usually do not support mesh mode; the list of tested adapters lives in [docs/guides/hardware.md](../docs/guides/hardware.md).
+## What is in the image
+
+| Part | What it does |
+|---|---|
+| Raspberry Pi OS Lite (Debian 13 "trixie"), official image | kernel, firmware, NetworkManager, Avahi (mDNS), cloud-init (so Raspberry Pi Imager customisation still works) |
+| `mmn-agent boot` (systemd oneshot, every boot) | creates the node key and ID, names the host `mmn-xxxx`, applies `mmn.conf` and provisioning, sets the WiFi country, starts or stops ZeroTier |
+| `mmn-agent serve` (port 80) | the local web panel, English and Polish |
+| `mmn-mdns-alias` | publishes `mmn.local` so a single node is always at <http://mmn.local> |
+| ZeroTier One (official repository, key pinned) | remote setup in ZeroTier mode only; disabled otherwise |
+| Yggdrasil, batctl | installed, disabled; used by the mesh and overlay blocks |
+
+No user account with a password, no SSH and no outside connections in the default (LAN) mode. The console shows the panel address.
+
+## Setup modes
+
+| Mode | Set by | Needs internet | Who opens the panel | Router data entered |
+|---|---|---|---|---|
+| **LAN** (default) | nothing | no | the user, on the same network: <http://mmn.local> | in the panel |
+| **ZeroTier** | `mode = zerotier` + `zerotier_network = …` in `mmn.conf`, or in the panel | yes | the network operator, from anywhere, at the node's ZeroTier address (after approving the node in ZeroTier) | in the panel, remotely |
+| **Personal image** | the web image generator (`provisioning/`) writes a provisioning slot | no | nobody needs to: router data, panel password and router binding are already in the image | before download |
+
+`mmn.conf` lives on the FAT boot partition, so it can be edited on any computer after flashing. See [`bootfs/mmn.conf`](bootfs/mmn.conf).
+
+## Panel security
+
+- **Claim window**: a new node accepts its first panel password only during the first 60 minutes after power-on. After that it needs a power cycle. A personal image or `panel_password_hash` in `mmn.conf` skips the claim.
+- Passwords are stored as PBKDF2-SHA256 hashes (600,000 iterations).
+- Sessions: random tokens, HttpOnly SameSite=Strict cookies, CSRF token on every form, Origin check on every POST, 5 failed logins per minute per address.
+- **Router credentials** are kept in an AES-256-GCM store (`/var/lib/mmn/secrets.enc`) with a key generated on the device at first boot. This protects backups and copied state; it does not protect against someone with root or the SD card in hand, because the key is on the same card. A secure element (ATECC608B / TPM) is planned.
+- The panel only probes **private** router addresses (RFC 1918, link-local, CGNAT), so it cannot be used to scan the internet.
+- Plain HTTP on the local network. HTTPS with a self-signed certificate would show a browser warning to every user; a better scheme (e.g. certificates per node signed by the Core) is future work.
+
+## Router setup today
+
+The panel checks that the router answers, records its web interface (title, server, MAC) and, for routers with HTTP basic auth, checks the login. Changing the router's settings needs a **router driver** (`drivers/`, Python + Playwright). When a driver is installed at `/usr/libexec/mmn/router-apply`, the agent runs it with the credentials in its environment. Until drivers exist for a model, the panel shows the exact manual steps (WiFi name `MMN-xxxx`, WPA2 key, WPS off, remote admin off).
+
+## Build it yourself
+
+Requirements: Linux, root, `parted`, `e2fsprogs`, `mtools`, `xz-utils`, `gpg`, Go 1.24, and on x86 also `qemu-user-static` with binfmt_misc.
+
+```bash
+cd agent && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o ../image/out/mmn-agent ./cmd/mmn-agent && cd ..
+sudo image/build.sh --agent image/out/mmn-agent            # writes image/out/mmn-os-<version>-rpi-arm64.img.xz
+sudo image/build.sh --agent image/out/mmn-agent --no-xz    # faster, raw .img only
+```
+
+The script downloads the base image once (checked against the pinned SHA256), grows the root partition by 512 MB, installs the MMN packages in a chroot, enables the services, runs a smoke test (binary runs, services enabled, ZeroTier and userconfig disabled, no node state or ZeroTier identity baked in), writes `mmn.conf` to the boot partition, checks that the 64 KiB provisioning slot at 1 MiB is still empty and writes checksums and a package list. A build takes about 3 minutes on a 4-core machine plus compression.
+
+Run the agent on a laptop without a Pi:
+
+```bash
+cd agent && go run ./cmd/mmn-agent serve -root /tmp/fake-root -listen 127.0.0.1:8080
+```
+
+With `-root` the agent never runs real system commands; it logs them instead.
+
+## Releases
+
+| Event | What happens |
+|---|---|
+| Pull request or push to `main` touching `image/` or `agent/` | [`image.yml`](../.github/workflows/image.yml) builds the image on a native arm64 runner and keeps it as the Actions artifact `mmn-os-rpi-arm64` for 7 days |
+| release-please merges a release PR (tag `vX.Y.Z`) | [`release-please.yml`](../.github/workflows/release-please.yml) calls `image.yml`, which attaches the image to the GitHub Release |
+| a maintainer pushes a `v*` tag, or runs the workflow by hand with a tag | same as above |
+
+Release assets per board:
+
+| File | Use |
+|---|---|
+| `mmn-os-X.Y.Z-rpi-arm64.img.xz` | flash with Raspberry Pi Imager, balenaEtcher or `dd` |
+| `….img.xz.sha256`, `….img.sha256`, `SHA256SUMS` | checksums of the compressed and the raw image |
+| `….packages.tsv` | every Debian package and version in the image |
+| `….os-list.json` | Raspberry Pi Imager repository entry (App Options → Content Repository → custom URL) |
+| `….head.img.gz`, `….tail.img.gz`, `….parts.json` | parts for the web image generator, when `provisioning/tools/mmn_image.py` is present |
+
+Every asset gets a [GitHub artifact attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations) (Sigstore-signed build provenance). Verify a download with:
+
+```bash
+sha256sum -c mmn-os-X.Y.Z-rpi-arm64.img.xz.sha256
+gh attestation verify mmn-os-X.Y.Z-rpi-arm64.img.xz -R mishmesh-network/net
+```
+
+Reproducibility: the base image is pinned by SHA256 and the build time comes from the git commit (`SOURCE_DATE_EPOCH`). Debian packages are installed from the live archive, so two builds of the same commit can differ in package versions; `packages.tsv` records exactly what went in.
+
+## Adding a board
+
+Create `boards/<board>.env` with `BASE_URL`, `BASE_SHA256`, `BOARD_ARCH`, `DEBIAN_SUITE` and `GROW_MB`, and add the board to the matrix in `image.yml`. The base must be a Debian-family image with the root filesystem on partition 2 and its first partition starting at 2 MiB or later (the provisioning slot sits at 1 MiB). Armbian images for Orange Pi and Radxa boards fit this pattern.
+
+## Planned
+
+- A/B updates with signed bundles and rollback (RAUC or SWUpdate).
+- Router drivers shipped in the image.
+- Mesh (802.11s + batman-adv) and Yggdrasil blocks switched on by the agent.
+- Images for Armbian boards and an OpenWrt package for Box Lite.

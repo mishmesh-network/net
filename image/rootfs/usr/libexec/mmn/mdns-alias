@@ -1,0 +1,13 @@
+#!/bin/sh
+# Publish "mmn.local" for this node's current IPv4 address, so a user with one
+# node can always open http://mmn.local. Every node is also reachable as
+# http://<hostname>.local (e.g. mmn-k3vq.local). If two nodes publish
+# mmn.local, Avahi keeps the first one and this service retries.
+set -eu
+while :; do
+	ip=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
+	if [ -n "$ip" ]; then
+		exec avahi-publish-address -R mmn.local "$ip"
+	fi
+	sleep 5
+done

@@ -42,6 +42,7 @@ nav:
       - Gateways: architecture/gateways.md
       - Security and privacy: architecture/security.md
   - Guides:
+      - Set up a node: guides/install-node.md
       - Hardware: guides/hardware.md
       - Router drivers: guides/router-drivers.md
       - Old phones: guides/old-phones.md

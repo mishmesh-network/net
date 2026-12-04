@@ -1,0 +1,181 @@
+#!/bin/bash
+# Build the MishMesh Network OS image for a board.
+#
+#   sudo image/build.sh --agent PATH/mmn-agent [--board rpi-arm64] [--version 0.1.0] [--out image/out]
+#
+# Takes the official base image of the board (pinned by SHA256 in
+# boards/<board>.env), adds mmn-agent and the MMN packages in a chroot and
+# writes <out>/mmn-os-<version>-<board>.img.xz with checksums and a package
+# manifest. Needs root, losetup, parted, e2fsprogs, mtools, xz and, on a
+# non-arm64 host, qemu-user-static with binfmt_misc.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+BOARD=rpi-arm64
+OUT="$HERE/out"
+CACHE="${MMN_IMAGE_CACHE:-$HERE/out/cache}"
+VERSION=""
+AGENT=""
+NO_XZ=0
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--board) BOARD="$2"; shift 2 ;;
+	--out) OUT="$2"; shift 2 ;;
+	--cache) CACHE="$2"; shift 2 ;;
+	--version) VERSION="$2"; shift 2 ;;
+	--agent) AGENT="$2"; shift 2 ;;
+	--no-xz) NO_XZ=1; shift ;;
+	*) echo "unknown option $1" >&2; exit 2 ;;
+	esac
+done
+
+[ "$(id -u)" = 0 ] || { echo "run as root (sudo)" >&2; exit 1; }
+[ -f "$HERE/boards/$BOARD.env" ] || { echo "unknown board $BOARD" >&2; exit 2; }
+[ -x "$AGENT" ] || { echo "--agent must point to an mmn-agent binary for the board" >&2; exit 2; }
+# shellcheck source=/dev/null
+. "$HERE/boards/$BOARD.env"
+VERSION="${VERSION:-$(cat "$HERE/../VERSION")}"
+NAME="mmn-os-${VERSION}-${BOARD}"
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$HERE" log -1 --format=%ct 2>/dev/null || date +%s)}"
+mkdir -p "$OUT" "$CACHE"
+OUT="$(cd "$OUT" && pwd)"
+
+log() { printf '\n==> %s\n' "$*"; }
+
+# 1. Base image, verified.
+BASE_XZ="$CACHE/$(basename "$BASE_URL")"
+if ! echo "$BASE_SHA256  $BASE_XZ" | sha256sum -c --status 2>/dev/null; then
+	log "Downloading base image"
+	curl -fL --retry 4 -o "$BASE_XZ.part" "$BASE_URL"
+	mv "$BASE_XZ.part" "$BASE_XZ"
+fi
+echo "$BASE_SHA256  $BASE_XZ" | sha256sum -c
+
+IMG="$OUT/$NAME.img"
+log "Unpacking to $IMG"
+xz -dc -T0 "$BASE_XZ" > "$IMG"
+
+# 2. Grow the image and the root partition.
+if [ "${GROW_MB:-0}" -gt 0 ]; then
+	truncate -s "+${GROW_MB}M" "$IMG"
+	parted -s "$IMG" resizepart 2 100%
+fi
+
+part_start() { parted -sm "$IMG" unit B print | awk -F: -v n="$1" '$1==n {sub("B","",$2); print $2}'; }
+part_size() { parted -sm "$IMG" unit B print | awk -F: -v n="$1" '$1==n {sub("B","",$4); print $4}'; }
+BOOT_OFF=$(part_start 1)
+ROOT_OFF=$(part_start 2)
+ROOT_SIZE=$(part_size 2)
+
+# Personal images write provisioning data at 1 MiB (64 KiB slot) before the
+# first partition (see provisioning/). Refuse a layout that breaks this.
+SLOT_OFF=1048576
+SLOT_LEN=65536
+if [ "$BOOT_OFF" -lt $((SLOT_OFF + SLOT_LEN)) ]; then
+	echo "first partition starts at $BOOT_OFF, overlaps the provisioning slot" >&2; exit 1
+fi
+
+MNT="$(mktemp -d)"
+LOOP=""
+cleanup() {
+	set +e
+	for m in dev/pts dev proc sys run; do mountpoint -q "$MNT/$m" && umount -l "$MNT/$m"; done
+	mountpoint -q "$MNT" && umount -l "$MNT"
+	[ -n "$LOOP" ] && losetup -d "$LOOP"
+	rmdir "$MNT" 2>/dev/null
+}
+trap cleanup EXIT
+
+log "Mounting root partition"
+LOOP=$(losetup -f --show -o "$ROOT_OFF" --sizelimit "$ROOT_SIZE" "$IMG")
+e2fsck -pf "$LOOP" || [ $? -le 1 ]
+resize2fs "$LOOP"
+mount "$LOOP" "$MNT"
+for m in proc sys dev dev/pts run; do mkdir -p "$MNT/$m"; done
+mount -t proc proc "$MNT/proc"
+mount -t sysfs sys "$MNT/sys"
+mount --bind /dev "$MNT/dev"
+mount --bind /dev/pts "$MNT/dev/pts"
+mount -t tmpfs tmpfs "$MNT/run"
+
+# The boot partition (FAT) is edited with mtools, so the build also works
+# where the kernel has no vfat (containers).
+MT="-i $IMG@@$BOOT_OFF"
+
+log "Copying MMN files"
+cp -a "$HERE/rootfs/." "$MNT/"
+mkdir -p "$MNT/tmp/mmn"
+# ZeroTier repository key, pinned by fingerprint.
+ZT_FPR=74A5E9C458E1A431F1DA57A71657198823E52A61
+gpg --batch --dearmor < "$HERE/keys/zerotier.asc" > "$MNT/tmp/mmn/zerotier.gpg"
+got=$(gpg --batch --show-keys --with-colons "$MNT/tmp/mmn/zerotier.gpg" 2>/dev/null | awk -F: '/^fpr/ {print $10; exit}')
+[ "$got" = "$ZT_FPR" ] || { echo "ZeroTier key fingerprint mismatch: $got" >&2; exit 1; }
+install -m 755 "$AGENT" "$MNT/tmp/mmn/mmn-agent"
+install -m 755 "$HERE/scripts/customize.sh" "$MNT/tmp/mmn/customize.sh"
+RESOLV_BAK=""
+if [ -e "$MNT/etc/resolv.conf" ] || [ -L "$MNT/etc/resolv.conf" ]; then
+	RESOLV_BAK="$MNT/etc/resolv.conf.mmn-orig"
+	mv "$MNT/etc/resolv.conf" "$RESOLV_BAK"
+fi
+cp /etc/resolv.conf "$MNT/etc/resolv.conf"
+# Do not start services inside the chroot.
+printf '#!/bin/sh\nexit 101\n' > "$MNT/usr/sbin/policy-rc.d"
+chmod 755 "$MNT/usr/sbin/policy-rc.d"
+if [ "$(uname -m)" != "aarch64" ] && [ "$BOARD_ARCH" = arm64 ]; then
+	[ -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ] || { echo "binfmt_misc for aarch64 missing (install qemu-user-static)" >&2; exit 1; }
+fi
+
+log "Customising in chroot"
+chroot "$MNT" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
+	DEBIAN_SUITE="$DEBIAN_SUITE" \
+	/bin/bash /tmp/mmn/customize.sh
+
+log "Recording release information"
+cat > "$MNT/etc/mmn-release" <<EOF
+MMN_VERSION=$VERSION
+MMN_BOARD=$BOARD
+MMN_BASE=$(basename "$BASE_URL")
+MMN_BASE_SHA256=$BASE_SHA256
+MMN_GIT_COMMIT=$(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)
+MMN_BUILD_EPOCH=$SOURCE_DATE_EPOCH
+EOF
+cp "$MNT/tmp/mmn/packages.tsv" "$OUT/$NAME.packages.tsv"
+
+log "Smoke test inside the image"
+chroot "$MNT" /usr/bin/mmn-agent -version
+for u in mmn-boot mmn-panel mmn-mdns-alias; do
+	[ -L "$MNT/etc/systemd/system/multi-user.target.wants/$u.service" ] || { echo "$u not enabled" >&2; exit 1; }
+done
+for u in zerotier-one userconfig; do
+	[ ! -L "$MNT/etc/systemd/system/multi-user.target.wants/$u.service" ] || { echo "$u must be disabled" >&2; exit 1; }
+done
+[ ! -e "$MNT/var/lib/mmn" ] || { echo "node state must not be baked into the image" >&2; exit 1; }
+[ ! -e "$MNT/var/lib/zerotier-one/identity.secret" ] || { echo "ZeroTier identity baked into the image" >&2; exit 1; }
+
+rm -f "$MNT/etc/resolv.conf"
+[ -n "$RESOLV_BAK" ] && mv "$RESOLV_BAK" "$MNT/etc/resolv.conf"
+rm -f "$MNT/root/.bash_history"
+find "$MNT/var/log" -type f -exec truncate -s 0 {} +
+
+log "Writing boot partition files"
+mcopy $MT -o "$HERE/bootfs/mmn.conf" ::/mmn.conf
+mmd $MT ::/mmn 2>/dev/null || true
+
+cleanup
+trap - EXIT
+
+log "Checking the provisioning slot"
+if [ "$(dd if="$IMG" bs=1024 skip=$((SLOT_OFF / 1024)) count=$((SLOT_LEN / 1024)) status=none | tr -d '\0' | wc -c)" != 0 ]; then
+	echo "provisioning slot is not empty" >&2; exit 1
+fi
+
+cd "$OUT"
+sha256sum "$NAME.img" > "$NAME.img.sha256"
+if [ "$NO_XZ" = 0 ]; then
+	log "Compressing"
+	xz -T0 -6 -f -k "$NAME.img"
+	sha256sum "$NAME.img.xz" > "$NAME.img.xz.sha256"
+fi
+log "Done: $OUT/$NAME.img$([ "$NO_XZ" = 0 ] && echo .xz)"
+ls -la "$OUT"
