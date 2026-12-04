@@ -51,7 +51,7 @@ jobs:
       - name: Boot
         run: |
           set -euo pipefail
-          image=$(ls img/*.img.xz img/*.img 2>/dev/null | head -n1)
+          image=$(find img -name "*.img.xz" -o -name "*.img" | head -n1)
           echo "image: $image"
           if [ -z "${{ inputs.artifact }}" ]; then
             lab/qemu/boot-smoke.sh "$image" --userconf --workdir "$RUNNER_TEMP/qemu"

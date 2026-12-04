@@ -126,8 +126,12 @@ class Node:
     def add_radio(self, ifname: str) -> str:
         """Move one free virtual radio into this node and name its interface ``ifname``."""
         phy, dev = self.lab.take_radio()
+        # Give the interface a unique name first: if a "wlan0" already exists in
+        # this node, the kernel would silently rename the incoming one on the move.
+        tmp = f"mmnradio{phy[3:]}"
+        run(f"ip link set {dev} name {tmp}")
         run(f"iw phy {phy} set netns name {self.ns}")
-        self.sh(f"ip link set {dev} name {ifname}")
+        self.sh(f"ip link set {tmp} name {ifname}")
         self.radios.append(phy)
         return phy
 

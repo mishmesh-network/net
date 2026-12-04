@@ -59,7 +59,7 @@ log "booting (timeout ${TIMEOUT}s), console: $CONSOLE"
 qemu-system-aarch64 -M raspi3b -cpu cortex-a53 -m 1G -smp 4 \
   -kernel "$WORKDIR/kernel8.img" -dtb "$WORKDIR/rpi3.dtb" \
   -drive "if=sd,format=raw,file=$IMG" \
-  -append "console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait rw dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0" \
+  -append "earlycon=pl011,0x3f201000 console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait rw dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0" \
   -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${HTTP_PORT}-:80,hostfwd=tcp:127.0.0.1:2222-:22" \
   -device usb-net,netdev=net0 \
   -display none -monitor none -serial "file:$CONSOLE" &
