@@ -307,16 +307,29 @@ class Lab:
         keep = os.environ.get("MMNLAB_KEEP_LOGS")
         if keep:
             dest = Path(keep) / self.name
-            shutil.copytree(self.tmp, dest, dirs_exist_ok=True)
+            secret = shutil.ignore_patterns("*.key", "*.conf")
+            shutil.copytree(self.tmp, dest, dirs_exist_ok=True, ignore=secret)
         for n in self.nodes.values():
             run(f"ip netns del {n.ns}", check=False)
         if self._hwsim:
             run(f"modprobe -r {HWSIM}", check=False)
         shutil.rmtree(self.tmp, ignore_errors=True)
 
+    def snapshot(self) -> str:
+        """Interfaces, routes and tunnel state of every node, for failure reports."""
+        parts = []
+        for n in self.nodes.values():
+            state = n.sh(
+                "ip -br addr; ip route; ip -6 route | head -20; wg show 2>/dev/null; "
+                "batctl meshif bat0 neighbors 2>/dev/null; tc qdisc show",
+                check=False,
+            )
+            parts.append(f"===== {n.name} ({n.role})\n{state.stdout}{state.stderr}")
+        return "\n".join(parts)
+
     def logs(self) -> str:
         """All daemon logs of this lab, for failure reports."""
-        parts = []
+        parts = [self.snapshot()]
         for f in sorted(self.tmp.rglob("*.log")):
             parts.append(f"===== {f.relative_to(self.tmp)}\n{f.read_text(errors='replace')[-4000:]}")
         return "\n".join(parts)

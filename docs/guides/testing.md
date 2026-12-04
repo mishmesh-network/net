@@ -73,7 +73,7 @@ The image workflow calls `lab-qemu.yml` after each build with its artifact
 Run it on your own Linux machine:
 
 ```sh
-sudo apt install qemu-system-arm qemu-utils mtools fdisk xz-utils
+sudo apt install qemu-system-arm qemu-utils mtools device-tree-compiler fdisk xz-utils
 lab/qemu/boot-smoke.sh mmn-os-0.1.0-rpi-arm64.img.xz --http
 ```
 
