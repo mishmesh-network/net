@@ -9,3 +9,4 @@ We record significant decisions as ADRs ([Michael Nygard's format](https://cogni
 | [0003](0003-points-before-token.md) | Contribution points before any token | Proposed |
 | [0004](0004-ip-core-reticulum-resilience-layer.md) | IP core, Reticulum as resilience layer | Proposed |
 | [0005](0005-own-repository-no-fork.md) | Own repository, no fork of Reticulum, explicit AI policy | Accepted |
+| [0006](0006-capability-based-functions-and-blocks.md) | Element names stay; functions from capabilities; technologies as blocks | Proposed |

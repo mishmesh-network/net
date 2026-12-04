@@ -77,6 +77,8 @@ flowchart LR
 4. Anyone in range gets a local portal: chat, map, notice board, offline knowledge and gateways.
 5. Islands join into a wider network over **Yggdrasil** (IPv6 address derived from the node key): internet tunnels first, then volunteer-run 5 GHz links. Where only LoRa or radio is available, the optional **Reticulum** layer still carries messages (LXMF), with delay.
 
+Core model (elements, functions, links, blocks): [core model](docs/architecture/core-model.md) · [deployment scenarios](docs/architecture/deployment-scenarios.md) · [what this repository does today](docs/guides/repository.md).
+
 Details: [architecture overview](docs/architecture/overview.md) · [node roles](docs/architecture/node-roles.md) · [addressing and transport](docs/architecture/addressing-and-transport.md) · [why IP core + Reticulum add-on](docs/architecture/reticulum.md).
 
 ## Repository layout

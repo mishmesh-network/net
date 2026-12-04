@@ -1,0 +1,12 @@
+{
+  "id": "zerotier",
+  "kind": "link",
+  "version": "0.1.0",
+  "api": "mmn-block/1",
+  "summary": "Optional management overlay over ZeroTier (node MPL-2.0; controller licence restricts commercial self-hosting since 1.16). Never part of the island IP plane.",
+  "licence": "MPL-2.0",
+  "requires": { "capabilities": ["internet"], "packages": ["zerotier-one"] },
+  "claims": [{ "resource": "port:udp/9993", "mode": "exclusive" }],
+  "link": { "plane": "ip", "cost": 500 },
+  "run": { "exec": "mmn-block-zerotier" }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mishmesh.network/spec/block-manifest/1.json",
+  "title": "MMN block manifest (mmn-block/1)",
+  "description": "Describes one block: a technology added to a Box without changing the core. See docs/architecture/core-model.md.",
+  "type": "object",
+  "required": ["id", "kind", "version", "api", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$" },
+    "kind": { "enum": ["link", "ap-driver", "gateway", "service", "provisioner"] },
+    "version": { "type": "string", "description": "SemVer of the block" },
+    "api": { "const": "mmn-block/1" },
+    "summary": { "type": "string" },
+    "licence": { "type": "string", "description": "SPDX identifier of the block and of any upstream software it starts" },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capabilities": { "type": "array", "items": { "$ref": "#/$defs/capability" } },
+        "usb": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{4}:[0-9a-f]{4}$" } },
+        "kernel_modules": { "type": "array", "items": { "type": "string" } },
+        "packages": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "provides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capabilities": { "type": "array", "items": { "$ref": "#/$defs/capability" } },
+        "functions": { "type": "array", "items": { "enum": ["ap", "manager", "bridge", "gateway"] } }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["resource", "mode"],
+        "additionalProperties": false,
+        "properties": {
+          "resource": { "type": "string", "description": "radio:<phy|any>, band:<2.4|5|6|868|433>, channel:<n>, serial:<path|auto>, ip:<cidr>, port:<tcp|udp>/<n>, ble" },
+          "mode": { "enum": ["exclusive", "shared"] }
+        }
+      }
+    },
+    "conflicts": { "type": "array", "items": { "type": "string" } },
+    "link": {
+      "type": "object",
+      "description": "Only for kind=link",
+      "required": ["plane"],
+      "additionalProperties": false,
+      "properties": {
+        "plane": { "enum": ["ip", "message"] },
+        "mtu": { "type": "integer", "minimum": 1 },
+        "cost": { "type": "integer", "minimum": 1, "description": "Relative cost for route preference, lower is better" },
+        "max_duty_cycle": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["exec"],
+      "additionalProperties": false,
+      "properties": {
+        "exec": { "type": "string" },
+        "health": { "type": "string" },
+        "user": { "type": "string" }
+      }
+    },
+    "config_schema": { "type": "object", "description": "JSON Schema of the block's user settings, rendered in the panel" }
+  },
+  "$defs": {
+    "capability": { "enum": ["eth", "wifi-ap", "wifi-sta", "wifi-mesh", "wifi-concurrent", "ble", "lora", "serial-radio", "cellular", "internet"] }
+  }
+}

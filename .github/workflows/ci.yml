@@ -57,6 +57,24 @@ jobs:
       - run: pip install mkdocs-material
       - run: mkdocs build --strict
 
+  spec:
+    name: block manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install jsonschema
+      - name: Validate spec/blocks/*.json
+        run: |
+          python - <<'PY'
+          import glob, json, jsonschema
+          schema = json.load(open("spec/block-manifest.schema.json"))
+          for f in sorted(glob.glob("spec/blocks/*.json")):
+              jsonschema.validate(json.load(open(f)), schema)
+              print("ok", f)
+          PY
+
   links:
     runs-on: ubuntu-latest
     steps:
