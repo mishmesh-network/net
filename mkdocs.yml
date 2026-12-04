@@ -58,5 +58,6 @@ nav:
   - Community:
       - Translations: community/translations.md
       - Brand: community/brand.md
+  - Related projects: related-projects.md
   - FAQ: faq.md
   - Glossary: glossary.md

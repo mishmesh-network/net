@@ -132,6 +132,12 @@ Our allies and the projects we build on are listed in [ALLIES.md](ALLIES.md).
 | [YouTube](https://www.youtube.com/@mishmesh.network) | Spots, explainers, build videos |
 | [info@mishmesh.network](mailto:info@mishmesh.network) | General contact |
 
+## Related projects
+
+MMN builds on and aims to be compatible with open projects such as Reticulum, Meshtastic®, MeshCore, Yggdrasil, OpenWrt, LibreMesh, B.A.T.M.A.N. advanced, WireGuard® and Matrix. MMN is an independent community project and is not affiliated with or endorsed by them. The full list with licences and trademark notices is in [docs/related-projects.md](docs/related-projects.md).
+
+Meshtastic® is a registered trademark of Meshtastic LLC. OpenWrt is a registered trademark of Software Freedom Conservancy. "WireGuard" and the "WireGuard" logo are registered trademarks of Jason A. Donenfeld. Matrix is a trademark of The Matrix.org Foundation. LoRa® is a trademark of Semtech Corporation. Raspberry Pi is a trademark of Raspberry Pi Ltd.
+
 ## Support the project
 
 MMN is community-funded and applies for public open-source grants (for example NLnet / NGI Zero). Donation channels (GitHub Sponsors and others) will be listed in [FUNDING.yml](.github/FUNDING.yml) and shown as the Sponsor button once the accounts are live; until then, write to [info@mishmesh.network](mailto:info@mishmesh.network). Money never buys influence over the protocol; see [GOVERNANCE.md](GOVERNANCE.md).
