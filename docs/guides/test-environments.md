@@ -122,13 +122,24 @@ radiation" for AP mode) and **has no mesh point mode**, so it cannot take part
 in 802.11s. Use it for the stand-in router, for monitor-mode captures and as a
 WiFi client in other scenarios.
 
+Two kinds of router in this guide, not to be confused:
+
+| | Virtual stand-in router | Physical stock router |
+|---|---|---|
+| What | OpenWrt VM `mmn-router-241` | the user's old operator router (e.g. Virgin Media, TalkTalk, Orange) |
+| WAN | a virtual port on `vmbr0`, used once at first boot to install the WiFi packages; the MMN driver then disables it | not connected |
+| LAN | test bridge `vmbr10` | dedicated NIC in `vmbr10` |
+| WiFi | host Intel 7260 passed through | the router's own radio |
+
 ### Replacing it with a physical router
 
 1. Plug a dedicated NIC into the host (USB 3 GbE adapter or PCIe card).
 2. Set `LAB_TEST_NIC=<interface>` in `/etc/mmn-lab/lab.env`, put the NIC into
    `bridge-ports` of the test bridge, `ifreload -a`. Never put it into `vmbr0`.
-3. Cable: router **LAN** port to the new NIC. Router WAN: leave unplugged, or
-   plug into the LAN only for its own firmware updates.
+3. Cable: router **LAN** port to the new NIC. The router's **WAN port stays
+   unplugged**. A stock router is an old operator router (cable, ADSL, fibre)
+   whose WAN only works on that operator's line; in MMN it is an access point
+   only, and the Box serves addresses on its LAN.
 4. Write `/etc/mmn-lab/router.env` (`ROUTER_IP`, `ROUTER_USER`, `ROUTER_PASSWORD`,
    optional `ROUTER_MAC`, mode 600) and stop the stand-in router VM.
 5. A router without a driver ends in phase `need_driver`, with the manual steps in
