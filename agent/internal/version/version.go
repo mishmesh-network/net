@@ -4,4 +4,4 @@
 package version
 
 // Version is the semantic version of the MMN agent.
-const Version = "0.0.1" // x-release-please-version
+const Version = "0.0.2" // x-release-please-version
