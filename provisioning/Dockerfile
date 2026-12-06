@@ -2,7 +2,7 @@
 # Same code as the Cloudflare Worker; storage is a directory (DATA_DIR).
 FROM node:22-alpine
 WORKDIR /app
-COPY worker/package.json worker/server-node.mjs ./worker/
+COPY worker/package.json worker/server-node.mjs worker/sync-releases.mjs ./worker/
 COPY worker/src ./worker/src
 COPY web ./web
 ENV PORT=8080 DATA_DIR=/data WEB_DIR=/app/web NODE_ENV=production

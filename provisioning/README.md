@@ -45,15 +45,32 @@ python3 provisioning/tools/mmn_image.py split mmn-os-$VERSION-rpi-arm64.img dist
 
 and upload `dist/*.head.img.gz`, `*.tail.img.gz`, `*.parts.json` to the `mmn-images` bucket under `images/`, then add the entry to `images/index.json`.
 
-## Deploy (not done yet, needs the founder's approval)
+## Deploy
 
-Cloudflare:
+### Netol Docker Swarm (chosen 2026-12-06)
+
+The container is built and pushed to `ghcr.io/mishmesh-network/mmn-flasher:{latest,<sha12>}` by the **Provisioning** workflow on every push to `main` that touches `provisioning/`. The stack in [`deploy/swarm/`](deploy/swarm/) has two services:
+
+| Service | What it does |
+|---|---|
+| `flasher` | the web page and the short-link API on port 8080, behind Traefik (`Host(flash.mishmesh.network)`, entrypoint `web`, network `PROXY_NETOL_PROD`) |
+| `sync` | every hour copies `*.head.img.gz`, `*.tail.img.gz` and `*.parts.json` of the 3 newest MMN OS releases from GitHub into `/data/images/`, checks their SHA-256 and writes `images/index.json` (browsers cannot read GitHub release assets directly) |
+
+Data: `/mnt/gv1/flash.mishmesh.network` (Gluster), owned by uid 1000. About 3 GB per kept release.
+
+One-time setup:
+
+1. DNS: `flash.mishmesh.network` proxied (orange cloud) to the same origin as `chat.mishmesh.network`.
+2. HAProxy on the edge: route the host to the Swarm Traefik like the other `*.mishmesh.network` hosts (TLS with the Cloudflare Origin certificate).
+3. GHCR package `mmn-flasher` public, or `docker login ghcr.io` on the manager (the stack uses `--with-registry-auth`).
+
+Deploy or update, on a manager: `provisioning/deploy/swarm/deploy.sh [TAG]`. Check: `curl -fsS https://flash.mishmesh.network/images/index.json`.
+
+### Cloudflare Workers (alternative)
 
 1. Create R2 buckets `mmn-flasher-drops` (lifecycle rule: delete prefix `drops/` after 1 day) and `mmn-images`.
 2. Add repository secrets `CLOUDFLARE_API_TOKEN` (Workers + R2 edit) and `CLOUDFLARE_ACCOUNT_ID`, and a `production` environment with a required reviewer.
 3. Run the **Deploy web flasher (manual)** workflow with target `cloudflare`. The custom domain in `wrangler.toml` is created on the first deploy.
-
-Netol Docker Swarm: run the workflow with target `ghcr`, create `/mnt/gv1/flash.mishmesh.network` writable by uid 1000, then `docker stack deploy -c provisioning/deploy/swarm/stack.yml mmn-flasher` and add the hostname to HAProxy.
 
 ## Licence
 
