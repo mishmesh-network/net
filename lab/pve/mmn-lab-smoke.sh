@@ -3,7 +3,7 @@
 # Smoke test of the running lab VM, from the Proxmox host (management NIC).
 # Usage: mmn-lab-smoke.sh [--expect VERSION] [--timeout SECONDS]
 # Checks: console MMN-BOOT-OK, GET /healthz == ok, /api/status JSON (version),
-# SSH banner (if keys were injected), router state (if a router is configured).
+# SSH banner (if keys were injected), router configured by the driver (if a router is configured).
 # Writes $LAB_DIR/vm/$LAB_VMID/smoke.json. Exit 0 = all required checks passed.
 set -uo pipefail
 # shellcheck source=lab/pve/lab.env.example
@@ -31,8 +31,9 @@ if [ -s "${LAB_SSH_KEYS_FILE:-/nonexistent}" ]; then
     && check ssh ok || check ssh "no SSH banner" opt
 fi
 if [ -f "${LAB_ROUTER_ENV:-/nonexistent}" ]; then
-  PH=$(printf '%s' "$ST" | python3 -c 'import json,sys; print((json.load(sys.stdin).get("router") or {}).get("phase",""))' 2>/dev/null)
-  if [ -n "$PH" ]; then R[router]="$PH"; log "INFO router phase=$PH"; else check router "no router in status" opt; fi
+  # mmn-agent 0.0.2 checks the router only when the panel asks: log in and press "check router", as a person would
+  PH=$(LAB_MGMT_VM_IP="$LAB_MGMT_VM_IP" "$(dirname "$0")/mmn-lab-panel.py" recheck 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("phase") or "")' 2>/dev/null)
+  [ "$PH" = configured ] && check router ok || check router "phase=${PH:-unknown}" "${LAB_ROUTER_REQUIRED:-opt}"
 fi
 printf '%s' "$ST" > "$VMDIR/status.json" 2>/dev/null
 { echo "{\"time\":\"$(date -u +%FT%TZ)\",\"expect\":\"$EXPECT\",\"passed\":$([ $FAIL = 0 ] && echo true || echo false),\"checks\":{"

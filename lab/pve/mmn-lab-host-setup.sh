@@ -40,7 +40,7 @@ fi
 if ! qm status "$LAB_VMID" >/dev/null 2>&1; then
   log "creating VM $LAB_VMID ($LAB_VMNAME)"
   qm create "$LAB_VMID" --name "$LAB_VMNAME" --arch aarch64 --machine virt --bios ovmf --cpu max \
-    --cores "${LAB_VM_CORES:-2}" --memory "${LAB_VM_MEM:-1536}" --onboot 1 --tags mmn-lab \
+    --cores "${LAB_VM_CORES:-2}" --cpuunits "${LAB_VM_CPUUNITS:-50}" --memory "${LAB_VM_MEM:-1536}" --onboot 1 --tags mmn-lab \
     --description "MMN OS lab VM (virtual Raspberry Pi). Managed by lab/pve in mishmesh-network/net; disk is rewritten on every release." \
     --net0 "virtio=$LAB_TEST_MAC,bridge=$LAB_BR_TEST" --net1 "virtio=$LAB_MGMT_MAC,bridge=$LAB_BR_MGMT" \
     --serial0 socket --vga serial0 --virtio0 "$LAB_STORAGE:${LAB_DISK_GB:-8}" --boot order=virtio0

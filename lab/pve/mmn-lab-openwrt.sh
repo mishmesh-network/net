@@ -43,6 +43,17 @@ uci set system.@system[0].hostname='$LAB_OWRT_NAME'
 uci commit
 exit 0
 EOF
+[ -n "${LAB_WIFI_PCI:-}" ] && cat > "$M/etc/rc.local" <<'EOF'
+# MMN lab: first boot with a WiFi card: install the driver, firmware and hostapd, then reboot once
+if [ ! -e /etc/mmn-lab-wifi-done ]; then
+  ( for i in $(seq 1 30); do apk update >/dev/null 2>&1 && break; sleep 10; done
+    apk add kmod-iwlwifi iwlwifi-firmware-iwl7260 wpad-basic-mbedtls iw >/tmp/mmn-lab-apk.log 2>&1 || exit 0
+    rm -f /etc/config/wireless; wifi config
+    uci set wireless.radio0.band=2g; uci set wireless.radio0.channel=6; uci set wireless.radio0.htmode=HT20; uci set wireless.radio0.country=PL; uci commit wireless
+    touch /etc/mmn-lab-wifi-done; reboot ) &
+fi
+exit 0
+EOF
 sync; umount "$M"
 qm create "$ID" --name "$LAB_OWRT_NAME" --ostype l26 --cores 1 --memory 256 --onboot 1 --tags mmn-lab \
   --description "MMN lab stand-in stock router (OpenWrt $V). LAN on $LAB_BR_TEST, WAN on ${LAB_OWRT_WAN_BR}, mgmt $LAB_OWRT_MGMT_IP." \
