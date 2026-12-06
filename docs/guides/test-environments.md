@@ -64,10 +64,22 @@ in the Box (until a USB WiFi adapter is passed through, see below).
 2. Download `mmn-os-X.Y.Z-rpi-arm64.img.xz`, check `….img.xz.sha256`.
 3. Write a fresh provisioning payload (`mmn-lab-payload.py`) and build the VM disk
    with `provisioning/tools/mmn_image.py` **from the same tag**.
-4. Shut the VM down, take a ZFS snapshot of its disk, write the new disk, boot.
+4. Shut the VM down, take a ZFS snapshot of its disk, copy the node state
+   (`/var/lib/mmn`: identity, encrypted secrets with the WiFi key, panel and router
+   state; SSH host keys) onto the new disk, write it, boot. The Box keeps its node ID,
+   so the SSID `MMN-xxxx` and its key stay the same across releases and phones stay
+   connected. `--fresh` skips the copy (first-install path).
 5. Run the smoke test (`mmn-lab-smoke.sh`). If it fails, roll back to the snapshot
    and the previous kernel, and keep the console log as `failed-<ver>-<time>.console.log`.
-6. Keep 2 releases and 2 snapshots.
+6. Run the **T0 unit tests of the same tag** (`mmn-lab-t0.sh`: `go test ./...` in
+   `agent/`, pytest in `drivers/` and `provisioning/`) in an unprivileged Debian LXC
+   (env 1, CT 24112). The result goes to `history.log`, `vm/<vmid>/t0.txt` and
+   `t0/<tag>.log`; a failure is recorded but does not roll the VM back.
+7. Keep 2 releases and 2 snapshots.
+
+`LAB_CHANNEL=stable` (default) follows GitHub's "latest" release; `test` takes the
+newest release including pre-releases (the test channel in [Testing](testing.md)).
+The T1 scenarios (hwsim) still run only in CI; they need a VM with kernel modules.
 
 `mmn-lab-health.timer` (every 15 min) starts the VM if it is down and records a
 smoke test in `vm/<vmid>/smoke.json`. Both VMs have `onboot: 1`.
@@ -147,7 +159,7 @@ with a real phone.
 /opt/mmn-lab/net/lab/pve/mmn-lab-smoke.sh               # smoke test only
 journalctl -u mmn-lab-update -u mmn-lab-health          # history; also $LAB_DIR/history.log
 tail -f $LAB_DIR/vm/<vmid>/console.log                  # serial console (read-only copy)
-cd /opt/mmn-lab/net && git pull                         # update the lab scripts
+cd /opt/mmn-lab/net && git pull                         # update the lab scripts (hosts follow main)
 ```
 
 Configuration and secrets live only on the host, in `/etc/mmn-lab/` (mode 600):
@@ -178,4 +190,4 @@ install -d -m 700 /etc/mmn-lab && cp /opt/mmn-lab/net/lab/pve/lab.env.example /e
 | Real router drivers (S5) | physical routers on dedicated NICs, one test LAN bridge per router | router models, NICs |
 | Update and rollback (S12) | already exercised: every release is a fresh install with snapshot rollback | – |
 | WiFi monitor / captures | Intel 7260 in monitor mode in an x86 VM | – |
-| CI on the lab | self-hosted runner (label `mmn-bench`) in an x86 VM that runs T0/T1 against the deployed tag and reads `smoke.json` | runner token |
+| T1 and CI on the lab | self-hosted runner (label `mmn-bench`) in an x86 VM that also runs T1 (hwsim) against the deployed tag and reports to GitHub | runner token |
