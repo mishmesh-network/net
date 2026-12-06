@@ -1,11 +1,11 @@
 name: Flasher container image
 
 # Builds the self-hosted flasher (provisioning/) and pushes it to GHCR on every
-# change on main. Deploying it to the Netol Swarm is a separate, manual step
+# change on main (tag latest); the flasher-netol preview branch pushes tag preview. Deploying it to the Netol Swarm is a separate, manual step
 # (see provisioning/deploy/swarm/README.md).
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/flasher-netol-*"]
     paths: ["provisioning/**", ".github/workflows/flasher-image.yml"]
   workflow_dispatch:
 
@@ -40,5 +40,5 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ghcr.io/mishmesh-network/mmn-flasher:latest
+            ${{ github.ref == 'refs/heads/main' && 'ghcr.io/mishmesh-network/mmn-flasher:latest' || 'ghcr.io/mishmesh-network/mmn-flasher:preview' }}
             ghcr.io/mishmesh-network/mmn-flasher:sha-${{ github.sha }}
