@@ -16,6 +16,7 @@ what emulation cannot show, and how real hardware and test users fit in.
 | T0 unit | Go agent (`agent/`), router drivers (`drivers/`), role rules (`lab/tests/test_roles.py`) | `ci.yml` | every push and PR |
 | T1 scenarios | emulated devices, radios, islands and bridges in Linux network namespaces | `lab.yml`, job *scenarios* | every PR that changes code, weekly |
 | T2 image boot | the Raspberry Pi image boots in QEMU, the agent panel answers | `lab-qemu.yml` | after every image build; stock Raspberry Pi OS weekly and on harness changes |
+| T2½ always-on lab | newest release in an arm64 VM on Proxmox, stand-in router with real WiFi, smoke test, rollback | Netol Proxmox, [Test environments](test-environments.md) | every hour (new release) |
 | T3 bench | 3 to 10 real Boxes and routers on a desk, automated | self-hosted runner (planned) | nightly and before a release |
 | T4 field | test users with real routers in real buildings | test-user programme (planned) | each pre-release |
 
