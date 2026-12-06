@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Keep the lab VM on the newest MMN OS release (run by mmn-lab-update.timer).
 #
-# Usage: mmn-lab-update.sh [--force] [--tag vX.Y.Z]
+# Usage: mmn-lab-update.sh [--force] [--fresh] [--tag vX.Y.Z]
+#   --fresh  first-install path: do not carry the node state (identity, SSID, WiFi key, panel state) over
+# LAB_CHANNEL=stable (default, GitHub "latest") or test (newest release including pre-releases).
 # Steps: newest GitHub release -> download + SHA-256 -> fresh provisioning payload
 # -> VM disk (mmn-lab-disk.sh) -> ZFS snapshot -> write disk -> boot -> smoke test.
 # A failed smoke test rolls the VM back to the snapshot and the previous kernel.
@@ -10,13 +12,15 @@ set -euo pipefail
 # shellcheck source=lab/pve/lab.env.example
 . "${MMN_LAB_ENV:-/etc/mmn-lab/lab.env}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-FORCE=0; TAG=""
-while [ $# -gt 0 ]; do case "$1" in --force) FORCE=1 ;; --tag) TAG="$2"; shift ;; *) echo "unknown: $1" >&2; exit 2 ;; esac; shift; done
+FORCE=0; FRESH="${LAB_FRESH:-0}"; TAG=""
+while [ $# -gt 0 ]; do case "$1" in --force) FORCE=1 ;; --fresh) FRESH=1 ;; --tag) TAG="$2"; shift ;; *) echo "unknown: $1" >&2; exit 2 ;; esac; shift; done
 log() { echo "[mmn-lab-update] $*"; }
 exec 9>/run/mmn-lab-update.lock; flock -n 9 || { log "already running"; exit 0; }
 VMDIR="$LAB_DIR/vm/$LAB_VMID"; mkdir -p "$VMDIR" "$LAB_DIR/releases"
 API="https://api.github.com/repos/$LAB_REPO/releases"
-if [ -z "$TAG" ]; then TAG=$(curl -fsSL -m 30 "$API/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])'); fi
+if [ -z "$TAG" ] && [ "${LAB_CHANNEL:-stable}" = test ]; then
+  TAG=$(curl -fsSL -m 30 "$API?per_page=30" | python3 -c 'import json,re,sys; v=[r["tag_name"] for r in json.load(sys.stdin) if not r["draft"]]; print(max(v, key=lambda t: [int(x) for x in re.findall(r"\d+", t)][:3]))')
+elif [ -z "$TAG" ]; then TAG=$(curl -fsSL -m 30 "$API/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])'); fi
 VER="${TAG#v}"; NAME="mmn-os-$VER-$LAB_BOARD"
 CUR=$(sed -n 's/^release=//p' "$VMDIR/current/release.txt" 2>/dev/null || true)
 if [ "$CUR" = "$VER" ] && [ "$FORCE" = 0 ]; then log "up to date ($VER)"; exit 0; fi
@@ -40,6 +44,17 @@ ZVOL=$(pvesm path "$LAB_STORAGE:vm-$LAB_VMID-disk-0"); DS="${ZVOL#/dev/zvol/}"
 set_kernel() { qm set "$LAB_VMID" --args "-kernel $1/vmlinuz -initrd $1/initrd.img -append '$(cat "$1/cmdline")'" >/dev/null; }
 log "stopping VM $LAB_VMID"; qm shutdown "$LAB_VMID" --timeout 90 --forceStop 1 >/dev/null 2>&1 || true
 SNAP="pre-$VER-$(date +%Y%m%d%H%M)"; zfs snapshot "$DS@$SNAP"
+# Carry the node state over (identity, secrets incl. the WiFi key, panel and router state, SSH host keys),
+# so the SSID MMN-xxxx and its key stay the same across releases. A new provisioning payload is still applied.
+carry() {  # carry save|load DEVICE
+  local L M; L=$(losetup -fP --show "$2"); M=$(mktemp -d)
+  if [ "$1" = save ]; then mount -o ro "${L}p2" "$M" && [ -d "$M/var/lib/mmn/identity" ] && (umask 077; tar -C "$M" -cf "$VMDIR/state.tar" var/lib/mmn etc/ssh)
+  else mount "${L}p2" "$M" && tar -C "$M" -xpf "$VMDIR/state.tar"; fi
+  local rc=$?; umount "$M" 2>/dev/null; losetup -d "$L"; rmdir "$M"; return $rc
+}
+rm -f "$VMDIR/state.tar"
+if [ "$FRESH" = 0 ] && [ -n "$CUR" ] && carry save "$ZVOL" && carry load "$VMDIR/new/disk.raw"; then log "node state carried over"; else log "fresh node state"; fi
+rm -f "$VMDIR/state.tar"
 qemu-img convert -n -f raw -O raw "$VMDIR/new/disk.raw" "$ZVOL" && rm -f "$VMDIR/new/disk.raw"
 rm -rf "$VMDIR/prev"; [ -d "$VMDIR/current" ] && mv "$VMDIR/current" "$VMDIR/prev"; mv "$VMDIR/new" "$VMDIR/current"
 set_kernel "$VMDIR/current"
