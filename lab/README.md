@@ -10,6 +10,7 @@ Emulated MishMesh Network for CI and for your own machine. Full description:
 | `tests/test_s*.py` | scenarios S1 to S4 (router + Box, AP + manager, island, bridged islands) |
 | `qemu/boot-smoke.sh` | boots a Raspberry Pi image in QEMU and checks the agent panel |
 | `scripts/ci-prepare.sh` | installs tools and kernel modules on Ubuntu 24.04 |
+| `pve/` | always-on lab on Proxmox: arm64 VM that follows every release, stand-in router with a real WiFi card, smoke tests ([guide](../docs/guides/test-environments.md)) |
 
 ```sh
 lab/scripts/ci-prepare.sh

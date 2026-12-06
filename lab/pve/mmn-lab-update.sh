@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Keep the lab VM on the newest MMN OS release (run by mmn-lab-update.timer).
+#
+# Usage: mmn-lab-update.sh [--force] [--tag vX.Y.Z]
+# Steps: newest GitHub release -> download + SHA-256 -> fresh provisioning payload
+# -> VM disk (mmn-lab-disk.sh) -> ZFS snapshot -> write disk -> boot -> smoke test.
+# A failed smoke test rolls the VM back to the snapshot and the previous kernel.
+set -euo pipefail
+# shellcheck source=lab/pve/lab.env.example
+. "${MMN_LAB_ENV:-/etc/mmn-lab/lab.env}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+FORCE=0; TAG=""
+while [ $# -gt 0 ]; do case "$1" in --force) FORCE=1 ;; --tag) TAG="$2"; shift ;; *) echo "unknown: $1" >&2; exit 2 ;; esac; shift; done
+log() { echo "[mmn-lab-update] $*"; }
+exec 9>/run/mmn-lab-update.lock; flock -n 9 || { log "already running"; exit 0; }
+VMDIR="$LAB_DIR/vm/$LAB_VMID"; mkdir -p "$VMDIR" "$LAB_DIR/releases"
+API="https://api.github.com/repos/$LAB_REPO/releases"
+if [ -z "$TAG" ]; then TAG=$(curl -fsSL -m 30 "$API/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])'); fi
+VER="${TAG#v}"; NAME="mmn-os-$VER-$LAB_BOARD"
+CUR=$(sed -n 's/^release=//p' "$VMDIR/current/release.txt" 2>/dev/null || true)
+if [ "$CUR" = "$VER" ] && [ "$FORCE" = 0 ]; then log "up to date ($VER)"; exit 0; fi
+log "deploying $VER (current: ${CUR:-none})"
+REL="$LAB_DIR/releases/$TAG"; mkdir -p "$REL"; cd "$REL"
+DL="https://github.com/$LAB_REPO/releases/download/$TAG"
+if [ ! -s "$NAME.img.xz" ]; then curl -fsSL -m 3600 -o "$NAME.img.xz.part" "$DL/$NAME.img.xz"; mv "$NAME.img.xz.part" "$NAME.img.xz"; fi
+curl -fsSL -m 60 -o "$NAME.img.xz.sha256" "$DL/$NAME.img.xz.sha256"
+sha256sum -c "$NAME.img.xz.sha256" || { rm -f "$NAME.img.xz"; log "checksum FAILED"; exit 1; }
+curl -fsSL -m 60 -o mmn_image.py "https://raw.githubusercontent.com/$LAB_REPO/$TAG/provisioning/tools/mmn_image.py"  # tool from the same tag
+set -a
+# shellcheck source=/dev/null
+[ -f "${LAB_ROUTER_ENV:-/nonexistent}" ] && . "$LAB_ROUTER_ENV"
+set +a
+export LAB_NODE_NAME LAB_WIFI_COUNTRY LAB_PANEL_HASH_FILE LAB_BOX_DHCP_CIDR LAB_ROUTER_DRIVER_FILE
+rm -rf "$VMDIR/new"; mkdir -p "$VMDIR/new"
+python3 "$HERE/mmn-lab-payload.py" "$VMDIR/new/payload.json"
+MMN_IMAGE_TOOL="$REL/mmn_image.py" "$HERE/mmn-lab-disk.sh" "$REL/$NAME.img.xz" "$VMDIR/new/payload.json" "$VMDIR/new"
+rm -f "$VMDIR/new/payload.json"  # router password lives only in the disk's one-shot slot
+ZVOL=$(pvesm path "$LAB_STORAGE:vm-$LAB_VMID-disk-0"); DS="${ZVOL#/dev/zvol/}"
+set_kernel() { qm set "$LAB_VMID" --args "-kernel $1/vmlinuz -initrd $1/initrd.img -append '$(cat "$1/cmdline")'" >/dev/null; }
+log "stopping VM $LAB_VMID"; qm shutdown "$LAB_VMID" --timeout 90 --forceStop 1 >/dev/null 2>&1 || true
+SNAP="pre-$VER-$(date +%Y%m%d%H%M)"; zfs snapshot "$DS@$SNAP"
+qemu-img convert -n -f raw -O raw "$VMDIR/new/disk.raw" "$ZVOL" && rm -f "$VMDIR/new/disk.raw"
+rm -rf "$VMDIR/prev"; [ -d "$VMDIR/current" ] && mv "$VMDIR/current" "$VMDIR/prev"; mv "$VMDIR/new" "$VMDIR/current"
+set_kernel "$VMDIR/current"
+: > "$VMDIR/console.log"; qm start "$LAB_VMID" 9>&-  # the VM must not inherit the lock
+if "$HERE/mmn-lab-smoke.sh" --expect "$VER"; then
+  log "OK: $VER running"; echo "$(date -u +%FT%TZ) $VER OK" >> "$LAB_DIR/history.log"
+else
+  log "smoke test FAILED, rolling back to ${CUR:-snapshot}"; echo "$(date -u +%FT%TZ) $VER FAILED" >> "$LAB_DIR/history.log"
+  cp "$VMDIR/console.log" "$LAB_DIR/failed-$VER-$(date +%Y%m%d%H%M).console.log"
+  qm stop "$LAB_VMID" >/dev/null 2>&1 || true
+  if [ -d "$VMDIR/prev" ]; then zfs rollback -r "$DS@$SNAP"; rm -rf "$VMDIR/current"; mv "$VMDIR/prev" "$VMDIR/current"; set_kernel "$VMDIR/current"; qm start "$LAB_VMID" 9>&-; fi
+  exit 1
+fi
+for s in $(zfs list -H -t snapshot -o name -s creation "$DS" | grep '@pre-' | head -n -"${LAB_KEEP_SNAPSHOTS:-2}"); do zfs destroy "$s"; done
+ls -1d "$LAB_DIR"/releases/v* | sort -V | head -n -"${LAB_KEEP_RELEASES:-2}" | xargs -r rm -rf
