@@ -53,7 +53,7 @@ Cloudflare:
 2. Add repository secrets `CLOUDFLARE_API_TOKEN` (Workers + R2 edit) and `CLOUDFLARE_ACCOUNT_ID`, and a `production` environment with a required reviewer.
 3. Run the **Deploy web flasher (manual)** workflow with target `cloudflare`. The custom domain in `wrangler.toml` is created on the first deploy.
 
-Netol Docker Swarm: run the workflow with target `ghcr`, create `/mnt/gv1/flash.mishmesh.network` writable by uid 1000, then `docker stack deploy -c provisioning/deploy/swarm/stack.yml mmn-flasher` and add the hostname to HAProxy.
+Netol Docker Swarm (chosen 2026-12-06): see [deploy/swarm/README.md](deploy/swarm/README.md). The container is built by `flasher-image.yml` on every change on `main`; images are mirrored from GitHub releases by the server itself.
 
 ## Licence
 

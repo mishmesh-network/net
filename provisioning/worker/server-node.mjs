@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import worker, { sweep } from './src/index.mjs';
 import { FsBucket } from './src/fsstore.mjs';
+import { syncImages } from './src/sync-images.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -33,10 +34,30 @@ const ASSETS = {
 };
 
 const bucket = new FsBucket(DATA);
-const env = { DROPS: bucket, IMAGES: bucket, ASSETS };
+// Same interface as the Cloudflare rate-limit binding: 20 requests per minute per key.
+const hits = new Map();
+const RATE_LIMITER = {
+  async limit({ key }) {
+    const now = Date.now();
+    const h = hits.get(key);
+    if (!h || now - h.start > 60_000) {
+      hits.set(key, { start: now, n: 1 });
+      return { success: true };
+    }
+    h.n += 1;
+    return { success: h.n <= 20 };
+  },
+};
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, h] of hits) if (now - h.start > 60_000) hits.delete(k);
+}, 60_000).unref();
+
+const env = { DROPS: bucket, IMAGES: bucket, ASSETS, RATE_LIMITER };
 
 http.createServer(async (req, res) => {
   try {
+    if (req.url === '/healthz') return void res.writeHead(200, { 'content-type': 'text/plain' }).end('ok\n');
     const host = req.headers.host || 'localhost';
     const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : Readable.toWeb(req);
     const request = new Request(`http://${host}${req.url}`, { method: req.method, headers: req.headers, body, duplex: 'half' });
@@ -50,3 +71,18 @@ http.createServer(async (req, res) => {
 }).listen(PORT, () => console.log(`mmn-flasher listening on :${PORT}`)); // no request logging by design
 
 setInterval(() => sweep(env).catch(() => {}), 10 * 60 * 1000).unref();
+
+// Mirror image parts from GitHub releases (SYNC_IMAGES=0 disables it).
+if (process.env.SYNC_IMAGES !== '0') {
+  const runSync = () =>
+    syncImages({
+      dataDir: DATA,
+      repo: process.env.IMAGE_REPO || 'mishmesh-network/net',
+      keep: Number(process.env.IMAGE_KEEP || 2),
+      log: (m) => console.log(`sync: ${m}`),
+    })
+      .then((i) => console.log(`sync: ${i.images.length} image(s) published`))
+      .catch((e) => console.error(`sync failed: ${e.message}`));
+  runSync();
+  setInterval(runSync, Number(process.env.SYNC_INTERVAL_MIN || 60) * 60 * 1000).unref();
+}

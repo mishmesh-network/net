@@ -7,15 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "cloudflare or ghcr (container image for Netol Swarm)"
+        description: "Cloudflare Workers (the Netol container is built by flasher-image.yml)"
         required: true
         default: cloudflare
         type: choice
-        options: [cloudflare, ghcr]
+        options: [cloudflare]
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   deploy:
@@ -35,10 +34,3 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4.171.0 deploy
-      - name: Push container to GHCR
-        if: inputs.target == 'ghcr'
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          tag=ghcr.io/mishmesh-network/mmn-flasher:${GITHUB_SHA::12}
-          docker build -t "$tag" -t ghcr.io/mishmesh-network/mmn-flasher:latest provisioning
-          docker push "$tag" && docker push ghcr.io/mishmesh-network/mmn-flasher:latest
