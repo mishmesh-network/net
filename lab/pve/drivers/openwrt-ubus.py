@@ -48,16 +48,25 @@ def main() -> int:
     fw = call(sid, "uci", "get", {"config": "firewall"}).get("values", {})
     open_wan = [k for k, v in fw.items() if v[".type"] == "rule" and v.get("src") == "wan" and v.get("target") == "ACCEPT" and v.get("dest_port") in ("22", "80", "443")]
     print("remote admin: " + ("WARNING open on WAN: " + ", ".join(open_wan) if open_wan else "closed (no WAN accept rule for 22/80/443)"))
-    for c in ("wireless", "dhcp", "network"): call(sid, "uci", "commit", {"config": c})
-    call(sid, "file", "exec", {"command": "/sbin/reload_config"})
+    try: call(sid, "uci", "apply", {"rollback": False})  # commits the session's changes and reloads the services
+    except RuntimeError as e:
+        if "status 5" not in str(e): raise  # 5 = nothing to change: the router already has the plan
     time.sleep(15)
-    st = call(sid, "network.wireless", "status")
+    st = call(sid, "luci-rpc", "getWirelessDevices")  # same data as network.wireless status, allowed for LuCI sessions
     up = {r: s.get("up") for r, s in st.items()}
     ssids = sorted({i.get("config", {}).get("ssid") for s in st.values() for i in s.get("interfaces", [])})
     print(f"verify: radios up {up}, SSIDs {ssids}")
     if not all(up.values()) or SSID not in ssids: print("FAIL: WiFi not up with the MMN SSID"); return 3
     print("OK: router is an MMN Spot (AP only)"); return 0
 
+class _Tee:  # mmn-agent 0.0.2 keeps the driver output out of its status and logs, so keep a copy
+    def __init__(self, path):
+        self.f = open(path, "a"); self.f.write(f"--- {time.strftime('%Y-%m-%dT%H:%M:%S')}\n")
+    def write(self, s): sys.__stdout__.write(s); self.f.write(s); self.f.flush()
+    def flush(self): sys.__stdout__.flush()
+
 if __name__ == "__main__":
+    try: sys.stdout = _Tee(os.environ.get("MMN_DRIVER_LOG", "/var/log/mmn-router-apply.log"))
+    except OSError: pass
     try: sys.exit(main())
     except Exception as e: print(f"FAIL: {e}"); sys.exit(1)
