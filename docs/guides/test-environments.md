@@ -21,7 +21,7 @@ flowchart LR
   R -.->|WiFi MMN-xxxx| P[phone / laptop]
   H[host-only mgmt bridge] --- PI
   H --- R
-  O[operator over ZeroTier] -->|panel :82xx, SSH :22xx| H
+  O[lab admin over ZeroTier] -->|panel :82xx, SSH :22xx| H
 ```
 
 | Part | Env 1 (`pve241`) | Env 2 (`pve240`) |
@@ -46,10 +46,10 @@ test-only adjustments applied to a copy (`lab/pve/mmn-lab-disk.sh`):
 | QEMU machine `virt` (arm64, emulated CPU) instead of `raspi3b` | `raspi3b` only has a USB network card that drops broadcast frames, so DHCP behind a router never works; `virt` has virtio network cards that can sit in a Proxmox bridge |
 | Generic Debian arm64 kernel, initrd and modules added (from the official `debian-13-generic-arm64` cloud image, SHA-512 checked) | the Raspberry Pi kernel has no virtio and no generic PCI host driver. The Pi kernel and firmware stay in the image; QEMU boots the Debian kernel directly |
 | Provisioning slot written at 1 MiB with a fresh `provision.v1` payload (router address and login, panel password hash, WiFi country) | the same bytes the web flasher writes; the payload is one-shot and valid for 24 h |
-| NetworkManager profile with a fixed address on the management NIC, matched by MAC, never the default route | operator and smoke-test access without touching the test topology |
+| NetworkManager profile with a fixed address on the management NIC, matched by MAC, never the default route | admin and smoke-test access without touching the test topology |
 | Scenario S1 profile: the Box serves DHCP (`10.42.1.0/24`) on the test LAN | the agent does not do this yet; same reference configuration as `box.dhcp_server()` in `lab/tests/test_s1_router_box.py` |
 | Router driver at `/usr/libexec/mmn/router-apply` (`lab/pve/drivers/openwrt-ubus.py`) | no driver ships in the image yet |
-| SSH for root with the operators' **public** keys | the agent parses `remote.ssh_authorized_keys` but does not apply it yet |
+| SSH for root with the lab admins' **public** keys | the agent parses `remote.ssh_authorized_keys` but does not apply it yet |
 | `rpi-eeprom-update` masked | there is no EEPROM in a VM |
 
 The faithful `raspi3b` boot check stays in CI (`lab/qemu/boot-smoke.sh`, T2).
@@ -111,7 +111,7 @@ stock router you can configure over its web interface:
   (the Box serves DHCP, scenario S1);
 - `eth1` WAN in the production bridge (DHCP client, only for package installs;
   the MMN plan turns it off);
-- `eth2` in the management bridge for the operator (SSH, LuCI);
+- `eth2` in the management bridge for the lab admin (SSH, LuCI);
 - the host's Intel Wireless 7260 (PCIe) passed through. On first boot an
   `rc.local` step installs `kmod-iwlwifi`, `iwlwifi-firmware-iwl7260` and
   `wpad-basic-mbedtls`, sets the radio to 2.4 GHz channel 6 and reboots once
@@ -134,7 +134,7 @@ Two kinds of router in this guide, not to be confused:
 
 | | Virtual stand-in router | Physical stock router |
 |---|---|---|
-| What | OpenWrt VM `mmn-router-241` | the user's old operator router (e.g. Virgin Media, TalkTalk, Orange) |
+| What | OpenWrt VM `mmn-router-241` | a spare stock router, e.g. a cable, ADSL or fibre router from its original home use; what it was made for does not matter to MMN |
 | WAN | a virtual port on `vmbr0`, used once at first boot to install the WiFi packages; the MMN driver then disables it | not connected |
 | LAN | test bridge `vmbr10` | dedicated NIC in `vmbr10` |
 | WiFi | host Intel 7260 passed through | the router's own radio |
@@ -145,9 +145,9 @@ Two kinds of router in this guide, not to be confused:
 2. Set `LAB_TEST_NIC=<interface>` in `/etc/mmn-lab/lab.env`, put the NIC into
    `bridge-ports` of the test bridge, `ifreload -a`. Never put it into `vmbr0`.
 3. Cable: router **LAN** port to the new NIC. The router's **WAN port stays
-   unplugged**. A stock router is an old operator router (cable, ADSL, fibre)
-   whose WAN only works on that operator's line; in MMN it is an access point
-   only, and the Box serves addresses on its LAN.
+   unplugged**. MMN uses the stock router only as an access point; its WAN and
+   whatever it was originally made for play no part, and the Box serves
+   addresses on its LAN.
 4. Write `/etc/mmn-lab/router.env` (`ROUTER_IP`, `ROUTER_USER`, `ROUTER_PASSWORD`,
    optional `ROUTER_MAC`, mode 600) and stop the stand-in router VM.
 5. A router without a driver ends in phase `need_driver`, with the manual steps in
@@ -162,7 +162,7 @@ test-only workaround above until the agent covers it.
 |---|---|---|
 | A router from the provisioning payload is stored (phase `saved`) but not checked or configured until someone presses "check router" in the panel | a personal image does not configure the router by itself | the smoke test presses the button through the panel |
 | The router driver's output is not kept (`DriverOutput` is `json:"-"` and not logged) | a failed driver shows only "exit status 1" | the lab driver also writes `/var/log/mmn-router-apply.log` |
-| `remote.ssh_authorized_keys` is parsed but not applied | no SSH for operators in personal images | keys written into the disk copy |
+| `remote.ssh_authorized_keys` is parsed but not applied | no SSH for admins in personal images | keys written into the disk copy |
 | The Box does not serve DHCP on Ethernet yet (scenario S1 target) | behind an AP-only router, phones get no address | NetworkManager `shared` profile on the test NIC |
 
 With the workarounds, the full S1 path works end to end: personal image →
