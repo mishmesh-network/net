@@ -21,13 +21,17 @@ table bridge mmn_lab_runner
 delete table bridge mmn_lab_runner
 table bridge mmn_lab_runner {
   set private4 { type ipv4_addr; flags interval; elements = { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } }
-  chain fwd { type filter hook forward priority 0; policy accept;
+  chain runner_forward {
+    type filter hook forward priority 0; policy accept;
     iifname "veth${CT}i0" ether type ip6 drop
     iifname "veth${CT}i0" ip daddr $GW accept
-    iifname "veth${CT}i0" ip daddr @private4 drop }
-  chain in { type filter hook input priority 0; policy accept;
+    iifname "veth${CT}i0" ip daddr @private4 drop
+  }
+  chain runner_input {
+    type filter hook input priority 0; policy accept;
     iifname "veth${CT}i0" ether type ip6 drop
-    iifname "veth${CT}i0" ip daddr @private4 drop }
+    iifname "veth${CT}i0" ip daddr @private4 drop
+  }
 }
 EOF
   cat > $U/mmn-lab-runner-fw.service <<EOF
