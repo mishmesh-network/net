@@ -4,7 +4,7 @@
 # GitHub starts the lab instead of an hourly timer: workflow .github/workflows/lab-bench.yml.
 # The container has no Proxmox rights. It drops a request file in $LAB_DIR/ci/in; the host
 # (mmn-lab-ci.path) validates it and runs mmn-lab-update.sh; results come back read-only via $LAB_DIR/ci/out.
-# Network: the container reaches the internet only (host nftables drop private ranges except the gateway).
+# Network: the container reaches the internet only (host nftables drop private ranges; the gateway only for DNS and DHCP).
 # Usage: mmn-lab-runner.sh setup                  container, isolation, host units (no GitHub yet)
 #        RUNNER_TOKEN=... mmn-lab-runner.sh register   install + register the runner (token on stdin env, never logged)
 #        mmn-lab-runner.sh timer-off|timer-on   switch the hourly update timer (off once the runner has done a run)
@@ -24,7 +24,8 @@ table bridge mmn_lab_runner {
   chain runner_forward {
     type filter hook forward priority 0; policy accept;
     iifname "veth${CT}i0" ether type ip6 drop
-    iifname "veth${CT}i0" ip daddr $GW accept
+    iifname "veth${CT}i0" ip daddr $GW udp dport { 53, 67 } accept
+    iifname "veth${CT}i0" ip daddr $GW tcp dport 53 accept
     iifname "veth${CT}i0" ip daddr @private4 drop
   }
   chain runner_input {
