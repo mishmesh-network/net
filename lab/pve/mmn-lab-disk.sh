@@ -66,6 +66,14 @@ if [ -s "${LAB_SSH_KEYS_FILE:-/nonexistent}" ]; then  # test only: public keys, 
   ln -sf /usr/lib/systemd/system/ssh.service "$MNT/etc/systemd/system/multi-user.target.wants/ssh.service"
   log "SSH enabled for root with $(grep -c . "$LAB_SSH_KEYS_FILE") key(s)"
 fi
+if [ -n "${LAB_BOX_DHCP_CIDR:-}" ]; then  # test only: Box serves DHCP on the router LAN, like box.dhcp_server() in lab/tests/test_s1_router_box.py
+  NM1=$MNT/etc/NetworkManager/system-connections/mmn-lab-s1.nmconnection
+  printf '# MMN lab (test only): scenario S1, the Box is the DHCP server behind an AP-only router\n[connection]\nid=mmn-lab-s1\ntype=ethernet\nautoconnect-priority=200\n[ethernet]\nmac-address=%s\n[ipv4]\nmethod=shared\naddress1=%s\n[ipv6]\nmethod=disabled\n' "$LAB_TEST_MAC" "$LAB_BOX_DHCP_CIDR" > "$NM1"
+  chmod 600 "$NM1"; chown 0:0 "$NM1"; log "S1: DHCP server $LAB_BOX_DHCP_CIDR on the test LAN"
+fi
+if [ -s "${LAB_ROUTER_DRIVER_FILE:-/nonexistent}" ]; then  # test only until drivers/ ships in the image
+  install -D -m 755 "$LAB_ROUTER_DRIVER_FILE" "$MNT/usr/libexec/mmn/router-apply"; log "router driver: $(basename "$LAB_ROUTER_DRIVER_FILE")"
+fi
 ln -sf /dev/null "$MNT/etc/systemd/system/rpi-eeprom-update.service"
 VER=$(basename "$SRC" | sed -E 's/^mmn-os-(.*)-rpi-arm64\.img\.xz$/\1/')
 printf 'release=%s\nkernel=%s\nbuilt=%s\n' "$VER" "$KVER" "$(date -u +%FT%TZ)" | tee "$OUT/release.txt" > "$MNT/etc/mmn-lab-release"
