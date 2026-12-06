@@ -31,7 +31,7 @@ set -a
 # shellcheck source=/dev/null
 [ -f "${LAB_ROUTER_ENV:-/nonexistent}" ] && . "$LAB_ROUTER_ENV"
 set +a
-export LAB_NODE_NAME LAB_WIFI_COUNTRY LAB_PANEL_HASH_FILE
+export LAB_NODE_NAME LAB_WIFI_COUNTRY LAB_PANEL_HASH_FILE LAB_BOX_DHCP_CIDR LAB_ROUTER_DRIVER_FILE
 rm -rf "$VMDIR/new"; mkdir -p "$VMDIR/new"
 python3 "$HERE/mmn-lab-payload.py" "$VMDIR/new/payload.json"
 MMN_IMAGE_TOOL="$REL/mmn_image.py" "$HERE/mmn-lab-disk.sh" "$REL/$NAME.img.xz" "$VMDIR/new/payload.json" "$VMDIR/new"
