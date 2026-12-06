@@ -1,0 +1,62 @@
+name: Lab bench
+
+# Deploys the MMN OS release to the always-on Proxmox labs (docs/guides/test-environments.md)
+# and reports the smoke test and T0 unit tests here. Replaces the labs' hourly timer.
+# - after every successful Release workflow on main (most runs end "up to date");
+# - by hand (Actions -> Lab bench -> Run workflow), optionally with a tag and force.
+# Runs only on the lab runners (labels mmn-bench-*). These triggers never run code from a fork:
+# workflow_run and workflow_dispatch always use the workflow file on the default branch.
+# The job itself only drops a request file; the Proxmox host validates it and does the work.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. v0.0.3) or "latest"
+        default: latest
+        required: true
+      force:
+        description: Redeploy even if the lab already runs this release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [mmn-bench-241, mmn-bench-240]
+    runs-on: [self-hosted, "${{ matrix.host }}"]
+    concurrency:
+      group: lab-bench-${{ matrix.host }}
+      cancel-in-progress: false
+    timeout-minutes: 120
+    steps:
+      - name: Deploy and test on ${{ matrix.host }}
+        env:
+          TAG: ${{ inputs.tag || 'latest' }}
+          FORCE: ${{ inputs.force && '1' || '0' }}
+          RUN: ${{ github.run_id }}${{ github.run_attempt }}
+        run: |
+          set -eu
+          [[ "$TAG" =~ ^(latest|v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?)$ ]] || { echo "bad tag"; exit 2; }
+          printf '%s %s %s\n' "$TAG" "$RUN" "$FORCE" > /lab-ci/in/request.tmp
+          mv /lab-ci/in/request.tmp /lab-ci/in/request
+          echo "request $RUN sent ($TAG, force=$FORCE); waiting for the host"
+          for _ in $(seq 1 690); do [ -f "/lab-ci/out/$RUN.json" ] && break; sleep 10; done
+          [ -f "/lab-ci/out/$RUN.json" ] || { echo "no result from the host after 115 min"; exit 1; }
+          cat "/lab-ci/out/$RUN.log" || true
+          R=$(cat "/lab-ci/out/$RUN.json"); echo "$R"
+          python3 - "$R" <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          r = json.loads(sys.argv[1])
+          print(f"### {r['host']}: {r['state']}\n\n| release | rc | T0 |\n|---|---|---|\n| {r['release']} | {r['rc']} | {r['t0']} |")
+          EOF
+          python3 -c 'import json,sys; r=json.loads(sys.argv[1]); sys.exit(0 if r["rc"]==0 and r["t0"]!="FAIL" else 1)' "$R"
