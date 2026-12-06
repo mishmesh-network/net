@@ -43,14 +43,14 @@ SNAP="pre-$VER-$(date +%Y%m%d%H%M)"; zfs snapshot "$DS@$SNAP"
 qemu-img convert -n -f raw -O raw "$VMDIR/new/disk.raw" "$ZVOL" && rm -f "$VMDIR/new/disk.raw"
 rm -rf "$VMDIR/prev"; [ -d "$VMDIR/current" ] && mv "$VMDIR/current" "$VMDIR/prev"; mv "$VMDIR/new" "$VMDIR/current"
 set_kernel "$VMDIR/current"
-: > "$VMDIR/console.log"; qm start "$LAB_VMID"
+: > "$VMDIR/console.log"; qm start "$LAB_VMID" 9>&-  # the VM must not inherit the lock
 if "$HERE/mmn-lab-smoke.sh" --expect "$VER"; then
   log "OK: $VER running"; echo "$(date -u +%FT%TZ) $VER OK" >> "$LAB_DIR/history.log"
 else
   log "smoke test FAILED, rolling back to ${CUR:-snapshot}"; echo "$(date -u +%FT%TZ) $VER FAILED" >> "$LAB_DIR/history.log"
   cp "$VMDIR/console.log" "$LAB_DIR/failed-$VER-$(date +%Y%m%d%H%M).console.log"
   qm stop "$LAB_VMID" >/dev/null 2>&1 || true
-  if [ -d "$VMDIR/prev" ]; then zfs rollback -r "$DS@$SNAP"; rm -rf "$VMDIR/current"; mv "$VMDIR/prev" "$VMDIR/current"; set_kernel "$VMDIR/current"; qm start "$LAB_VMID"; fi
+  if [ -d "$VMDIR/prev" ]; then zfs rollback -r "$DS@$SNAP"; rm -rf "$VMDIR/current"; mv "$VMDIR/prev" "$VMDIR/current"; set_kernel "$VMDIR/current"; qm start "$LAB_VMID" 9>&-; fi
   exit 1
 fi
 for s in $(zfs list -H -t snapshot -o name -s creation "$DS" | grep '@pre-' | head -n -"${LAB_KEEP_SNAPSHOTS:-2}"); do zfs destroy "$s"; done
