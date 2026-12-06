@@ -106,5 +106,6 @@ OnUnitActiveSec=15min
 WantedBy=timers.target
 EOF
 mkdir -p "$LAB_DIR/vm/$LAB_VMID"; systemctl daemon-reload
-systemctl enable --now mmn-lab-console.service mmn-lab-fwd-panel.service mmn-lab-fwd-ssh.service mmn-lab-update.timer mmn-lab-health.timer
+TIMER=mmn-lab-update.timer; [ -n "${LAB_CI_CTID:-}" ] && TIMER=""  # with a GitHub runner (mmn-lab-runner.sh) GitHub starts updates
+systemctl enable --now mmn-lab-console.service mmn-lab-fwd-panel.service mmn-lab-fwd-ssh.service $TIMER mmn-lab-health.timer
 log "OK. First deploy: $HERE/mmn-lab-update.sh --force"
