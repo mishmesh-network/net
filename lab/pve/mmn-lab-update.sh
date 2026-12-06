@@ -61,6 +61,10 @@ set_kernel "$VMDIR/current"
 : > "$VMDIR/console.log"; qm start "$LAB_VMID" 9>&-  # the VM must not inherit the lock
 if "$HERE/mmn-lab-smoke.sh" --expect "$VER"; then
   log "OK: $VER running"; echo "$(date -u +%FT%TZ) $VER OK" >> "$LAB_DIR/history.log"
+  if [ -n "${LAB_T0_CTID:-}" ]; then  # unit tests of the same tag; a failure is recorded, the VM stays on the release
+    if "$HERE/mmn-lab-t0.sh" run "$TAG" 9>&-; then T0=PASS; else T0=FAIL; fi
+    echo "$(date -u +%FT%TZ) $VER T0 $T0" >> "$LAB_DIR/history.log"; echo "$T0" > "$VMDIR/t0.txt"
+  fi
 else
   log "smoke test FAILED, rolling back to ${CUR:-snapshot}"; echo "$(date -u +%FT%TZ) $VER FAILED" >> "$LAB_DIR/history.log"
   cp "$VMDIR/console.log" "$LAB_DIR/failed-$VER-$(date +%Y%m%d%H%M).console.log"
