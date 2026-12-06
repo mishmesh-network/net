@@ -1,11 +1,18 @@
-# Netol Docker Swarm stack for the MMN flasher (alternative to Cloudflare).
-# NOT deployed. Follows the Netol pattern: Traefik 2.11 entrypoint `web`,
-# network PROXY_NETOL_PROD, TLS terminated on HAProxy, data on Gluster.
-#   docker stack deploy -c stack.yml mmn-flasher
+# Netol Docker Swarm stack for the MMN web flasher and image generator.
+# Netol pattern: Traefik 2.11 entrypoint `web`, network PROXY_NETOL_PROD,
+# TLS terminated on HAProxy (ns2) behind Cloudflare, data on Gluster.
+#
+#   TAG=<git sha or latest> docker stack deploy --with-registry-auth -c stack.yml mmn-flasher
+#
+# Data dir (create once on a manager, owned by uid 1000 = "node" in the image):
+#   mkdir -p /mnt/gv1/flash.mishmesh.network && chown 1000:1000 /mnt/gv1/flash.mishmesh.network
 version: "3.8"
+
+x-image: &image ghcr.io/mishmesh-network/mmn-flasher:${TAG:-latest}
+
 services:
   flasher:
-    image: ghcr.io/mishmesh-network/mmn-flasher:${TAG:-latest}
+    image: *image
     environment:
       PORT: "8080"
       DATA_DIR: /data
@@ -13,14 +20,35 @@ services:
       - /mnt/gv1/flash.mishmesh.network:/data
     networks: [PROXY_NETOL_PROD]
     deploy:
-      replicas: 1   # drops live on disk; keep 1 replica unless /data is shared
+      replicas: 1   # drops live on disk; keep 1 replica
       restart_policy: { condition: any }
+      update_config: { order: start-first }
       labels:
         - traefik.enable=true
         - traefik.docker.network=PROXY_NETOL_PROD
         - traefik.http.routers.mmn-flasher.rule=Host(`flash.mishmesh.network`)
         - traefik.http.routers.mmn-flasher.entrypoints=web
         - traefik.http.services.mmn-flasher.loadbalancer.server.port=8080
+
+  # Copies the web-generator parts of the latest MMN OS releases from GitHub
+  # into /data/images and writes images/index.json, every hour.
+  sync:
+    image: *image
+    command: ["node", "worker/sync-releases.mjs"]
+    environment:
+      DATA_DIR: /data
+      GITHUB_REPO: mishmesh-network/net
+      KEEP_RELEASES: "3"
+      SYNC_INTERVAL_MIN: "60"
+    volumes:
+      - /mnt/gv1/flash.mishmesh.network:/data
+    healthcheck: { disable: true }
+    networks: [default]
+    deploy:
+      replicas: 1
+      restart_policy: { condition: any, delay: 60s }
+
 networks:
   PROXY_NETOL_PROD:
     external: true
+  default:
