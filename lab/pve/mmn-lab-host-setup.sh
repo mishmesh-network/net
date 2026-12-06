@@ -91,10 +91,10 @@ WantedBy=timers.target
 EOF
 cat > $U/mmn-lab-health.service <<EOF
 [Unit]
-Description=MMN lab: keep VM $LAB_VMID running and record a smoke test
+Description=MMN lab: keep VM $LAB_VMID running and record a smoke test (skipped during an update or before the first deploy)
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'qm status $LAB_VMID | grep -q running || qm start $LAB_VMID; $HERE/mmn-lab-smoke.sh --timeout 60'
+ExecStart=/bin/sh -c 'flock -n /run/mmn-lab-update.lock true || exit 0; [ -d $LAB_DIR/vm/$LAB_VMID/current ] || exit 0; qm status $LAB_VMID | grep -q running || qm start $LAB_VMID; $HERE/mmn-lab-smoke.sh --timeout 60'
 EOF
 cat > $U/mmn-lab-health.timer <<EOF
 [Unit]
