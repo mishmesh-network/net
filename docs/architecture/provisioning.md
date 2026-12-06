@@ -88,9 +88,8 @@ The payload is not encrypted inside the image: a key stored in the same image, o
 
 ## Deployment
 
-- **Cloudflare (preferred):** one Worker with static assets, R2 buckets `mmn-flasher-drops` and `mmn-images`, rate-limit binding, cron. Config: `provisioning/worker/wrangler.toml`. Proposed hostname `flash.mishmesh.network`.
-- **Netol Docker Swarm (fallback):** the same code runs on Node (`server-node.mjs`) in a container, storage on Gluster. Config: `provisioning/Dockerfile`, `provisioning/deploy/swarm/stack.yml`.
-- Workflow `flasher-deploy.yml` is manual only and needs the `production` environment approval.
+- **Netol Docker Swarm (chosen 2026-12-06):** the same code runs on Node (`server-node.mjs`) in a container, storage on Gluster, hostname `flash.mishmesh.network` behind Cloudflare, HAProxy and Traefik. The container image is built by `flasher-image.yml` on every change on `main`. The server mirrors image parts from GitHub releases into its own storage every hour (browsers cannot download release assets directly). Steps: [`provisioning/deploy/swarm/README.md`](https://github.com/mishmesh-network/net/blob/main/provisioning/deploy/swarm/README.md).
+- **Cloudflare (alternative):** one Worker with static assets, R2 buckets `mmn-flasher-drops` and `mmn-images`, rate-limit binding, cron. Config: `provisioning/worker/wrangler.toml`; workflow `flasher-deploy.yml` is manual only and needs the `production` environment approval.
 
 ## Scenarios
 
