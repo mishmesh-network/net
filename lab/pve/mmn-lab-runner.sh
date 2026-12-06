@@ -74,7 +74,7 @@ EOF
     pveam list local | grep -q "$T" || pveam download local "$T"
     pct create "$CT" "local:vztmpl/$T" --hostname "$NAME" --unprivileged 1 --cores 1 --memory "${LAB_CI_MEM:-1024}" --swap 512 \
       --rootfs "$LAB_STORAGE:${LAB_CI_DISK_GB:-6}" --net0 "name=eth0,bridge=${LAB_CI_BRIDGE:-vmbr0},ip=dhcp,ip6=manual" \
-      --onboot 1 --tags mmn-lab --description "MMN lab GitHub runner $NAME (internet only, no Proxmox rights)" \
+      --onboot 1 --features nesting=1 --tags mmn-lab --description "MMN lab GitHub runner $NAME (internet only, no Proxmox rights)" \
       --mp0 "$LAB_DIR/ci/in,mp=/lab-ci/in" --mp1 "$LAB_DIR/ci/out,mp=/lab-ci/out,ro=1"
   fi
   pct status "$CT" | grep -q running || pct start "$CT"; sleep 8
