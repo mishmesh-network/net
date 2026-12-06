@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Deploy or update the MMN flasher on the Netol Docker Swarm.
 # Run on a Swarm manager node:  TAG=latest sh deploy.sh
 set -eu
