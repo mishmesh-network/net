@@ -51,6 +51,7 @@ nav:
       - Router drivers: guides/router-drivers.md
       - Old phones: guides/old-phones.md
       - Testing and emulators: guides/testing.md
+      - Test environments (Proxmox): guides/test-environments.md
   - Research:
       - Flashing from a web page: research/web-flashing.md
   - Workstreams: workstreams.md
