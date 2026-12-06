@@ -15,7 +15,7 @@ It sits between tier T2 (image boot in QEMU) and tier T3 (real bench).
 
 ```mermaid
 flowchart LR
-  GH[GitHub release<br/>mmn-os-X.Y.Z-rpi-arm64.img.xz] -->|hourly timer| U[mmn-lab-update<br/>on the Proxmox host]
+  GH[GitHub release<br/>mmn-os-X.Y.Z-rpi-arm64.img.xz] -->|Lab bench workflow<br/>on a self-hosted runner| U[mmn-lab-update<br/>on the Proxmox host]
   U -->|disk + provisioning slot| PI[VM mmn-pi-*<br/>arm64 virt, MMN OS]
   PI ---|test LAN bridge<br/>no host IP| R[stand-in router<br/>OpenWrt VM or real router]
   R -.->|WiFi MMN-xxxx| P[phone / laptop]
@@ -58,7 +58,12 @@ in the Box (until a USB WiFi adapter is passed through, see below).
 
 ## Update loop
 
-`mmn-lab-update.timer` runs every hour (and 10 minutes after the host boots):
+GitHub starts the update: the **Lab bench** workflow (`.github/workflows/lab-bench.yml`)
+runs after every successful Release workflow on `main`, or by hand
+(Actions → Lab bench → Run workflow, with a tag and "force"). It runs on a self-hosted
+runner on each lab host (see [GitHub runner](#github-runner)) and shows the smoke test
+and T0 result on the workflow run. On most merges there is no new release and the
+run ends "up to date" within seconds. `mmn-lab-update.sh` then does:
 
 1. Ask GitHub for the newest release of `mishmesh-network/net`.
 2. Download `mmn-os-X.Y.Z-rpi-arm64.img.xz`, check `….img.xz.sha256`.
@@ -80,6 +85,9 @@ in the Box (until a USB WiFi adapter is passed through, see below).
 `LAB_CHANNEL=stable` (default) follows GitHub's "latest" release; `test` takes the
 newest release including pre-releases (the test channel in [Testing](testing.md)).
 The T1 scenarios (hwsim) still run only in CI; they need a VM with kernel modules.
+
+The hourly `mmn-lab-update.timer` is only a fallback for a host without a runner
+(`mmn-lab-runner.sh timer-on|timer-off`).
 
 `mmn-lab-health.timer` (every 15 min) starts the VM if it is down and records a
 smoke test in `vm/<vmid>/smoke.json`. Both VMs have `onboot: 1`.
@@ -163,12 +171,46 @@ becomes an AP-only Spot broadcasting `MMN-xxxx` on channel 6. A phone that
 joins should get `10.42.1.x` from the Box; that last step still needs a check
 with a real phone.
 
+## GitHub runner
+
+Each lab host has one unprivileged LXC running the GitHub Actions runner, as user `runner`:
+
+| Host | Container | Runner name and labels |
+|---|---|---|
+| pve241 | CT 24113 | `mmn-bench-241` (`mmn-bench`, `mmn-bench-241`) |
+| pve240 | CT 24013 | `mmn-bench-240` (`mmn-bench`, `mmn-bench-240`) |
+
+The repository is public, so the runner is treated as untrusted:
+
+- **No rights on the host.** The container cannot run Proxmox commands. A job only
+  writes one line, `TAG RUNID FORCE`, to `$LAB_DIR/ci/in/request` (the only writable
+  mount). `mmn-lab-ci.path` on the host notices it and `mmn-lab-ci-host.sh` checks it
+  (regular small file, strict patterns, nothing sourced or executed) and calls
+  `mmn-lab-update.sh`. The log and a JSON result come back through `$LAB_DIR/ci/out`,
+  mounted read-only.
+- **Internet only.** Host nftables rules on the container's interface
+  (`/etc/mmn-lab/runner.nft`, `mmn-lab-runner-fw.service`) drop IPv6 and every private
+  IPv4 range, including this host, the Netol LAN and ZeroTier; the gateway is allowed
+  only for DNS and DHCP.
+- **Triggers that a fork cannot start.** `workflow_run` and `workflow_dispatch` always
+  use the workflow file from `main`. The runners have no default `self-hosted` label.
+- **Secrets.** The only secret in the container is the runner's own credential
+  (`/home/runner/actions-runner/.credentials*`). Re-register with a fresh token:
+  `RUNNER_TOKEN=<registration token> mmn-lab-runner.sh register`, the token from
+  `gh api -X POST repos/mishmesh-network/net/actions/runners/registration-token`
+  (valid one hour, never written to a file).
+
+Set up on a host: `LAB_CI_CTID=<ctid>` in `lab.env`, then `mmn-lab-runner.sh setup`,
+`mmn-lab-runner.sh register`, and after the first successful Lab bench run
+`mmn-lab-runner.sh timer-off`. The T1 scenarios (hwsim) stay in GitHub-hosted CI: an
+unprivileged container cannot load kernel modules.
+
 ## Operating
 
 ```sh
 /opt/mmn-lab/net/lab/pve/mmn-lab-update.sh --force     # redeploy now (or --tag vX.Y.Z)
 /opt/mmn-lab/net/lab/pve/mmn-lab-smoke.sh               # smoke test only
-journalctl -u mmn-lab-update -u mmn-lab-health          # history; also $LAB_DIR/history.log
+journalctl -u mmn-lab-update -u mmn-lab-ci -u mmn-lab-health   # history; also $LAB_DIR/history.log
 tail -f $LAB_DIR/vm/<vmid>/console.log                  # serial console (read-only copy)
 cd /opt/mmn-lab/net && git pull                         # update the lab scripts (hosts follow main)
 ```
@@ -201,4 +243,4 @@ install -d -m 700 /etc/mmn-lab && cp /opt/mmn-lab/net/lab/pve/lab.env.example /e
 | Real router drivers (S5) | physical routers on dedicated NICs, one test LAN bridge per router | router models, NICs |
 | Update and rollback (S12) | already exercised: every release is a fresh install with snapshot rollback | – |
 | WiFi monitor / captures | Intel 7260 in monitor mode in an x86 VM | – |
-| T1 and CI on the lab | self-hosted runner (label `mmn-bench`) in an x86 VM that also runs T1 (hwsim) against the deployed tag and reports to GitHub | runner token |
+| T1 on the lab | the runners exist (see [GitHub runner](#github-runner)); T1 (hwsim) needs an x86 VM with kernel modules | – |
