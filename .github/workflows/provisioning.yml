@@ -46,6 +46,9 @@ jobs:
   container:
     name: container build + smoke test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t mmn-flasher:ci provisioning
@@ -60,3 +63,14 @@ jobs:
           curl -fs localhost:8080/api/drop/$id | jq -e '.ct'
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/drop/$id)" = 404
           docker logs mf
+          docker run --rm mmn-flasher:ci node -e "import('./worker/sync-releases.mjs')"
+      - name: Push to GHCR (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          img=ghcr.io/mishmesh-network/mmn-flasher
+          docker tag mmn-flasher:ci "$img:${GITHUB_SHA::12}"
+          docker tag mmn-flasher:ci "$img:latest"
+          docker push "$img:${GITHUB_SHA::12}"
+          docker push "$img:latest"
+
