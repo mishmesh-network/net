@@ -107,6 +107,7 @@ deploy)
   ln -sf /etc/systemd/system/mmn-lab-ygg.service "$M/etc/systemd/system/multi-user.target.wants/mmn-lab-ygg.service"
   if [ -s "${LAB_SSH_KEYS_FILE:-/nonexistent}" ]; then  # public keys only
     install -d -m 700 "$M/root/.ssh"; install -m 600 "$LAB_SSH_KEYS_FILE" "$M/root/.ssh/authorized_keys"
+    ln -sf /usr/lib/systemd/system/ssh.service "$M/etc/systemd/system/multi-user.target.wants/ssh.service"
   fi
   sed -n 's/^MMN_VERSION=//p' "$M/etc/mmn-release" > "$D/release.txt"; umount "$M"; losetup -d "$L"; rmdir "$M"
   qm shutdown "$VMID" --timeout 60 --forceStop 1 >/dev/null 2>&1 || true
