@@ -57,6 +57,7 @@ MMN connects the two: **connectivity as a commons, built from hardware people al
 <p align="center"><img src="docs/assets/diagrams/layers.svg" alt="MMN layers: IP as the core, Reticulum as the resilience layer" width="760"></p>
 
 ```mermaid
+%%{init: {"flowchart": {"diagramPadding": 50}}}%%
 flowchart LR
   subgraph Home["One home: an MMN node"]
     R["Unused stock router<br/>(access point only)<br/>SSID: MMN-xxxx"]
