@@ -47,7 +47,7 @@ EOF
     fi
     ifquery -a >/dev/null; ifreload -a; log "bridge $BR_MESH up"
   fi
-  # The uplink of the x86 VM may reach the internet only (not this host, the LAN, ZeroTier).
+  # The uplink of the x86 VM talks to the internet only: not to this host, the LAN or ZeroTier, either way.
   cat > /etc/mmn-lab/x86-uplink-$VMID.nft <<EOF
 table bridge mmn_lab_x86_$VMID
 delete table bridge mmn_lab_x86_$VMID
@@ -58,6 +58,8 @@ table bridge mmn_lab_x86_$VMID {
     iifname "tap${VMID}i0" ip daddr $GW udp dport { 53, 67 } accept
     iifname "tap${VMID}i0" ip daddr $GW tcp dport 53 accept
     iifname "tap${VMID}i0" ip daddr @private4 drop
+    oifname "tap${VMID}i0" ip saddr $GW accept
+    oifname "tap${VMID}i0" ip saddr @private4 drop
   }
   chain x86_input {
     type filter hook input priority 0; policy accept;
