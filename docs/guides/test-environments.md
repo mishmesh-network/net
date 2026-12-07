@@ -15,13 +15,13 @@ It sits between tier T2 (image boot in QEMU) and tier T3 (real bench).
 
 ```mermaid
 flowchart LR
-  GH[GitHub release<br/>mmn-os-X.Y.Z-rpi-arm64.img.xz] -->|hourly timer| U[mmn-lab-update<br/>on the Proxmox host]
+  GH[GitHub release<br/>mmn-os-X.Y.Z-rpi-arm64.img.xz] -->|Lab bench workflow<br/>on a self-hosted runner| U[mmn-lab-update<br/>on the Proxmox host]
   U -->|disk + provisioning slot| PI[VM mmn-pi-*<br/>arm64 virt, MMN OS]
   PI ---|test LAN bridge<br/>no host IP| R[stand-in router<br/>OpenWrt VM or real router]
   R -.->|WiFi MMN-xxxx| P[phone / laptop]
   H[host-only mgmt bridge] --- PI
   H --- R
-  O[operator over ZeroTier] -->|panel :82xx, SSH :22xx| H
+  O[lab admin over ZeroTier] -->|panel :82xx, SSH :22xx| H
 ```
 
 | Part | Env 1 (`pve241`) | Env 2 (`pve240`) |
@@ -46,10 +46,10 @@ test-only adjustments applied to a copy (`lab/pve/mmn-lab-disk.sh`):
 | QEMU machine `virt` (arm64, emulated CPU) instead of `raspi3b` | `raspi3b` only has a USB network card that drops broadcast frames, so DHCP behind a router never works; `virt` has virtio network cards that can sit in a Proxmox bridge |
 | Generic Debian arm64 kernel, initrd and modules added (from the official `debian-13-generic-arm64` cloud image, SHA-512 checked) | the Raspberry Pi kernel has no virtio and no generic PCI host driver. The Pi kernel and firmware stay in the image; QEMU boots the Debian kernel directly |
 | Provisioning slot written at 1 MiB with a fresh `provision.v1` payload (router address and login, panel password hash, WiFi country) | the same bytes the web flasher writes; the payload is one-shot and valid for 24 h |
-| NetworkManager profile with a fixed address on the management NIC, matched by MAC, never the default route | operator and smoke-test access without touching the test topology |
+| NetworkManager profile with a fixed address on the management NIC, matched by MAC, never the default route | admin and smoke-test access without touching the test topology |
 | Scenario S1 profile: the Box serves DHCP (`10.42.1.0/24`) on the test LAN | the agent does not do this yet; same reference configuration as `box.dhcp_server()` in `lab/tests/test_s1_router_box.py` |
 | Router driver at `/usr/libexec/mmn/router-apply` (`lab/pve/drivers/openwrt-ubus.py`) | no driver ships in the image yet |
-| SSH for root with the operators' **public** keys | the agent parses `remote.ssh_authorized_keys` but does not apply it yet |
+| SSH for root with the lab admins' **public** keys | the agent parses `remote.ssh_authorized_keys` but does not apply it yet |
 | `rpi-eeprom-update` masked | there is no EEPROM in a VM |
 
 The faithful `raspi3b` boot check stays in CI (`lab/qemu/boot-smoke.sh`, T2).
@@ -58,7 +58,12 @@ in the Box (until a USB WiFi adapter is passed through, see below).
 
 ## Update loop
 
-`mmn-lab-update.timer` runs every hour (and 10 minutes after the host boots):
+GitHub starts the update: the **Lab bench** workflow (`.github/workflows/lab-bench.yml`)
+runs after every successful Release workflow on `main`, or by hand
+(Actions → Lab bench → Run workflow, with a tag and "force"). It runs on a self-hosted
+runner on each lab host (see [GitHub runner](#github-runner)) and shows the smoke test
+and T0 result on the workflow run. On most merges there is no new release and the
+run ends "up to date" within seconds. `mmn-lab-update.sh` then does:
 
 1. Ask GitHub for the newest release of `mishmesh-network/net`.
 2. Download `mmn-os-X.Y.Z-rpi-arm64.img.xz`, check `….img.xz.sha256`.
@@ -80,6 +85,9 @@ in the Box (until a USB WiFi adapter is passed through, see below).
 `LAB_CHANNEL=stable` (default) follows GitHub's "latest" release; `test` takes the
 newest release including pre-releases (the test channel in [Testing](testing.md)).
 The T1 scenarios (hwsim) still run only in CI; they need a VM with kernel modules.
+
+The hourly `mmn-lab-update.timer` is only a fallback for a host without a runner
+(`mmn-lab-runner.sh timer-on|timer-off`).
 
 `mmn-lab-health.timer` (every 15 min) starts the VM if it is down and records a
 smoke test in `vm/<vmid>/smoke.json`. Both VMs have `onboot: 1`.
@@ -103,7 +111,7 @@ stock router you can configure over its web interface:
   (the Box serves DHCP, scenario S1);
 - `eth1` WAN in the production bridge (DHCP client, only for package installs;
   the MMN plan turns it off);
-- `eth2` in the management bridge for the operator (SSH, LuCI);
+- `eth2` in the management bridge for the lab admin (SSH, LuCI);
 - the host's Intel Wireless 7260 (PCIe) passed through. On first boot an
   `rc.local` step installs `kmod-iwlwifi`, `iwlwifi-firmware-iwl7260` and
   `wpad-basic-mbedtls`, sets the radio to 2.4 GHz channel 6 and reboots once
@@ -122,13 +130,24 @@ radiation" for AP mode) and **has no mesh point mode**, so it cannot take part
 in 802.11s. Use it for the stand-in router, for monitor-mode captures and as a
 WiFi client in other scenarios.
 
+Two kinds of router in this guide, not to be confused:
+
+| | Virtual stand-in router | Physical stock router |
+|---|---|---|
+| What | OpenWrt VM `mmn-router-241` | a spare stock router, e.g. a cable, ADSL or fibre router from its original home use; what it was made for does not matter to MMN |
+| WAN | a virtual port on `vmbr0`, used once at first boot to install the WiFi packages; the MMN driver then disables it | not connected |
+| LAN | test bridge `vmbr10` | dedicated NIC in `vmbr10` |
+| WiFi | host Intel 7260 passed through | the router's own radio |
+
 ### Replacing it with a physical router
 
 1. Plug a dedicated NIC into the host (USB 3 GbE adapter or PCIe card).
 2. Set `LAB_TEST_NIC=<interface>` in `/etc/mmn-lab/lab.env`, put the NIC into
    `bridge-ports` of the test bridge, `ifreload -a`. Never put it into `vmbr0`.
-3. Cable: router **LAN** port to the new NIC. Router WAN: leave unplugged, or
-   plug into the LAN only for its own firmware updates.
+3. Cable: router **LAN** port to the new NIC. The router's **WAN port stays
+   unplugged**. MMN uses the stock router only as an access point; its WAN and
+   whatever it was originally made for play no part, and the Box serves
+   addresses on its LAN.
 4. Write `/etc/mmn-lab/router.env` (`ROUTER_IP`, `ROUTER_USER`, `ROUTER_PASSWORD`,
    optional `ROUTER_MAC`, mode 600) and stop the stand-in router VM.
 5. A router without a driver ends in phase `need_driver`, with the manual steps in
@@ -143,7 +162,7 @@ test-only workaround above until the agent covers it.
 |---|---|---|
 | A router from the provisioning payload is stored (phase `saved`) but not checked or configured until someone presses "check router" in the panel | a personal image does not configure the router by itself | the smoke test presses the button through the panel |
 | The router driver's output is not kept (`DriverOutput` is `json:"-"` and not logged) | a failed driver shows only "exit status 1" | the lab driver also writes `/var/log/mmn-router-apply.log` |
-| `remote.ssh_authorized_keys` is parsed but not applied | no SSH for operators in personal images | keys written into the disk copy |
+| `remote.ssh_authorized_keys` is parsed but not applied | no SSH for admins in personal images | keys written into the disk copy |
 | The Box does not serve DHCP on Ethernet yet (scenario S1 target) | behind an AP-only router, phones get no address | NetworkManager `shared` profile on the test NIC |
 
 With the workarounds, the full S1 path works end to end: personal image →
@@ -152,12 +171,46 @@ becomes an AP-only Spot broadcasting `MMN-xxxx` on channel 6. A phone that
 joins should get `10.42.1.x` from the Box; that last step still needs a check
 with a real phone.
 
+## GitHub runner
+
+Each lab host has one unprivileged LXC running the GitHub Actions runner, as user `runner`:
+
+| Host | Container | Runner name and labels |
+|---|---|---|
+| pve241 | CT 24113 | `mmn-bench-241` (`mmn-bench`, `mmn-bench-241`) |
+| pve240 | CT 24013 | `mmn-bench-240` (`mmn-bench`, `mmn-bench-240`) |
+
+The repository is public, so the runner is treated as untrusted:
+
+- **No rights on the host.** The container cannot run Proxmox commands. A job only
+  writes one line, `TAG RUNID FORCE`, to `$LAB_DIR/ci/in/request` (the only writable
+  mount). `mmn-lab-ci.path` on the host notices it and `mmn-lab-ci-host.sh` checks it
+  (regular small file, strict patterns, nothing sourced or executed) and calls
+  `mmn-lab-update.sh`. The log and a JSON result come back through `$LAB_DIR/ci/out`,
+  mounted read-only.
+- **Internet only.** Host nftables rules on the container's interface
+  (`/etc/mmn-lab/runner.nft`, `mmn-lab-runner-fw.service`) drop IPv6 and every private
+  IPv4 range, including this host, the Netol LAN and ZeroTier; the gateway is allowed
+  only for DNS and DHCP.
+- **Triggers that a fork cannot start.** `workflow_run` and `workflow_dispatch` always
+  use the workflow file from `main`. The runners have no default `self-hosted` label.
+- **Secrets.** The only secret in the container is the runner's own credential
+  (`/home/runner/actions-runner/.credentials*`). Re-register with a fresh token:
+  `RUNNER_TOKEN=<registration token> mmn-lab-runner.sh register`, the token from
+  `gh api -X POST repos/mishmesh-network/net/actions/runners/registration-token`
+  (valid one hour, never written to a file).
+
+Set up on a host: `LAB_CI_CTID=<ctid>` in `lab.env`, then `mmn-lab-runner.sh setup`,
+`mmn-lab-runner.sh register`, and after the first successful Lab bench run
+`mmn-lab-runner.sh timer-off`. The T1 scenarios (hwsim) stay in GitHub-hosted CI: an
+unprivileged container cannot load kernel modules.
+
 ## Operating
 
 ```sh
 /opt/mmn-lab/net/lab/pve/mmn-lab-update.sh --force     # redeploy now (or --tag vX.Y.Z)
 /opt/mmn-lab/net/lab/pve/mmn-lab-smoke.sh               # smoke test only
-journalctl -u mmn-lab-update -u mmn-lab-health          # history; also $LAB_DIR/history.log
+journalctl -u mmn-lab-update -u mmn-lab-ci -u mmn-lab-health   # history; also $LAB_DIR/history.log
 tail -f $LAB_DIR/vm/<vmid>/console.log                  # serial console (read-only copy)
 cd /opt/mmn-lab/net && git pull                         # update the lab scripts (hosts follow main)
 ```
@@ -190,4 +243,4 @@ install -d -m 700 /etc/mmn-lab && cp /opt/mmn-lab/net/lab/pve/lab.env.example /e
 | Real router drivers (S5) | physical routers on dedicated NICs, one test LAN bridge per router | router models, NICs |
 | Update and rollback (S12) | already exercised: every release is a fresh install with snapshot rollback | – |
 | WiFi monitor / captures | Intel 7260 in monitor mode in an x86 VM | – |
-| T1 and CI on the lab | self-hosted runner (label `mmn-bench`) in an x86 VM that also runs T1 (hwsim) against the deployed tag and reports to GitHub | runner token |
+| T1 on the lab | the runners exist (see [GitHub runner](#github-runner)); T1 (hwsim) needs an x86 VM with kernel modules | – |

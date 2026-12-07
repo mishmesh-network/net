@@ -5,7 +5,7 @@
 # Usage: mmn-lab-openwrt.sh            (reads /etc/mmn-lab/lab.env and $LAB_ROUTER_ENV)
 #   eth0 = LAN  -> $LAB_BR_TEST  (static $ROUTER_IP/24, no DHCP: the Box serves DHCP, scenario S1)
 #   eth1 = WAN  -> $LAB_OWRT_WAN_BR (DHCP; only for package installs, the MMN plan turns it off)
-#   eth2 = mgmt -> $LAB_BR_MGMT  ($LAB_OWRT_MGMT_IP, SSH and LuCI for the operator)
+#   eth2 = mgmt -> $LAB_BR_MGMT  ($LAB_OWRT_MGMT_IP, SSH and LuCI for the lab admin)
 # Root password = ROUTER_PASSWORD (the Box gets the same value in its provisioning payload).
 # SSH: public keys from $LAB_SSH_KEYS_FILE. WiFi: PCI device $LAB_WIFI_PCI (optional).
 set -euo pipefail
