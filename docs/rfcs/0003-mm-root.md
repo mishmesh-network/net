@@ -84,7 +84,7 @@ A permissioned BFT ledger gives what the founder asked for, "trust as in cryptoc
 
 | Candidate | Licence | Verdict |
 |---|---|---|
-| **Hyperledger Besu, QBFT** (LF Decentralized Trust, 26.11.x) | Apache-2.0 | **Chosen (proposed).** Mature Ethereum client with proof of authority, instant finality, validator voting built in, HSM plugin, arm64 images. Lets MMN reuse ENS (MIT), OpenZeppelin (MIT) and Safe contracts. |
+| **Hyperledger Besu, QBFT** (LF Decentralized Trust, 26.11.x) | Apache-2.0 | **Chosen by the founder (2026-12-07).** Mature Ethereum client with proof of authority, instant finality, validator voting built in, HSM plugin, arm64 images. Lets MMN reuse ENS (MIT), OpenZeppelin (MIT) and Safe contracts. |
 | CometBFT 0.40 + small Go ABCI app | Apache-2.0 | Fallback if Java is too heavy. More own code. Do **not** use the Cosmos SDK "Enterprise" PoA modules: source-available licence. |
 | go-ethereum private network | LGPL/GPL | No proof of authority since v1.14 (Clique removed). Rejected. |
 | Substrate (Aura + GRANDPA) | GPL-3.0 + Classpath / Apache-2.0 | Solid but every registry is a custom Rust pallet. Rejected for own-code size. |
@@ -316,7 +316,7 @@ See section 8. Privacy: the ledger is public to MMN members; it stores public ke
 
 ## Unresolved questions
 
-1. Ledger engine: Besu QBFT (proposed), CometBFT, or no chain (dn42 model).
+1. ~~Ledger engine~~: decided by the founder on 2026-12-07: Hyperledger Besu with QBFT.
 2. Namespace and browser trust: dual `.mm.internal` + public mirror (proposed), sovereign only, or own TLD.
 3. Admission of managers: open with Anchor vouching and quotas (proposed), open with quotas only, or council approval.
 4. Who are the first 4 validator operators and the first council?
