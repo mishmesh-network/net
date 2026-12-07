@@ -21,5 +21,5 @@ grep -q ' /boot/firmware ' /etc/fstab || echo '/boot/efi /boot/firmware none bin
 # Serial console for Proxmox and headless VMs (already on the kernel command line of the Debian image).
 systemctl enable serial-getty@ttyS0.service
 # Re-install GRUB for BIOS into the moved BIOS boot partition. The EFI loader (signed shim) stays as shipped.
-[ -n "${MMN_DISK:-}" ] && grub-install --target=i386-pc --boot-directory=/boot "$MMN_DISK"
+[ -n "${MMN_DISK:-}" ] && grub-install --target=i386-pc --boot-directory=/boot --modules="part_gpt ext2" "$MMN_DISK"  # the chroot cannot probe the partition map
 true

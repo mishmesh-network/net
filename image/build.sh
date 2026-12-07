@@ -79,10 +79,23 @@ part_size() { parted -sm "$IMG" unit B print | awk -F: -v n="$1" '$1==n {sub("B"
 # re-installed for BIOS below. UEFI boot is not touched.
 if [ -n "${BIOS_BOOT_PART:-}" ]; then
 	log "Moving the BIOS boot partition to 2 MiB"
-	BB_END=$(sfdisk -J "$IMG" | python3 -c 'import json,sys; n=sys.argv[1]; p=next(p for p in json.load(sys.stdin)["partitiontable"]["partitions"] if p["node"].endswith(n)); print(p["start"] + p["size"])' "$BIOS_BOOT_PART")
-	[ "$BB_END" -ge $((4096 + 2048)) ] || { echo "no room for a 1 MiB BIOS boot partition at 2 MiB" >&2; exit 1; }
-	sfdisk -q --no-reread --delete "$IMG" "$BIOS_BOOT_PART"
-	echo "4096,$((BB_END - 4096)),21686148-6449-6E6F-744E-656564454649" | sfdisk -q --no-reread -N "$BIOS_BOOT_PART" "$IMG"
+	sfdisk -d "$IMG" > "$OUT/ptable.txt"
+	python3 - "$OUT/ptable.txt" "$BIOS_BOOT_PART" <<'PY'
+import re, sys
+f, n = sys.argv[1], sys.argv[2]
+lines = open(f).read().splitlines()
+for i, l in enumerate(lines):
+    m = re.match(r"^(\S*?)(\d+) : start=\s*(\d+), size=\s*(\d+)(.*)$", l)
+    if m and m.group(2) == n:
+        end = int(m.group(3)) + int(m.group(4))
+        if end < 4096 + 2048: sys.exit("no room for a 1 MiB BIOS boot partition at 2 MiB")
+        lines[i] = f"{m.group(1)}{n} : start=4096, size={end - 4096}{m.group(5)}"
+        break
+else:
+    sys.exit("BIOS boot partition not found")
+open(f, "w").write("\n".join(l for l in lines if not l.startswith("last-lba")) + "\n")
+PY
+	sfdisk -q --no-reread "$IMG" < "$OUT/ptable.txt" && rm -f "$OUT/ptable.txt"
 	dd if=/dev/zero of="$IMG" bs=1M seek=1 count=1 conv=notrunc status=none
 fi
 BOOT_OFF=$(part_start "$BOOT_PART")
