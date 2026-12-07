@@ -1,6 +1,6 @@
 # 0009. MM root: self-certifying addresses, a BFT ledger for names and trust anchors, a name-constrained CA
 
-- Status: Proposed (three choices await the founder, listed below)
+- Status: Proposed (ledger engine chosen by the founder on 2026-12-07; two choices still open)
 - Date: 2026-12-07
 
 ## Context
@@ -17,7 +17,7 @@ MMN must assign IPv6 addresses, DNS names and HTTPS certificates without IANA, t
 
 ## Pending founder choices
 
-1. Ledger engine: Besu QBFT (proposed) / CometBFT / Git registry like dn42.
+1. Ledger engine: **decided 2026-12-07 by the founder: Hyperledger Besu with QBFT.**
 2. Browser trust: dual `.mm.internal` plus public mirror `*.mm.mishmesh.network` (proposed) / sovereign only / own TLD.
 3. Manager admission: open with Anchor vouching and quotas (proposed) / quotas only / council approval.
 
