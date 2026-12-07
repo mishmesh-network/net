@@ -91,7 +91,7 @@ export async function syncOnce() {
       }
       keepFiles.add(a.name);
       entries.push({
-        title: `MishMesh Network OS (${board === 'rpi-arm64' ? 'Raspberry Pi 64-bit' : board})`,
+        title: `MishMesh Network OS (${{ 'rpi-arm64': 'Raspberry Pi 64-bit', 'x86-amd64': 'x86-64 PC and virtual machine' }[board] || board})`,
         version,
         name,
         board,
