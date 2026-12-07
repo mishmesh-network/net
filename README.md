@@ -69,6 +69,11 @@ flowchart LR
   N1 <-- "Bridge: WireGuard / 5 GHz PtP" --> I2["Another island"]
   N2 -. "Reticulum LXMF over LoRa<br/>(when no IP link)" .- I3["Remote island"]
   B --- G["Gateways on Anchors:<br/>Meshtastic · MeshCore · SMS · APRS"]
+  %% Invisible spacer: adds empty space at the bottom right so GitHub's
+  %% zoom/pan controls do not cover the diagram.
+  G ~~~ SP["<br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>"]
+  classDef spacer fill:none,stroke:none,color:transparent
+  class SP spacer
 ```
 
 1. Take an unused, working router. It does **not** need internet and does **not** need to be flashed.
