@@ -57,7 +57,6 @@ MMN connects the two: **connectivity as a commons, built from hardware people al
 <p align="center"><img src="docs/assets/diagrams/layers.svg" alt="MMN layers: IP as the core, Reticulum as the resilience layer" width="760"></p>
 
 ```mermaid
-%%{init: {"flowchart": {"diagramPadding": 50}}}%%
 flowchart LR
   subgraph Home["One home: an MMN node"]
     R["Unused stock router<br/>(access point only)<br/>SSID: MMN-xxxx"]
@@ -70,11 +69,12 @@ flowchart LR
   N1 <-- "Bridge: WireGuard / 5 GHz PtP" --> I2["Another island"]
   N2 -. "Reticulum LXMF over LoRa<br/>(when no IP link)" .- I3["Remote island"]
   B --- G["Gateways on Anchors:<br/>Meshtastic · MeshCore · SMS · APRS"]
-  %% Invisible spacer: adds empty space at the bottom right so GitHub's
-  %% zoom/pan controls do not cover the diagram.
+  %% Invisible spacers: add empty space at the top right and bottom right so
+  %% GitHub's mermaid controls do not cover the diagram.
+  I2 ~~~ SPT["<br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>"]
   G ~~~ SP["<br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>"]
   classDef spacer fill:none,stroke:none,color:transparent
-  class SP spacer
+  class SPT,SP spacer
 ```
 
 1. Take an unused, working router. It does **not** need internet and does **not** need to be flashed.
