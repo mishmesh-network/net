@@ -80,7 +80,7 @@ Added 2026-12-08 after the founder's follow-up questions. This section replaces 
 |---|---|---|---|
 | Technical ID (Snowflake) | `80351110224678912` | yes, globally | Discord's servers: 64 bits made of a millisecond timestamp, worker, process and sequence number |
 | Username (since 2023, replaced `name#1234`) | `darek` | yes, globally | Discord's central database (lowercase, 2 to 32 characters) |
-| Display name and per-server nickname | `Darek 🛰` | no | nobody; free text shown next to the username |
+| Display name and per-server nickname | `Darek (Wroclaw)` | no | nobody; free text shown next to the username |
 
 Discord has one central registry, so uniqueness is trivial there. MMN has no central server and islands can be cut off for months, so we cannot copy the username layer as it is. We copy the idea of three layers instead:
 
@@ -152,6 +152,38 @@ The founder's `digit + 3 letters` works with this rule, but at ten thousand node
 | **MMN (proposal)** | key in secure element | technical + personal + island names | yes, ledger + validators | MM root (Besu QBFT) | only the owner's key | yes, with island delegations |
 
 Meshtastic, MeshCore and Reticulum have no unique names at all, which is exactly why they work offline. MMN wants unique names and offline operation, so it combines both: keys and island names locally, global names through the ledger.
+
+### Names and addresses on LoRa and in key-derived systems
+
+Added 2026-12-08. LoRa itself (the radio modulation) has no addresses at all: a frame is just bytes on a channel, and every protocol on top brings its own identifiers. Airtime is very expensive (a few hundred bytes per frame, often seconds per frame), so LoRa protocols put **short** identifiers in each packet and keep long keys and human names in occasional announcements.
+
+| Protocol | What is in every packet | Long identity | Human name | Example (illustrative) |
+|---|---|---|---|---|
+| LoRaWAN (star, not mesh) | DevAddr, 32 bits, assigned by the network server at join | DevEUI, 64 bits, set by the manufacturer | none in the protocol; names live in the operator's console | DevAddr `260B1A2C`, DevEUI `70B3D57ED005A1B2` |
+| APRS (ham radio, AX.25) | callsign + SSID | the licence | the callsign is the name | `SP6ABC-9` (mobile), `SP6ABC-10` (internet gateway) |
+| Meshtastic | 4-byte node number for sender and destination, `!ffffffff` = broadcast | node number from the radio's MAC (random if taken) + Curve25519 key since 2.5 | long name (up to ~39 bytes) and short name (up to 4 characters), both free | `!a1b2c3d4`, default long name `Meshtastic c3d4`, short name `c3d4`; user sets e.g. `Darek Wro` / `DRK` |
+| MeshCore | 1-byte prefix of the public key per hop (1 to 3 bytes in newer path encoding) | Ed25519 public key, 32 bytes | name in a signed advert, up to 32 bytes | key `a3f29c…` (64 hex), path `a3 → 7e → 15`, name `Darek Repeater` |
+| Reticulum | 16-byte destination hash | 16-byte identity hash of the key; destination = hash of identity + app name + aspects | display name in the announce (Sideband, NomadNet) | `<4faf1b2e0a077e6a9d92fa051f256038>` for `lxmf.delivery`, display name `Darek` |
+| AREDN (Wi-Fi, ham) | IPv4 10.x derived from the MAC | MAC | node name with callsign, required by licence | `SP6ABC-ROOF.local.mesh` |
+
+Projects that **derive names from keys and need no connection or registry**:
+
+| Project | Form of the name | Length | Example (illustrative) | How people cope with the length |
+|---|---|---|---|---|
+| Yggdrasil | IPv6 from the Ed25519 key (`200::/7`, `/64` per node in `300::/8`) | 39 characters | `200:6f2a:91c4:7d1e:22b0:93a4:5c61:e8f0` | DNS or Meshname on top |
+| cjdns (Hyperboria) | IPv6 `fc00::/8` from a double SHA-512 of the key; key as `….k` | 39 characters | `fc4b:7d1e:22b0:93a4:5c61:e8f0:aa12:3c09` | DNS on top |
+| Meshname | base32 of a Yggdrasil/cjdns address + `.meshname` | 26 + suffix | `aiag6rg2ugb5s7qhbqycqrscuu.meshname` | each node runs its own authoritative DNS for its subdomains, like `alice.9yka` in MMN |
+| Tor onion services v3 | base32 of the Ed25519 key + checksum + version | 56 + `.onion` | `duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion` (real) | bookmarks; vanity prefixes ground with tools such as mkp224o |
+| I2P | base32 of a hash of the destination | 52 + `.b32.i2p` | 52 base32 characters + `.b32.i2p` | local address books, optional registrars for short `.i2p` names |
+| Lokinet | z-base32 of the key | 52 + `.loki` | 52 characters + `.loki` | ONS names bought on the Oxen/Session chain |
+| GNU Name System (RFC 9498) | zone key as zTLD, names delegated per zone | about 52 + labels | `www.<zone key>` or `www.bob.<your zone>` | **petnames**: each user gives local short names to keys |
+| Secure Scuttlebutt | `@` + base64 Ed25519 key + `.ed25519` | 53 | `@Qm3x…(44 base64 characters)….ed25519` | self-chosen names, shown as unverified |
+| Nostr | `npub1` + bech32 of the key | 63 | `npub1…` (63 characters) | NIP-05: `alice@example.com` checked against a web domain |
+| Briar | no visible identifier | – | – | contacts are added face to face or by link, names are local |
+
+The pattern is the same everywhere and has a name, **Zooko's triangle**: a name can be at most two of *secure*, *decentralised* and *human-friendly*. Key-derived names are secure and decentralised but long; free display names are friendly and decentralised but not secure; registries are secure and friendly but need someone to agree. MMN uses all three corners on purpose: the key and its code (`9yka`) are secure and decentralised, owner names under the code (`alice.9yka`) stay secure because only the key owner can create them, and flat or island names (`darek`, `bakery.krk`) are friendly and secured by the ledger or the island's Anchor. The short code also follows the LoRa lesson: short and convenient for people, with the full key always behind it.
+
+On a LoRa link MMN does not invent its own addressing: a bridge uses the native identifiers of each protocol (Meshtastic node number, MeshCore key prefix, Reticulum hash) and maps them to MMN keys and names in the Box.
 
 ## Internet domains in MMN
 
