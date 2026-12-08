@@ -3,7 +3,7 @@
 - Author(s): MishMesh Network founder (requirements), drafted with an AI assistant (see [AI policy](https://github.com/mishmesh-network/net/blob/main/AI_POLICY.md)); needs human review before any part is accepted
 - Status: Draft
 - Created: 2026-12-07
-- Related: [core model](../architecture/core-model.md), [ADR 0006](../adr/0006-capability-based-functions-and-blocks.md), [addressing and transport](../architecture/addressing-and-transport.md), [security](../architecture/security.md), [ADR 0009](../adr/0009-mm-root.md)
+- Related: [authority and naming](../architecture/authority-and-naming.md), [core model](../architecture/core-model.md), [ADR 0006](../adr/0006-capability-based-functions-and-blocks.md), [addressing and transport](../architecture/addressing-and-transport.md), [security](../architecture/security.md), [ADR 0009](../adr/0009-mm-root.md)
 
 ## Summary
 
