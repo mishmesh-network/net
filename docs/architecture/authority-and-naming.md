@@ -52,7 +52,7 @@ It is fair and grows linearly, but keys are free: a dishonest manager can invent
 
 Proposed refinement:
 
-- **Technical node name**, automatic, from the key: `n-7f3a.mm.internal`.
+- **Technical code**, automatic, from the key: `9yka.mm.internal`, with owner names under it (`alice.9yka.mm.internal`); see [Technical codes, name prefixes and uniqueness](#technical-codes-name-prefixes-and-uniqueness).
 - **One flat personal name per person key** (`darek.mm.internal`) with **unlimited subdomains** managed by the owner (`shop.darek.mm.internal`).
 - **Island names for everyone** (`bakery.krk.mm.internal`), managed by the island's Anchor, working offline.
 - **Registrar quotas** (for example 10 new people a month per registrar), growing with the node's age and contribution points ([ADR 0003](../adr/0003-points-before-token.md)); Anchor vouching for a registrar's first enrolment.
@@ -62,13 +62,80 @@ Proposed refinement:
 
 | Situation | What works | Who assigns |
 |---|---|---|
-| Island without an Anchor | key-derived technical names, mDNS `.local`, local petnames on phones | nobody; derived from keys |
-| Island with an Anchor that was never connected | island names under a provisional key-derived code (`i-9c2e.mm.internal`), provisional island CA | the island's Anchor |
+| Island without an Anchor | key-derived technical codes with owner names under them (`alice.9yka.mm.internal`, also `alice.9yka.local` over mDNS), provisional until registered | nobody; derived from keys |
+| Island with an Anchor that was never connected | island names under a provisional key-derived code (`krk.4wbe.mm.internal`, the Anchor's own code), provisional island CA | the island's Anchor |
 | Island with a delegation, temporarily offline | island names, island CA, read-only copy of the whole registry | the island's Anchor |
 | Global name requested offline | shown locally as *pending*, no certificate | the ledger, after reconnection |
 | Islands join | the first committed claim wins; the other stays as an island name and its owner is notified | validators |
 
 The key is the identity and a name is only an attribute; no one ever loses a name silently; provisional names and certificates are marked; conflicts follow a fixed rule.
+
+## Technical codes, name prefixes and uniqueness
+
+Added 2026-12-08 after the founder's follow-up questions. This section replaces the earlier `n-7f3a` and `i-9c2e` examples.
+
+### How Discord does it
+
+| Layer | Example | Unique? | Who checks |
+|---|---|---|---|
+| Technical ID (Snowflake) | `80351110224678912` | yes, globally | Discord's servers: 64 bits made of a millisecond timestamp, worker, process and sequence number |
+| Username (since 2023, replaced `name#1234`) | `darek` | yes, globally | Discord's central database (lowercase, 2 to 32 characters) |
+| Display name and per-server nickname | `Darek 🛰` | no | nobody; free text shown next to the username |
+
+Discord has one central registry, so uniqueness is trivial there. MMN has no central server and islands can be cut off for months, so we cannot copy the username layer as it is. We copy the idea of three layers instead:
+
+| Discord | MMN |
+|---|---|
+| Snowflake | the node's or person's public key (always unique, no registry needed) |
+| short readable form of the ID | **technical code** derived from the key, for example `9yka` |
+| username | names **under** the technical code, chosen by the owner: `alice.9yka` (no registry needed); optional flat names in the ledger later |
+| display name / nickname | free label in the app and panel, not unique, not used for addressing |
+
+### Why not `.local` first and `.mm.internal` after connecting
+
+- `.local` belongs to multicast DNS (RFC 6762). It works only on one LAN segment, it is not unique across islands, and no CA can issue a trusted certificate for it.
+- Changing a name when an island connects breaks bookmarks, links, QR codes and certificates. Users would see a different address on Tuesday than on Monday.
+- So names are **final from the start**, in the form `alice.9yka.mm.internal`. The Box answers for its own subtree `9yka.mm.internal` in its Unbound resolver, with or without the rest of the network.
+- `9yka.local` and `alice.9yka.local` are still published over mDNS on the LAN as convenience aliases, at the same time, not instead.
+
+### Owner prefixes: `alice.9yka`
+
+The founder's proposal fits the model directly: every node and every person with a key gets a technical code, and anyone can put their own name in front of it.
+
+- Recommended form: `alice.9yka.mm.internal` (a dot), not `alice9yka`. With a dot the owner of `9yka` controls the whole subtree, DNS delegation and certificate name constraints work per label, and the code can always be read back. In `alice9yka` the boundary is ambiguous (`alice9yka` could be `alice` + `9yka` or `alice9` + `yka`).
+- The owner of the key behind `9yka` decides about names under it. Nothing needs the ledger, it works offline, and two islands cannot produce the same `alice.9yka` unless they already share the code `9yka` (see below).
+- DNS is case-insensitive: `WhiteBarber.9yka` is stored as `whitebarber.9yka`; the app and the panel keep the original case for display.
+- The name field appears **first** in the Box setup wizard and in the captive portal of a guest network, with a live preview (`whitebarber.9yka.mm.internal`) and a check against names already under that code.
+- Certificates: when the node is online at least once, it receives a short-lived certificate for `*.9yka.mm.internal` from the island or global issuing CA (ACME). A node that was never online serves its names over HTTP or with a self-signed certificate pinned by key in the MMN app, and gets a real certificate the first time it reaches an Anchor.
+- The upper layers stay optional: island names (`bakery.krk.mm.internal`, managed by the island's Anchor) and flat names (`darek.mm.internal`, in the ledger with quotas) from the naming model above.
+
+### Why the earlier example had a hyphen (`n-7f3a`)
+
+The prefix `n-` marked a technical name so it could never clash with a human name, and the hyphen separated the prefix from four hexadecimal characters. The founder's format, one digit followed by three letters (`9yka`), does the same job with a simpler rule: **human labels may not start with a digit**, so a technical code and a human name can never look alike. Confusable characters are left out of codes (`0/o`, `1/l/i`).
+
+### How many codes and how likely a clash
+
+A code is derived from a hash of the public key, so clashes are random. The table uses the birthday formula.
+
+| Format | Codes | 50 % chance of a clash at | 50 nodes | 500 nodes | 2,000 nodes | 10,000 nodes | 100,000 nodes |
+|---|---|---|---|---|---|---|---|
+| digit + 3 letters (`9yka`) | 175,760 | ~494 nodes | 0.7 % | 51 % | >99.9 %, ~11 pairs | ~284 pairs | ~28,000 pairs |
+| digit + 4 letters (`9ykam`) | 4,569,760 | ~2,500 nodes | 0.03 % | 2.7 % | 35 % | ~11 pairs | ~1,100 pairs |
+| digit + 5 letters | 118,813,760 | ~12,800 nodes | 0 % | 0.1 % | 1.7 % | 34 % | ~42 pairs |
+| 8 base32 characters | 1.1 × 10¹² | ~1.2 million nodes | 0 % | 0 % | 0 % | 0 % | 0.45 % |
+
+Two separate regions with 500 nodes each share at least one `digit + 3 letters` code with 76 % probability; with `digit + 4 letters` it is 5 %. Two villages of 50 nodes each: 1.4 % and 0.05 %. Short codes also make squatting cheap: a laptop can generate keys until it gets a chosen code such as `1abc` in seconds.
+
+### How clashes are resolved
+
+1. **The key is the identity, the code is an alias.** Every node also has a long form that is always valid and practically never clashes: 8 base32 characters of the same hash (`9ykam4qz.mm.internal`). Short codes are extended from the same hash, so the long form begins with the short one.
+2. **Inside an island**, a new node checks its code against the island's neighbour list before it shows the setup wizard. If it is taken, it takes one more character of its own hash (`9yka` becomes `9ykam`). No one is renamed.
+3. **When islands join**, the ledger records codes on a first-committed basis. The node that registered `9yka` first keeps it. The other one moves to its next extension (`9ykat`); it can compute that itself, nobody chooses for it.
+4. **The losing node's names do not disappear.** `alice.9ykat` and the long form `alice.9ykat4pq.mm.internal` work at once; in its own island the old `alice.9yka` keeps resolving for a 90-day grace period, the owner and the people under it get a notice, and the Box re-issues certificates for the new code.
+5. **Provisional codes are marked** until they are registered, in the panel and in the app, so nobody prints a provisional code on a shop sign without knowing.
+6. Codes on islands that were never connected are therefore always provisional; registered codes are permanent while the node keeps renewing them.
+
+The founder's `digit + 3 letters` works with this rule, but at ten thousand nodes about 280 nodes would be moved to a longer code at merge. `digit + 4 letters` reduces that to about 11 and stays short enough to say out loud. This choice is open question 11.
 
 ## How other mesh systems do it
 
@@ -123,3 +190,4 @@ This is a voluntary bridge, not a dependency: the network works without it.
 8. Imported internet domains: sunrise priority to flat names, or only the `domain.tld.mm.internal` branch?
 9. Must an imported domain be mirrored on the node, or is owning any node enough?
 10. Who sits on the first council?
+11. Technical code format: digit + 3 letters (`9yka`), digit + 4 letters (`9ykam`) or longer, always with automatic extension on a clash?
