@@ -175,7 +175,8 @@ def test_names_and_certificates_in_an_island(names_lab_ready: None, tmp_path: Pa
         box.spawn(f"unbound -d -c {conf}", "unbound.log")
 
         def dig(name: str, rtype: str = "AAAA") -> str:
-            return phone.out(f"dig +time=2 +tries=1 +short {rtype} {name} @{BOX_LAN}")
+            r = phone.sh(f"dig +time=2 +tries=1 +short {rtype} {name} @{BOX_LAN}", check=False)
+            return r.stdout.strip()
 
         wait_until("unbound answers", lambda: dig("shop.krk.mm.internal") == SHOP, timeout=20)
         canary = phone.out(f"dig +time=2 +tries=1 use-application-dns.net @{BOX_LAN}")
