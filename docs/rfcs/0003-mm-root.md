@@ -123,11 +123,11 @@ These need **no allocation and cannot collide** (they are hashes of public keys)
 
 ### Namespace
 
-- Root: **`mm.internal`**. `.internal` was reserved by ICANN on 29 July 2024 for private use and will never be delegated in public DNS. A made-up TLD is not safe: `.mesh` has two applications in ICANN's 2026 round, and any unused string can be sold in a later round. (Founder decision pending, see [Unresolved questions](#unresolved-questions).)
+- Root: **`mm.internal`**. `.internal` was reserved by ICANN on 29 July 2024 for private use and will never be delegated in public DNS. A made-up TLD is not safe: `.mesh` has two applications in ICANN's 2026 round, and any unused string can be sold in a later round. Chosen by the founder on 2026-12-08, together with the public mirror below.
 - Global names: `<name>.mm.internal` (for example `chat.mm.internal`, `map.mm.internal`), registered on the ledger.
 - Island names: `<name>.<island>.mm.internal`, managed by the island's Anchor inside its delegation, work offline.
 - Self-certifying fallback: Meshname-style names that encode the Yggdrasil address (no registration, no certificate from MMN needed for non-browser use).
-- Optional public mirror: `<name>.mm.mishmesh.network` with Let's Encrypt certificates, for users who have not installed the MM root (section 6).
+- Public mirror: `<name>.mm.mishmesh.network` with Let's Encrypt certificates, for users who have not installed the MM root (section 6).
 
 ### Registry rules (in contracts)
 
@@ -173,13 +173,13 @@ Constraints are written into **both** the root and every intermediate. Chrome (s
 
 ## 6. How browsers trust MM names
 
-Three variants (founder decision pending):
+Three variants were considered; the founder chose **C, dual** on 2026-12-08:
 
 | Variant | What the user sees | Cost |
 |---|---|---|
 | **A. Sovereign** | `https://chat.mm.internal` with padlock after installing the MM root once | every device needs the root installed (iOS: profile + "full trust" switch; Android: manual install in Settings, native apps ignore user CAs) |
 | **B. Public mirror** | `https://chat.mm.mishmesh.network`, padlock on any device with no setup | depends on ICANN, the registrar and Let's Encrypt; renewals need a gateway with internet; all names appear in public CT logs; Let's Encrypt limit 50 certificates per registered domain per week |
-| **C. Dual (recommended)** | new users start on public mirror names; onboarded users and offline islands use `.mm.internal` | both systems to run; the sovereign one is the source of truth |
+| **C. Dual (chosen)** | new users start on public mirror names; onboarded users and offline islands use `.mm.internal` | both systems to run; the sovereign one is the source of truth |
 
 **Onboarding** (variant A or C): the setup page on the Box (plain HTTP, captive portal) serves the root as a signed `.mobileconfig` for iOS and macOS, a `.crt` with illustrated steps for Android, `.cer` for Windows, and shows the root fingerprint as text and QR code to compare with the printed flyer and the ledger. The page also explains that the root is name-constrained and **cannot** be used to read the user's banking or other internet traffic.
 
@@ -293,7 +293,8 @@ Built in three stages in the existing [lab](../guides/testing.md) and on the Pro
 | Stage | Where | What it proves | Status |
 |---|---|---|---|
 | **1. PKI** | `lab/mmroot/mkpki.sh`, `lab/tests/test_mmroot_pki.py`, runs in CI without root | a service in its region is trusted; a stolen regional key cannot sign for another region or for `www.google.com`; even an unconstrained intermediate issued by mistake cannot, because the root is constrained; foreign IPs refused | **in this PR** |
-| **2. Names and ACME in netns** | lab harness, two islands joined by Yggdrasil | Unbound on each Box serves an exported, signed zone; a client in an island resolves `chat.mm.internal`, gets a step-ca certificate by ACME, connects over HTTPS; island goes offline and still resolves and renews in its sub-zone | next |
+| **2a. Names in an island** | `lab/mmnlab/mmroot.py`, `lab/tests/test_s8_mmroot_names.py` (netns) | the Box installs a registry export only with 3 of 4 validator signatures and a newer height (tampered, under-signed and rolled-back exports refused); Unbound on the Box serves `mm.internal`; the phone resolves `shop.krk.mm.internal` and opens it over HTTPS trusting only the MM root; the island CA issues only registered names in its sub-zone; DoH canary gets NXDOMAIN; with the Anchor gone everything keeps working | **in this PR** |
+| **2b. ACME and two islands** | lab harness, two islands joined by Yggdrasil | step-ca with ACME instead of the stand-in CA; certificate renewal while offline; names from another island across a bridge | next |
 | **3. Ledger on Proxmox** | 4 validator VMs + 2 Anchor VMs (Besu QBFT) + Box VMs (x86 MMN image from the test-environment work) | registration end to end; validator failure (1 of 4); partition of an island (writes stop there, reads continue, outbox resubmits); malicious validator; key rotation drill; resource use on Pi 5 as a validator | after the founder confirms the engine |
 
 Metrics to record: time to finality, registration latency, export size and sync time over a slow link, Besu memory on Pi 5, DNS answer time on Box, certificate renewal success while offline.
@@ -317,7 +318,7 @@ See section 8. Privacy: the ledger is public to MMN members; it stores public ke
 ## Unresolved questions
 
 1. ~~Ledger engine~~: decided by the founder on 2026-12-07: Hyperledger Besu with QBFT.
-2. Namespace and browser trust: dual `.mm.internal` + public mirror (proposed), sovereign only, or own TLD.
+2. ~~Namespace and browser trust~~: decided by the founder on 2026-12-08: dual, `mm.internal` with the MM Root CA plus the public mirror `*.mm.mishmesh.network` with Let's Encrypt.
 3. Admission of managers: open with Anchor vouching and quotas (proposed), open with quotas only, or council approval.
 4. Who are the first 4 validator operators and the first council?
 5. HSM model for the root: Nitrokey (open firmware) or YubiHSM 2.
