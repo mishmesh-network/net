@@ -240,7 +240,6 @@ The only real consequence is technical: a device sends each name to one resolver
 | `mm` | `alice.mm.internal` | the same | low: short and without an obvious meaning |
 | distinctive brand word | `alice.meshternal.internal`, `alice.mishmesh.internal` | the same, and the brand can be protected as a trademark | very low |
 
-
 ### Technical codes: `009yka` and word codes
 
 | Format | Codes | 50 % chance of one clash at | Expected clashes at 10,000 / 100,000 nodes |
