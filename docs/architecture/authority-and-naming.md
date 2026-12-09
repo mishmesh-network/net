@@ -229,6 +229,18 @@ Proposal under discussion: `alice.009yka.internal`, `darek.internal`, `example.c
 
 **Opinion:** the idea is coherent (technical code + unlimited prefixes + optional unique name) and it does solve the family and company problem, but that part works equally well under `mm.internal`. Dropping the `mm` label gains three characters and costs safety: it collides with large real users of `.internal` and turns our root CA into one nobody should install. Recommendation: keep one MMN label under `.internal` (`mm`, or another short label if the brand changes), and keep everything else from the proposal. Myanmar's `.mm` never conflicts, because `.internal` is never delegated in the public DNS and imported Myanmar domains simply become `<name>.mm.mm.internal`.
 
+**Who "owns" a name under `.internal`?** Nobody. ICANN only promised never to put `.internal` in the public DNS; there is no registry, no registration and no priority. Google using `google.internal` and AWS using `ec2.internal` gives them no right to those names, and anyone may use `ec2.internal` in their own network. In the same way, MMN declaring `mm.internal` its own gives no legal right: AWS could use `mm.internal` inside its networks and would not need to ask. There are no legal restrictions on a device that is connected to two such networks. (Trademark law is a separate matter: a label such as `ec2` or `google` used to offer services can infringe a mark whatever the domain, see the section on brands.)
+
+The only real consequence is technical: a device sends each name to one resolver, so whichever network answers wins. That is why the label choice is about the **probability** of meeting someone else's name, not about rights:
+
+| Label | Example | Legal position | Chance that another network uses the same label |
+|---|---|---|---|
+| none (bare `.internal`) | `alice.internal` | free to use | certain: every company's names live there, and large clouds use `google.internal`, `ec2.internal`, `compute.internal` |
+| `mesh` | `alice.mesh.internal` | free to use, nobody can forbid it, nobody can be forbidden either | moderate: "mesh" is a common word in IT (service mesh, home mesh Wi-Fi, other mesh projects) |
+| `mm` | `alice.mm.internal` | the same | low: short and without an obvious meaning |
+| distinctive brand word | `alice.meshternal.internal`, `alice.mishmesh.internal` | the same, and the brand can be protected as a trademark | very low |
+
+
 ### Technical codes: `009yka` and word codes
 
 | Format | Codes | 50 % chance of one clash at | Expected clashes at 10,000 / 100,000 nodes |
