@@ -210,6 +210,134 @@ This is a voluntary bridge, not a dependency: the network works without it.
 | Anchor sponsorship | businesses | a business funds a rooftop Anchor and is credited |
 | Hardware kits | newcomers | ready Box image, USB radio, guide; "set up a node with your neighbour" events |
 
+## Founder's follow-up, 2026-12-09
+
+Answers and analysis for the founder's message of 2026-12-09. Decisions taken there: personal data is never checked; valuable flat names are earned by running and keeping nodes, islands and managers; names expire when the **node** stops forwarding traffic, not when the owner forgets to click "renew"; nodes and names can be transferred; a Box does not need two radios; Internet (ICANN) domain owners get priority after a DNS proof checked from several places.
+
+### Drop `mm` and use bare `*.internal`?
+
+Proposal under discussion: `alice.009yka.internal`, `darek.internal`, `example.com.internal` instead of the same names under `mm.internal`.
+
+| | `*.mm.internal` (current) | bare `*.internal` |
+|---|---|---|
+| Typing | 3 characters longer | shorter |
+| Other private networks | they use `corp.internal`, `home.internal` etc.; MMN owns only the `mm` branch | MMN claims the **whole** `.internal`, which ICANN reserved for every private network |
+| Real clashes today | none known | Google Cloud VMs resolve `metadata.google.internal` and `<vm>.<zone>.c.<project>.internal`; AWS uses `ec2.internal` and `<region>.compute.internal`. `google.internal` and `ec2.internal` registered in MMN would break or hijack those for anyone who uses both |
+| Laptop with a company VPN | only `mm.internal` goes to the Box | every `.internal` name must go to the Box, which breaks company names, or to the company, which breaks MMN |
+| MM Root CA name constraint | `.mm.internal`: a stolen MMN key cannot touch anyone else's `.internal` names | `.internal`: our CA could issue certificates for every company's internal names, so no administrator would allow it on a work laptop |
+| Imported ICANN domains | `example.com.mm.internal`, `example.mm.mm.internal` (Myanmar's `.mm` is just another TLD label in the branch) | `example.com.internal`; every TLD string (`com`, `pl`, `mm`...) must be reserved as a first label |
+
+**Opinion:** the idea is coherent (technical code + unlimited prefixes + optional unique name) and it does solve the family and company problem, but that part works equally well under `mm.internal`. Dropping the `mm` label gains three characters and costs safety: it collides with large real users of `.internal` and turns our root CA into one nobody should install. Recommendation: keep one MMN label under `.internal` (`mm`, or another short label if the brand changes), and keep everything else from the proposal. Myanmar's `.mm` never conflicts, because `.internal` is never delegated in the public DNS and imported Myanmar domains simply become `<name>.mm.mm.internal`.
+
+### Technical codes: `009yka` and word codes
+
+| Format | Codes | 50 % chance of one clash at | Expected clashes at 10,000 / 100,000 nodes |
+|---|---|---|---|
+| digit + 3 letters (`9yka`) | 175,760 | ~490 nodes | 284 / 28,000 pairs |
+| 3 digits + 3 letters (`009yka`) | 17,576,000 | ~4,900 nodes | 3 / 284 pairs |
+| adjective + noun + 3 digits, 1,024-word lists (`bluepanda009`) | ~1.05 × 10⁹ | ~38,000 nodes | 0.05 / 5 pairs |
+| the same with 2,048-word lists | ~4.2 × 10⁹ | ~76,000 nodes | 0.01 / 1 pair |
+
+All of these are computed from a hash of the key, so they **work fully offline**: every node can compute its own code and anyone else's from the key alone. Word codes are easier to say and remember (like Docker container names or what3words), but they need a fixed word list for all time, chosen in one language (English), with offensive and confusable combinations removed, and they are longer to type. DNS is case-insensitive, so `BluePanda009` is stored as `bluepanda009`; the case is kept only for display. The clash rule stays the same for every format: first committed keeps the code, the other extends it from its own hash.
+
+### Two kinds of names from the first minute
+
+| Situation at first registration | What the user gets | Later |
+|---|---|---|
+| Connected to a node that has the registry (directly or through its island) | technical code **and**, if they qualify, a unique own name in the MM registry (`darek.mm.internal`) | – |
+| Offline (island never connected, or island without a registry copy) | technical code only, marked *provisional*, with a message: "connect to an island with the registry to claim your own name" | after joining, the user can claim a unique own name; the technical code and everything under it keep working |
+
+This is the same model as the documents describe, with clearer wording. Unique own names are scarce and valuable, so they are earned (see below), while technical codes and unlimited prefixes are free for everyone.
+
+### Well-known brands as names (`google`, `amazon`, `mercedes`, `hugoboss`)
+
+**Law (not legal advice; a trademark attorney should review the policy before launch):**
+
+- `.internal` is outside ICANN's dispute rules (UDRP), so no ICANN procedure applies. Normal law still applies inside a private network.
+- Trademark law (EU Regulation 2017/1001 art. 9, Polish Industrial Property Law art. 296) forbids using a sign identical or similar to a mark **in the course of trade**. A shop called `mercedes` selling car parts in MMN is infringement; a private hobby page probably is not, but a famous mark also protects against free-riding and harm to reputation.
+- Using a brand name to look like the brand (phishing, fake shops) is fraud and unfair competition (Polish Act on Combating Unfair Competition art. 5 and 10) regardless of the domain.
+- MMN as the registry operator is an intermediary: it is not liable for a user's name until it is notified, but it must then act (EU Digital Services Act notice-and-action). We need a notice address and a takedown and dispute procedure.
+- Technically, `google` and `amazon` clash with real `.internal` names (see above).
+
+**Proposal:** reserve brand and other sensitive names from the start, then release them only with proof.
+
+1. **Blocked forever:** all ICANN TLD strings, the names of the infrastructure (`mm`, `www`, `ns`, `root`...), and the labels of large cloud internal DNS (`google`, `ec2`, `compute`...).
+2. **Reserved for proven owners:** the second-level label of well-known domains (for example the top 100,000 of a public ranking such as Tranco) and marks from a public trademark database. Released only to someone who proves control of the ICANN domain by DNS (`google` for the owner of `google.com`), checked from several places.
+3. **Everything else:** first come, first served, with a written dispute procedure (complaint, evidence, decision by the council, appeal) modelled on UDRP.
+
+### Device identity, reputation and vouching
+
+The founder's rule: we prove that the **device** is real, unique, sends a real radio signal and is active, not who the human is. No single technique proves all four, so they are combined into a score.
+
+| Property | Technique | Limits |
+|---|---|---|
+| Real hardware | hardware-backed key with a manufacturer certificate: TPM 2.0 endorsement key (most laptops since about 2016), Android Key Attestation, a secure element (ATECC608 or a TPM add-on, about EUR 10 for a Raspberry Pi) | old devices without a chip get a lower score, not a refusal; Android attestation roots at Google |
+| Unique | one registration per hardware key (only a hash of it goes on the ledger) | a person with ten real devices has ten nodes, which is fine: they are real |
+| Real signal at a place | neighbours witness it over the air: signed "I heard node X at strength Y" receipts, optionally Wi-Fi round-trip time (802.11mc FTM) to bound the distance | Helium's proof-of-coverage showed that witnesses can collude; require several independent witnesses and penalise vouchers |
+| Active | neighbours sign how much traffic they exchanged with the node; the island Anchor aggregates receipts and writes one hash a day to the ledger | needs neighbours; a lonely node gets a provisional status |
+
+**Vouching** (the founder's idea of references): an established node or person signs a record "I vouch for node K". Rules that keep it honest:
+
+- The voucher must have a direct radio link with the new node at the time of vouching (physical presence, no remote mass vouching).
+- Each voucher has a monthly vouching limit that grows with its own age and score.
+- If a vouched node turns out to be fake, the voucher loses score too, so vouching carries risk.
+- At the start the founder and the first council are the roots of trust; their extra weight decays as the network grows, so the project does not depend on one person.
+
+GitHub or Google accounts are not used as proof, as the founder said: they are cheap to create.
+
+**What an Anchor's vouch looks like technically:** a signed record submitted to the ledger: new node's public key, the hash of its hardware key and attestation, voucher's key, evidence (direct link type, signal strength, hours observed), time, and the voucher's signature. The ledger contract checks the voucher's limit and score before it accepts the record.
+
+### Liveness-based expiry and transfers
+
+- A name stays alive while the node it is bound to forwards traffic, proven by neighbours' receipts (above). The owner does not need to log in.
+- No liveness for 30 days: the name is **frozen** (it resolves to a "node offline" page, nobody else can take it). After a further 150 days it is **released**. The numbers are proposals.
+- **Transfer:** the current owner signs a transfer to a new owner key; the ledger records it. For a device the hardware key stays the same and only the owner binding changes.
+- **Lost owner key:** recovery by guardians chosen in advance (for example 2 of 3 trusted people) or by physical possession of the device plus a 30-day public waiting period during which the old key can object.
+
+### What happens when a Spot's owner Box disappears
+
+The Spot is an ordinary router, so it keeps working. Guest Boxes keep their links and tunnels to each other, and phones keep using the Wi-Fi. What stops is any change of the Spot's settings. After 30 days without the owner Box, ownership can be claimed by whoever proves physical control of the router (its admin password or a reset followed by setup) and has a local vouch. The previous owner can also transfer the Spot in advance.
+
+### Minimal setup: computer + old router
+
+Agreed. A **Spot** is "old router + any device running MMbox" (old laptop, Raspberry Pi, Linux box, Android phone) connected by cable or Wi-Fi, or "computer with its own Wi-Fi card". One radio is enough. A second link is only needed for the **manager / bridge** function (a second card, a card with several interfaces on one channel, a cable, or a tunnel over an existing Internet link). Android limits: without root it cannot load batman-adv, so on Android MMbox runs Yggdrasil as a VPN service and joins as a lighter node.
+
+### What "delegation" means
+
+A delegation is a ledger record that says: "Anchor key K is authoritative for island `krk`: it may register island names under `krk.mm.internal`, run the island CA limited to `.krk.mm.internal` and the island's address block, and accept registrations while offline, within quotas Q, until date D." It is the island-level version of the founder's identity rules: an island earns a delegation by proving real, active, vouched devices. Who approves the first one is open question 7.
+
+### Other names for "Anchor"
+
+"Anchor" was chosen because it is the fixed point that ties an island to the global trust: it keeps the registry copy, signs, and holds the island steady when links come and go. Alternatives:
+
+| Name | Pro | Con |
+|---|---|---|
+| Anchor (current) | clear metaphor, short, works in many languages | sounds static |
+| Keeper | says it keeps the registry and keys | less clear in Polish |
+| Notary | says it attests and signs | sounds bureaucratic |
+| Lighthouse | visible, guides others | long; radio "beacon" is a different thing |
+| Steward | care, responsibility | uncommon word |
+| Pillar | stability | neutral, little meaning |
+
+Recommendation: keep **Anchor** unless the brand work suggests otherwise.
+
+### Status of the open questions (2026-12-09)
+
+| # | Question | Status |
+|---|---|---|
+| 1 | One owner per device | answered: yes, with ownership transfer |
+| 2 | Registration as a separate permission | partly: registration rights are earned by running nodes and activity; confirm it is a separate permission |
+| 3 | Own key for a client | partly: names must be transferable between identities, which needs own keys; confirm |
+| 4 | One flat name per person + subdomains | partly: technical code + unlimited prefixes for all, unique own name earned; how many own names per participant? |
+| 5 | Two Wi-Fi cards as standard | answered: no; second link only for manager or bridge |
+| 6 | Maximum guest Boxes per Spot | open |
+| 7 | Who approves the first delegation of an island | open (meaning of delegation explained above) |
+| 8 | Priority for ICANN domain owners | answered: yes, after DNS proof from several places |
+| 9 | Mirror required for imported domains | open |
+| 10 | First council | open |
+| 11 | Technical code format | partly: 3 digits + 3 letters or word codes proposed; to be chosen |
+| 12 | `mm.internal` or bare `.internal` | new, open |
+
 ## Open questions for the founder
 
 1. One owner per device, guest Boxes without any authority: agreed?
@@ -223,3 +351,6 @@ This is a voluntary bridge, not a dependency: the network works without it.
 9. Must an imported domain be mirrored on the node, or is owning any node enough?
 10. Who sits on the first council?
 11. Technical code format: digit + 3 letters (`9yka`), digit + 4 letters (`9ykam`) or longer, always with automatic extension on a clash?
+12. Keep the `mm` label (`*.mm.internal`) or use bare `*.internal`?
+
+The status of each question is tracked in [Status of the open questions](#status-of-the-open-questions-2026-12-09).
