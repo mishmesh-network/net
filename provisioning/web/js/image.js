@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Builds a personal MMN image in the browser: head.gz + gzip(slot) + tail.gz.
+// Builds a personal MishMesh image in the browser: head.gz + gzip(slot) + tail.gz.
 // The router password never leaves this page: the server only serves the
 // generic, public parts.
 
@@ -11,7 +11,7 @@ export async function loadParts(partsUrl, fetchImpl = fetch) {
   const r = await fetchImpl(partsUrl, { cache: 'no-cache' });
   if (!r.ok) throw new Error(`parts_http_${r.status}`);
   const m = await r.json();
-  if (m.format !== 'mmn-image-parts/1') throw new Error('parts_format');
+  if (m.format !== 'mm-image-parts/1') throw new Error('parts_format');
   if (m.slot?.offset !== 1048576 || m.slot?.size !== 65536) throw new Error('parts_slot');
   return { manifest: m, base: new URL('.', new URL(partsUrl, globalThis.location?.href ?? 'http://localhost/')).href };
 }
@@ -87,14 +87,14 @@ export function blobSink(name) {
  * (Chromium only). The user picks the "bootfs" drive in the dialog.
  */
 export async function writeToBootPartition(payload) {
-  const dir = await window.showDirectoryPicker({ id: 'mmn-bootfs', mode: 'readwrite' });
+  const dir = await window.showDirectoryPicker({ id: 'mm-bootfs', mode: 'readwrite' });
   let looksLikeBoot = false;
   for await (const name of dir.keys()) {
     if (name === 'config.txt' || name === 'cmdline.txt') looksLikeBoot = true;
   }
   if (!looksLikeBoot) throw new Error('not_bootfs');
-  const mmn = await dir.getDirectoryHandle('mmn', { create: true });
-  const fh = await mmn.getFileHandle('provision.json', { create: true });
+  const mm = await dir.getDirectoryHandle('mm', { create: true });
+  const fh = await mm.getFileHandle('provision.json', { create: true });
   const w = await fh.createWritable();
   await w.write(JSON.stringify(payload, null, 2) + '\n');
   await w.close();

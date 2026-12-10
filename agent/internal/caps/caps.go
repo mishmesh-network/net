@@ -36,8 +36,8 @@ const (
 
 // Functions (names from agent/internal/model).
 const (
-	FuncAP      = string(model.AP)      // broadcasts MMN-xxxx and serves clients
-	FuncManager = string(model.Manager) // runs mmn-agent: always true on a Box
+	FuncAP      = string(model.AP)      // broadcasts MM-xxxx and serves clients
+	FuncManager = string(model.Manager) // runs mm-agent: always true on a Box
 	FuncBridge  = string(model.Bridge)  // two or more independent links
 	FuncGateway = string(model.Gateway) // a foreign network can be attached (BLE, USB radio)
 )

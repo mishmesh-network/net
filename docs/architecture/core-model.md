@@ -18,19 +18,19 @@ Decided by the founder on 2026-12-04: the **element names stay** (Spot, Box, Nod
 
 | Function | What it means |
 |---|---|
-| **client** | An end device (phone, laptop, sensor) joins an AP over WiFi or Ethernet and gets ordinary IPv4/IPv6. Needs no MMN app. |
-| **ap** | Broadcasts the `MMN-xxxx` network and serves clients. |
-| **manager** | Runs `mmn-agent`: configures Spots (keeps their admin passwords locally), opens links to other nodes (as a WiFi client, mesh peer, over Ethernet or a tunnel), chooses functions, runs services. |
-| **bridge** | Joins two or more islands, or two MMN transports (5 GHz PtP, WireGuard over the internet, LoRa). MMN to MMN. |
-| **gateway** | Joins MMN to a **foreign** network: MeshCore, Meshtastic, APRS, SMS, PMR/CB voice, internet services. |
+| **client** | An end device (phone, laptop, sensor) joins an AP over WiFi or Ethernet and gets ordinary IPv4/IPv6. Needs no MishMesh app. |
+| **ap** | Broadcasts the `MM-xxxx` network and serves clients. |
+| **manager** | Runs `mm-agent`: configures Spots (keeps their admin passwords locally), opens links to other nodes (as a WiFi client, mesh peer, over Ethernet or a tunnel), chooses functions, runs services. |
+| **bridge** | Joins two or more islands, or two MishMesh transports (5 GHz PtP, WireGuard over the internet, LoRa). MishMesh to MishMesh. |
+| **gateway** | Joins MishMesh to a **foreign** network: MeshCore, Meshtastic, APRS, SMS, PMR/CB voice, internet services. |
 
 ### Elements
 
-| Element | What it is | Functions it can perform | Runs MMN software |
+| Element | What it is | Functions it can perform | Runs MishMesh software |
 |---|---|---|---|
 | **Client** | any end device of a user | client | no |
 | **Spot** | a stock router used as an access point only; it only obeys | ap | no |
-| **Box** | a microcomputer or OpenWrt device with `mmn-agent` | manager always; ap if its WiFi card supports AP mode; bridge with two or more links; gateway with a foreign radio | yes |
+| **Box** | a microcomputer or OpenWrt device with `mm-agent` | manager always; ap if its WiFi card supports AP mode; bridge with two or more links; gateway with a foreign radio | yes |
 | **Node** | one site with one identity: one Box plus its Spots and attached radios; what appears on the map | sum of its Box and Spots | yes (its Box) |
 | **Anchor** | a well-placed, always-on node (rooftop, school, fire station) with extra radios; first neighbour for new nodes | usually bridge and gateway | yes |
 | **Gate** | a node that performs the gateway function | gateway | yes |
@@ -41,7 +41,7 @@ Decided by the founder on 2026-12-04: the **element names stay** (Spot, Box, Nod
 
 Rules (kept as invariants in code):
 
-- A Spot never performs the manager function: a stock router cannot run MMN software.
+- A Spot never performs the manager function: a stock router cannot run MishMesh software.
 - A Box may also perform the ap function if its WiFi card supports AP mode (then a node can exist without any Spot).
 - A Box with two or more link-capable interfaces may perform the bridge function.
 - Every node has exactly one Box. A Box may control several Spots.
@@ -88,7 +88,7 @@ Only these link types exist between elements. Each is provided by a link block (
 | Gate ↔ foreign network | adapter | MeshCore, Meshtastic, APRS, SMS, PMR | message (translated) |
 | Phone ↔ Box or radio | control link | BLE, USB | management / message |
 
-The **WiFi client link** is what lets a Box use a neighbour's stock router: the neighbour's Spot broadcasts `MMN-xxxx`, and a nearby Box joins it as a client and runs batman-adv over that association. That is how islands form even where nobody has a mesh-capable radio.
+The **WiFi client link** is what lets a Box use a neighbour's stock router: the neighbour's Spot broadcasts `MM-xxxx`, and a nearby Box joins it as a client and runs batman-adv over that association. That is how islands form even where nobody has a mesh-capable radio.
 
 ## 4. Hierarchy
 
@@ -112,8 +112,8 @@ Client → Spot / Box → Node → Island → Region. Anchor, Gate and Bridge ar
 | Media | WiFi, Ethernet, PtP, internet, BLE, LoRa, radio, cellular | hardware |
 | Links | one **link block** per technology, each declaring `plane: ip` or `plane: message` | blocks |
 | IP plane | batman-adv (`bat0`) inside an island over all IP links; Yggdrasil between islands; addresses from keys ([addressing](addressing-and-transport.md)) | core |
-| Message plane | signed store-and-forward envelopes (`mmn-msg/1`): text, small files, telemetry, position; carried over IP when possible and over message links otherwise; LXMF/Reticulum as the first implementation ([ADR 0004](../adr/0004-ip-core-reticulum-resilience-layer.md)) | core |
-| Control | `mmn-agent`: capability probe, function engine, resource arbiter, block supervisor, local API and web panel | core |
+| Message plane | signed store-and-forward envelopes (`mm-msg/1`): text, small files, telemetry, position; carried over IP when possible and over message links otherwise; LXMF/Reticulum as the first implementation ([ADR 0004](../adr/0004-ip-core-reticulum-resilience-layer.md)) | core |
+| Control | `mm-agent`: capability probe, function engine, resource arbiter, block supervisor, local API and web panel | core |
 | Services | portal, chat, map, notice board, gateways' user side | blocks |
 
 A message from a phone in island A to a MeshCore user travels: phone → Spot → Box (IP plane) → island → Gate (message plane) → MeshCore companion (gateway block) → LoRa. The phone app never knows LoRa exists.
@@ -147,7 +147,7 @@ The **resource arbiter** in the agent refuses to start a block whose exclusive c
 | One WiFi radio as ap and as client/mesh | Possible only if the driver allows the combination, and then both must sit on the **same channel**; airtime is shared, throughput roughly halves | arbiter checks `wifi-concurrent`; prefer a second radio (USB mt76) for links; never run AP + mesh + STA on one radio |
 | Spot and mesh on the same band/channel | Transit traffic eats client airtime | Spots on 2.4 GHz 1/6/11 or 5 GHz 149+, mesh on 5 GHz 36 to 48 |
 | User's home router still in use | Turning off its DHCP breaks the home network | use a guest network/second SSID if the router has it; else the router must be a spare one; the driver never disables DHCP on a router that has a working WAN without explicit consent |
-| IP range clash with the home LAN | e.g. both on `192.168.1.0/24` | MMN uses `10.x.y.0/24` derived from the node key and checks the upstream LAN before choosing |
+| IP range clash with the home LAN | e.g. both on `192.168.1.0/24` | MishMesh uses `10.x.y.0/24` derived from the node key and checks the upstream LAN before choosing |
 | Double NAT and captive portals | Broken remote access | IP plane is IPv6 (Yggdrasil); IPv4 only local |
 | Raspberry Pi built-in WiFi and Bluetooth share one chip and antenna | BLE scans disturb 2.4 GHz WiFi | BLE on the built-in chip, WiFi links on USB adapters or 5 GHz |
 | Serial port owned by one program | A MeshCore companion accepts one client at a time | `serial:` claims are exclusive; the gateway block is the only owner and shares data through the message plane |
@@ -164,9 +164,9 @@ The image is **universal by default**. Router data reaches it through one of the
 
 | Provisioner | Needs internet | Router data passes through our server | Notes |
 |---|---|---|---|
-| **Setup hotspot** (`MMN-Setup-xxxx`, captive portal) | no | no | default; works with no keyboard and no LAN; phone joins, form opens |
-| **LAN panel** (`http://mishmesh.local`) | no | no | Box on Ethernet in the user's LAN; any computer in the LAN |
-| **Boot-partition file** (`mmn-setup.json`) | no | no | generated **in the browser** on mishmesh.network and copied to the SD card's boot partition (FAT, visible on macOS and Windows) |
+| **Setup hotspot** (`MM-Setup-xxxx`, captive portal) | no | no | default; works with no keyboard and no LAN; phone joins, form opens |
+| **LAN panel** (`http://mm.local`) | no | no | Box on Ethernet in the user's LAN; any computer in the LAN |
+| **Boot-partition file** (`mm-setup.json`) | no | no | generated **in the browser** on mishmesh.network and copied to the SD card's boot partition (FAT, visible on macOS and Windows) |
 | **Improv over BLE or serial** | no | no | open standard, browser or phone can send setup data |
 | **Remote panel** over the overlay | yes | no (end to end) | Box joins the overlay (Yggdrasil by default, ZeroTier optional) and shows a claim code |
 | **Personalised image** | yes | **yes**, briefly | image generated with the data inside, short-lived link, bound to the router fingerprint (gateway MAC, model); if the fingerprint does not match, the Box falls back to the setup hotspot instead of failing |
@@ -175,8 +175,8 @@ The personalised image is the only path where the router password leaves the use
 
 ## 9. What this means for the other workstreams
 
-- **Raspberry Pi image** (Box Pro): one universal image; ships `mmn-agent`, capability probe, setup hotspot, LAN panel and the boot-file reader first.
-- **Image generator and flasher**: browser flashing works over Web Serial for ESP32/nRF radios (MeshCore, Meshtastic, RNode); browsers cannot write SD cards (mass storage is blocked in WebUSB), so the Box Pro path is download + Raspberry Pi Imager (custom repository) or Etcher, plus the browser-generated `mmn-setup.json`.
+- **Raspberry Pi image** (Box Pro): one universal image; ships `mm-agent`, capability probe, setup hotspot, LAN panel and the boot-file reader first.
+- **Image generator and flasher**: browser flashing works over Web Serial for ESP32/nRF radios (MeshCore, Meshtastic, RNode); browsers cannot write SD cards (mass storage is blocked in WebUSB), so the Box Pro path is download + Raspberry Pi Imager (custom repository) or Etcher, plus the browser-generated `mm-setup.json`.
 - **Test lab**: elements, functions and links above are the test matrix; `mac80211_hwsim` gives virtual AP, STA and mesh radios in CI.
 
 See [deployment scenarios](deployment-scenarios.md) for concrete setups.

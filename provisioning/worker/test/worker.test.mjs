@@ -9,7 +9,7 @@ import { FsBucket } from '../src/fsstore.mjs';
 import { createDrop, openDrop, parseDropHash } from '../../web/js/drop.js';
 
 async function env() {
-  const dir = await mkdtemp(path.join(tmpdir(), 'mmn-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'mm-'));
   const b = new FsBucket(dir);
   return { DROPS: b, IMAGES: b, dir };
 }

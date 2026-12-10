@@ -53,7 +53,7 @@ func TestClaimLoginAndCSRF(t *testing.T) {
 	}
 	var pub map[string]any
 	_ = json.Unmarshal([]byte(body(c.Get(ts.URL+"/api/status"))), &pub)
-	if !strings.HasPrefix(pub["node_id"].(string), "mmn-") || pub["claimed"] != false || pub["capabilities"] != nil {
+	if !strings.HasPrefix(pub["node_id"].(string), "mm-") || pub["claimed"] != false || pub["capabilities"] != nil {
 		t.Fatalf("public status %v", pub)
 	}
 

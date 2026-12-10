@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with: { go-version-file: agent/go.mod }
-      - run: python3 provisioning/tools/mmn_image.py slot provisioning/tests/fixtures/router.json provisioning/tests/fixtures/router.slot
+      - run: python3 provisioning/tools/mm_image.py slot provisioning/tests/fixtures/router.json provisioning/tests/fixtures/router.slot
       - run: go test ./internal/provision/...
         working-directory: agent
 
@@ -51,26 +51,26 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t mmn-flasher:ci provisioning
+      - run: docker build -t mm-flasher:ci provisioning
       - name: Smoke test
         run: |
           mkdir -p /tmp/data && chmod 777 /tmp/data
-          docker run -d --name mf -p 8080:8080 -v /tmp/data:/data mmn-flasher:ci
+          docker run -d --name mf -p 8080:8080 -v /tmp/data:/data mm-flasher:ci
           for i in $(seq 1 20); do curl -fs localhost:8080/ >/dev/null && break; sleep 1; done
-          curl -fs localhost:8080/ | grep -q 'MMN Flasher'
+          curl -fs localhost:8080/ | grep -q 'MishMesh Flasher'
           id=$(curl -fs -XPOST -H 'content-type: application/json' \
             -d '{"v":1,"iv":"AAAAAAAAAAAAAAAA","ct":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"}' localhost:8080/api/drop | jq -r .id)
           curl -fs localhost:8080/api/drop/$id | jq -e '.ct'
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/drop/$id)" = 404
           docker logs mf
-          docker run --rm mmn-flasher:ci node -e "import('./worker/sync-releases.mjs')"
+          docker run --rm mm-flasher:ci node -e "import('./worker/sync-releases.mjs')"
       - name: Push to GHCR (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           img=ghcr.io/mishmesh-network/mmn-flasher
-          docker tag mmn-flasher:ci "$img:${GITHUB_SHA::12}"
-          docker tag mmn-flasher:ci "$img:latest"
+          docker tag mm-flasher:ci "$img:${GITHUB_SHA::12}"
+          docker tag mm-flasher:ci "$img:latest"
           docker push "$img:${GITHUB_SHA::12}"
           docker push "$img:latest"
 

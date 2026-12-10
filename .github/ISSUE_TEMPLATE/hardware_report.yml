@@ -1,10 +1,10 @@
 name: Hardware or field test report
-description: Share results with an MMN Box, USB WiFi adapter, antenna or a range test.
+description: Share results with a MishMesh Box, USB WiFi adapter, antenna or a range test.
 labels: ["type: hardware-report"]
 body:
   - type: input
     id: box
-    attributes: { label: MMN Box hardware, placeholder: "Orange Pi Zero 3, Raspberry Pi 4, old laptop, ..." }
+    attributes: { label: MishMesh Box hardware, placeholder: "Orange Pi Zero 3, Raspberry Pi 4, old laptop, ..." }
     validations: { required: true }
   - type: input
     id: radio

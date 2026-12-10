@@ -5,8 +5,8 @@ Emulated MishMesh Network for CI and for your own machine. Full description:
 
 | Path | What |
 |---|---|
-| `mmnlab/` | Python harness: nodes are network namespaces, radios are `mac80211_hwsim` WiFi cards, cables are veth pairs |
-| `mmnlab/roles.py` | role names (client, AP, manager, bridge, island) and what each device can do |
+| `mmlab/` | Python harness: nodes are network namespaces, radios are `mac80211_hwsim` WiFi cards, cables are veth pairs |
+| `mmlab/roles.py` | role names (client, AP, manager, bridge, island) and what each device can do |
 | `tests/test_s*.py` | scenarios S1 to S4 (router + Box, AP + manager, island, bridged islands) |
 | `qemu/boot-smoke.sh` | boots a Raspberry Pi image in QEMU and checks the agent panel |
 | `scripts/ci-prepare.sh` | installs tools and kernel modules on Ubuntu 24.04 |

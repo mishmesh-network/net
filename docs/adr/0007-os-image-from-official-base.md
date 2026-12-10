@@ -16,7 +16,7 @@ Testers need a ready image for Raspberry Pi first, and later for other popular b
 
 ## Decision
 
-Build the image by downloading the board's official base image (pinned by SHA256 in `image/boards/<board>.env`), installing `mmn-agent` and MMN packages in a chroot (native on arm64 runners, `qemu-user-static` elsewhere), and publishing it from GitHub Actions on every release with checksums, a package list, a Raspberry Pi Imager entry and Sigstore build attestations.
+Build the image by downloading the board's official base image (pinned by SHA256 in `image/boards/<board>.env`), installing `mm-agent` and MishMesh packages in a chroot (native on arm64 runners, `qemu-user-static` elsewhere), and publishing it from GitHub Actions on every release with checksums, a package list, a Raspberry Pi Imager entry and Sigstore build attestations.
 
 ## Consequences
 

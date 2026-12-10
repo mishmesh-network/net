@@ -1,6 +1,6 @@
 # Router drivers
 
-Python package `mmn-drivers`. A driver teaches the MMN Box how to configure one family of stock routers through the router's own web interface (or a local API where one exists). Drivers run **only on the Box**; credentials never leave it.
+Python package `mm-drivers`. A driver teaches the MishMesh Box how to configure one family of stock routers through the router's own web interface (or a local API where one exists). Drivers run **only on the Box**; credentials never leave it.
 
 ## Interface (draft, see RFC 0002)
 

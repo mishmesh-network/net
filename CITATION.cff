@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-title: "MishMesh Network (MMN)"
-message: "If you use or refer to MMN, please cite it as below."
+title: "MishMesh Network"
+message: "If you use or refer to MishMesh, please cite it as below."
 type: software
 authors:
   - name: "MishMesh Network contributors"

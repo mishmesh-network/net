@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Smoke test of the running lab VM, from the Proxmox host (management NIC).
 # Usage: mmn-lab-smoke.sh [--expect VERSION] [--timeout SECONDS]
-# Checks: console MMN-BOOT-OK, GET /healthz == ok, /api/status JSON (version),
+# Checks: console MM-BOOT-OK, GET /healthz == ok, /api/status JSON (version),
 # SSH banner (if keys were injected), router configured by the driver (if a router is configured).
 # Writes $LAB_DIR/vm/$LAB_VMID/smoke.json. Exit 0 = all required checks passed.
 set -uo pipefail
@@ -25,13 +25,13 @@ if V=$(printf '%s' "$ST" | python3 -c 'import json,sys; d=json.load(sys.stdin); 
   check status_json ok
   if [ -n "$EXPECT" ]; then [ "$V" = "$EXPECT" ] || [ "$V" = "v$EXPECT" ] && check version ok || check version "got $V, want $EXPECT"; fi
 else check status_json "not JSON"; fi
-grep -q 'MMN-BOOT-OK' "$CON" 2>/dev/null && check boot_marker ok || check boot_marker "no MMN-BOOT-OK on console" opt
+grep -qE 'MMN?-BOOT-OK' "$CON" 2>/dev/null && check boot_marker ok || check boot_marker "no MM-BOOT-OK on console" opt
 if [ -s "${LAB_SSH_KEYS_FILE:-/nonexistent}" ]; then
   python3 -c 'import socket,sys; s=socket.create_connection((sys.argv[1],22),5); s.settimeout(10); sys.exit(0 if s.recv(8).startswith(b"SSH-") else 1)' "$LAB_MGMT_VM_IP" 2>/dev/null \
     && check ssh ok || check ssh "no SSH banner" opt
 fi
 if [ -f "${LAB_ROUTER_ENV:-/nonexistent}" ]; then
-  # mmn-agent 0.0.2 checks the router only when the panel asks: log in and press "check router", as a person would
+  # mm-agent 0.0.2 checks the router only when the panel asks: log in and press "check router", as a person would
   PH=$(LAB_MGMT_VM_IP="$LAB_MGMT_VM_IP" "$(dirname "$0")/mmn-lab-panel.py" recheck 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("phase") or "")' 2>/dev/null)
   [ "$PH" = configured ] && check router ok || check router "phase=${PH:-unknown}" "${LAB_ROUTER_REQUIRED:-opt}"
 fi

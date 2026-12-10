@@ -1,4 +1,4 @@
-# 0002. Stock router as access point, MMN Box as the brain
+# 0002. Stock router as access point, MishMesh Box as the brain
 
 - Status: Accepted
 - Date: 2026-11-28
@@ -9,7 +9,7 @@ About 87% of unused routers cannot be flashed and about 97% of ISP gateways cann
 
 ## Decision
 
-The stock router is configured only as an access point. A small Linux computer (MMN Box) wired to it does configuration, meshing (with its own radio), routing and services. Flashable routers may run MMN natively as an option.
+The stock router is configured only as an access point. A small Linux computer (MishMesh Box) wired to it does configuration, meshing (with its own radio), routing and services. Flashable routers may run MishMesh natively as an option.
 
 ## Consequences
 

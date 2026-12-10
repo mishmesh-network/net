@@ -74,7 +74,7 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px}
   <dl>
     <dt>{{index .T "node_id"}}</dt><dd><code>{{.S.NodeID}}</code></dd>
     <dt>{{index .T "hostname"}}</dt><dd>{{.S.Hostname}}.local</dd>
-    <dt>{{index .T "version"}}</dt><dd>mmn-agent {{.S.Version}}</dd>
+    <dt>{{index .T "version"}}</dt><dd>mm-agent {{.S.Version}}</dd>
     <dt>{{index .T "mode"}}</dt><dd>{{if eq .S.Mode "zerotier"}}{{index .T "mode_zerotier"}}{{else}}{{index .T "mode_lan"}}{{end}}</dd>
     <dt>{{index .T "addresses"}}</dt><dd>{{range $i, $a := .S.Addresses}}{{$i}}: {{range $a}}{{.}} {{end}}<br>{{end}}</dd>
     <dt>{{index .T "functions"}}</dt><dd class="tags">{{range .S.Caps.Functions}}<span>{{index $.T (printf "fn_%s" .)}}</span>{{end}}</dd>

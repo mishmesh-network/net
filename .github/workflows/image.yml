@@ -57,17 +57,17 @@ jobs:
         run: |
           if [ -n "$TAG" ]; then v="${TAG#v}"; else v="$(cat VERSION)-dev.$(git rev-parse --short=8 HEAD)"; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
-          echo "name=mmn-os-$v-${{ matrix.board }}" >> "$GITHUB_OUTPUT"
+          echo "name=mm-os-$v-${{ matrix.board }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-go@v5
         with: { go-version-file: agent/go.mod, cache-dependency-path: agent/go.mod }
 
-      - name: Build mmn-agent
+      - name: Build mm-agent
         working-directory: agent
         run: |
           go test ./...
           CGO_ENABLED=0 GOOS=linux GOARCH=${{ matrix.goarch }} \
-            go build -trimpath -ldflags "-s -w -buildid=" -o ../image/out/mmn-agent ./cmd/mmn-agent
+            go build -trimpath -ldflags "-s -w -buildid=" -o ../image/out/mm-agent ./cmd/mm-agent
 
       - name: Install image tools
         run: |
@@ -84,16 +84,16 @@ jobs:
       - name: Build image
         run: |
           sudo --preserve-env=SOURCE_DATE_EPOCH image/build.sh \
-            --board ${{ matrix.board }} --agent image/out/mmn-agent --version ${{ steps.v.outputs.version }}
+            --board ${{ matrix.board }} --agent image/out/mm-agent --version ${{ steps.v.outputs.version }}
           sudo chown -R "$(id -u):$(id -g)" image/out
 
       - name: Split image for the web generator
         run: |
           cd image/out
-          if [ -f ../../provisioning/tools/mmn_image.py ]; then
-            python3 ../../provisioning/tools/mmn_image.py split ${{ steps.v.outputs.name }}.img . --name ${{ steps.v.outputs.name }}
+          if [ -f ../../provisioning/tools/mm_image.py ]; then
+            python3 ../../provisioning/tools/mm_image.py split ${{ steps.v.outputs.name }}.img . --name ${{ steps.v.outputs.name }}
           else
-            echo "provisioning/tools/mmn_image.py not in this tree yet, skipping split parts"
+            echo "provisioning/tools/mm_image.py not in this tree yet, skipping split parts"
           fi
 
       - name: Raspberry Pi Imager entry
@@ -112,7 +112,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mmn-os-${{ matrix.board }}
+          name: mm-os-${{ matrix.board }}
           path: dist/
           retention-days: ${{ env.TAG && 30 || 7 }}
           compression-level: 0
@@ -122,7 +122,7 @@ jobs:
     needs: build
     uses: ./.github/workflows/lab-qemu.yml
     with:
-      artifact: mmn-os-rpi-arm64
+      artifact: mm-os-rpi-arm64
 
   release:
     name: attach to release
@@ -135,7 +135,7 @@ jobs:
       attestations: write
     steps:
       - uses: actions/download-artifact@v4
-        with: { path: dist, pattern: mmn-os-*, merge-multiple: true }
+        with: { path: dist, pattern: mm-os-*, merge-multiple: true }
 
       - name: Merge checksums
         run: cd dist && cat SHA256SUMS.* > SHA256SUMS && rm SHA256SUMS.* && cat SHA256SUMS

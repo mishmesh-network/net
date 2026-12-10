@@ -27,7 +27,7 @@ jobs:
       - name: Cross-compile for Box targets
         run: |
           for t in linux/arm64 linux/arm linux/mipsle linux/amd64; do
-            GOOS=${t%/*} GOARCH=${t#*/} go build -o /dev/null ./cmd/mmn-agent
+            GOOS=${t%/*} GOARCH=${t#*/} go build -o /dev/null ./cmd/mm-agent
           done
 
   drivers:
@@ -44,7 +44,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: mypy
-      - run: pytest --cov=mmn_drivers --cov-report=term-missing
+      - run: pytest --cov=mm_drivers --cov-report=term-missing
 
   docs:
     runs-on: ubuntu-latest

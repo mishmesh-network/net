@@ -5,7 +5,7 @@
 
 ## Context
 
-MMN is designed in the open by a distributed community. Decisions must be visible and reasoned.
+MishMesh is designed in the open by a distributed community. Decisions must be visible and reasoned.
 
 ## Decision
 

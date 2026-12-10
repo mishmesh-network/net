@@ -5,7 +5,7 @@ We record significant decisions as ADRs ([Michael Nygard's format](https://cogni
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
-| [0002](0002-stock-router-as-access-point.md) | Stock router as access point, MMN Box as the brain | Accepted |
+| [0002](0002-stock-router-as-access-point.md) | Stock router as access point, MishMesh Box as the brain | Accepted |
 | [0003](0003-points-before-token.md) | Contribution points before any token | Proposed |
 | [0004](0004-ip-core-reticulum-resilience-layer.md) | IP core, Reticulum as resilience layer | Proposed |
 | [0005](0005-own-repository-no-fork.md) | Own repository, no fork of Reticulum, explicit AI policy | Accepted |

@@ -1,4 +1,4 @@
-MishMesh Network (MMN)
+MishMesh Network
 Copyright 2026 MishMesh Network contributors
 
 Licences of the parts of this repository are listed in LICENSING.md.
@@ -10,7 +10,7 @@ This repository includes third-party software:
   Licensed under the Apache License, Version 2.0
   (provisioning/web/vendor/esptool-js-0.7.1.LICENSE)
 
-The MMN OS image built from image/ is a compilation of Debian and
+The MishMesh OS image built from image/ is a compilation of Debian and
 Raspberry Pi OS packages, each under its own licence; see the
 *.packages.tsv file published with every release.
 

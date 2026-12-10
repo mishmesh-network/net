@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Turn a released MMN OS image into a disk for an arm64 `virt` VM on Proxmox.
+# Turn a released MishMesh OS image into a disk for an arm64 `virt` VM on Proxmox.
 #
 # Usage: mmn-lab-disk.sh RELEASE.img.xz PAYLOAD.json OUTDIR
 #   OUTDIR gets disk.raw, vmlinuz, initrd.img, cmdline and release.txt.
@@ -21,7 +21,7 @@ set -euo pipefail
 . "${MMN_LAB_ENV:-/etc/mmn-lab/lab.env}"
 SRC="$1"; PAYLOAD="$2"; OUT="$3"
 HERE="$(cd "$(dirname "$0")" && pwd)"
-TOOL="${MMN_IMAGE_TOOL:-$HERE/mmn_image.py}"  # provisioning/tools/mmn_image.py from the same release tag
+TOOL="${MM_IMAGE_TOOL:-$HERE/mm_image.py}"  # provisioning/tools/mm_image.py from the same release tag
 log() { echo "[mmn-lab-disk] $*"; }
 MNT=$(mktemp -d); DEB=$(mktemp -d); LOOP=""; DLOOP=""
 cleanup() { umount -R "$MNT" 2>/dev/null || true; umount "$DEB" 2>/dev/null || true; [ -n "$LOOP" ] && losetup -d "$LOOP" 2>/dev/null; [ -n "$DLOOP" ] && losetup -d "$DLOOP" 2>/dev/null; rmdir "$MNT" "$DEB" 2>/dev/null || true; }
@@ -45,7 +45,7 @@ cp "$DEB/boot/vmlinuz-$KVER" "$OUT/vmlinuz"; cp "$DEB/boot/initrd.img-$KVER" "$O
 cp "$DEB/boot/vmlinuz-$KVER" "$DEB/boot/initrd.img-$KVER" "$DEB/boot/config-$KVER" "$MNT/boot/"
 NM=$MNT/etc/NetworkManager/system-connections/mmn-lab-mgmt.nmconnection
 cat > "$NM" <<EOF
-# MMN lab (test only): management NIC, never the default route
+# MishMesh lab (test only): management NIC, never the default route
 [connection]
 id=mmn-lab-mgmt
 type=ethernet
@@ -68,14 +68,14 @@ if [ -s "${LAB_SSH_KEYS_FILE:-/nonexistent}" ]; then  # test only: public keys, 
 fi
 if [ -n "${LAB_BOX_DHCP_CIDR:-}" ]; then  # test only: Box serves DHCP on the router LAN, like box.dhcp_server() in lab/tests/test_s1_router_box.py
   NM1=$MNT/etc/NetworkManager/system-connections/mmn-lab-s1.nmconnection
-  printf '# MMN lab (test only): scenario S1, the Box is the DHCP server behind an AP-only router\n[connection]\nid=mmn-lab-s1\ntype=ethernet\nautoconnect-priority=200\n[ethernet]\nmac-address=%s\n[ipv4]\nmethod=shared\naddress1=%s\n[ipv6]\nmethod=disabled\n' "$LAB_TEST_MAC" "$LAB_BOX_DHCP_CIDR" > "$NM1"
+  printf '# MishMesh lab (test only): scenario S1, the Box is the DHCP server behind an AP-only router\n[connection]\nid=mmn-lab-s1\ntype=ethernet\nautoconnect-priority=200\n[ethernet]\nmac-address=%s\n[ipv4]\nmethod=shared\naddress1=%s\n[ipv6]\nmethod=disabled\n' "$LAB_TEST_MAC" "$LAB_BOX_DHCP_CIDR" > "$NM1"
   chmod 600 "$NM1"; chown 0:0 "$NM1"; log "S1: DHCP server $LAB_BOX_DHCP_CIDR on the test LAN"
 fi
 if [ -s "${LAB_ROUTER_DRIVER_FILE:-/nonexistent}" ]; then  # test only until drivers/ ships in the image
-  install -D -m 755 "$LAB_ROUTER_DRIVER_FILE" "$MNT/usr/libexec/mmn/router-apply"; log "router driver: $(basename "$LAB_ROUTER_DRIVER_FILE")"
+  install -D -m 755 "$LAB_ROUTER_DRIVER_FILE" "$MNT/usr/libexec/mm/router-apply"; log "router driver: $(basename "$LAB_ROUTER_DRIVER_FILE")"
 fi
 ln -sf /dev/null "$MNT/etc/systemd/system/rpi-eeprom-update.service"
-VER=$(basename "$SRC" | sed -E 's/^mmn-os-(.*)-rpi-arm64\.img\.xz$/\1/')
+VER=$(basename "$SRC" | sed -E 's/^mmn?-os-(.*)-rpi-arm64\.img\.xz$/\1/')
 printf 'release=%s\nkernel=%s\nbuilt=%s\n' "$VER" "$KVER" "$(date -u +%FT%TZ)" | tee "$OUT/release.txt" > "$MNT/etc/mmn-lab-release"
 echo "$ROOTDEV rootfstype=ext4 rootwait console=ttyAMA0,115200 fsck.repair=yes" > "$OUT/cmdline"
 sync; log "OK: $OUT ($VER, $ROOTDEV)"

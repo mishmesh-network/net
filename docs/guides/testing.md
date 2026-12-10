@@ -2,10 +2,10 @@
 
 !!! note "Status"
     First version, 2026-12-04. The lab tests the network model with reference
-    configurations written in the test harness. When `mmn-agent` can configure a
+    configurations written in the test harness. When `mm-agent` can configure a
     node by itself, the same scenarios will check the agent instead of the harness.
 
-Every commit and pull request is checked in emulated MMN networks on GitHub
+Every commit and pull request is checked in emulated MishMesh networks on GitHub
 Actions. No hardware is needed for that. This page says what is emulated, how,
 what emulation cannot show, and how real hardware and test users fit in.
 
@@ -34,7 +34,7 @@ what emulation cannot show, and how real hardware and test users fit in.
   40 ms and 2 % loss between islands.
 - **Between islands = WireGuard + Yggdrasil**, the real binaries.
 
-The harness is the Python package [`lab/mmnlab`](https://github.com/mishmesh-network/net/tree/main/lab).
+The harness is the Python package [`lab/mmlab`](https://github.com/mishmesh-network/net/tree/main/lab).
 Each scenario is one short pytest file in `lab/tests/`.
 
 ### Scenarios covered now
@@ -45,13 +45,13 @@ Each scenario is one short pytest file in `lab/tests/`.
 | S2 | Microcomputer with its own WiFi card: AP and manager at once | client, AP, manager | 2 WiFi radios | manager joins the upstream AP and serves its own network; phone reaches the upstream Box |
 | S3 | Island of three Boxes | AP, island | 802.11s + batman-adv | island forms; phone on Box 1 reaches Box 3; island heals when Box 2 is switched off |
 | S4 | Two islands joined by bridges | bridge, island | 802.11s, Ethernet "internet" with loss, WireGuard, Yggdrasil | a node in island A reaches a node in island B over Yggdrasil, both ways |
-| Q1 | Raspberry Pi image boots | Box | QEMU raspi3b, USB network | serial console reaches login, guest network answers (SSH); with MMN OS also `/healthz` and `/api/status` |
+| Q1 | Raspberry Pi image boots | Box | QEMU raspi3b, USB network | serial console reaches login, guest network answers (SSH); with MishMesh OS also `/healthz` and `/api/status` |
 
 ### Scenarios planned
 
 | No. | Scenario | How it will be emulated |
 |---|---|---|
-| S5 | Router driver end to end: user types `192.168.1.1`, `admin`, password; Box configures the router | fake router web UIs (recorded HTML of real models) in a namespace; the driver must turn the emulated router into an AP-only MMN Spot |
+| S5 | Router driver end to end: user types `192.168.1.1`, `admin`, password; Box configures the router | fake router web UIs (recorded HTML of real models) in a namespace; the driver must turn the emulated router into an AP-only MishMesh Spot |
 | S6 | Multi-hop island, dense building, channel and leaf-role choice | `wmediumd` (per-link signal and loss between hwsim radios) or mininet-wifi |
 | S7 | Reticulum over a slow link (LoRa-like, 1 to 10 kbit/s) | unmodified `rnsd` from PyPI with config files only, link limited by `tc`; written and reviewed by a human because of the [Reticulum rules in AI_POLICY.md](https://github.com/mishmesh-network/net/blob/main/AI_POLICY.md) |
 | S8 | MeshCore gateway | community simulator [meshcore_simv2](https://github.com/stachuman/meshcore_simv2) runs unmodified MeshCore firmware code against a virtual radio; the gateway talks to a simulated companion node |
@@ -77,7 +77,7 @@ the image for real hardware:
   DHCP never gets an answer.
 
 The image workflow calls `lab-qemu.yml` after each build with its artifact
-`mmn-os-rpi-arm64`. The test passes when the console shows a login prompt,
+`mm-os-rpi-arm64`. The test passes when the console shows a login prompt,
 `GET /healthz` returns `ok` and `GET /api/status` returns JSON. Stock Raspberry
 Pi OS Lite (pinned, trixie 2026-12-01) boots in about 4 to 5 minutes on a
 GitHub runner.
@@ -86,7 +86,7 @@ Run it on your own Linux machine:
 
 ```sh
 sudo apt install qemu-system-arm qemu-utils mtools device-tree-compiler fdisk xz-utils
-lab/qemu/boot-smoke.sh mmn-os-0.1.0-rpi-arm64.img.xz --http
+lab/qemu/boot-smoke.sh mm-os-0.1.0-rpi-arm64.img.xz --http
 ```
 
 QEMU emulates every CPU instruction, so a boot takes several minutes.
@@ -100,7 +100,7 @@ lab/scripts/ci-prepare.sh
 cd lab && sudo python3 -m pytest -v
 ```
 
-Set `MMNLAB_KEEP_LOGS=/tmp/lab-logs` to keep the hostapd, wpa_supplicant,
+Set `MMLAB_KEEP_LOGS=/tmp/lab-logs` to keep the hostapd, wpa_supplicant,
 dnsmasq and Yggdrasil logs. In CI they are attached to the run as the
 `lab-logs` artifact.
 
@@ -126,7 +126,7 @@ routers. These need real hardware:
 2. A small PC on the same desk is a **self-hosted GitHub runner** with the label
    `mmn-bench`. It flashes the release candidate over the network (network boot
    or USB SD muxer), power-cycles the Boxes through a USB relay or smart plugs,
-   and runs the same pytest scenarios against real devices (`mmnlab` gets a
+   and runs the same pytest scenarios against real devices (`mmlab` gets a
    "real node" backend that talks SSH instead of `ip netns exec`).
 3. Nightly and before every release. Results go to the wiki page *Field Tests*.
 
@@ -140,6 +140,6 @@ require approval for outside contributors), because the bench is in someone's ho
 - The Box reports, only with the user's consent, an anonymous health summary
   (boot OK, role chosen, number of neighbours, router model) to the registry.
 - A short checklist after 24 hours: did the router work as AP, did phones see
-  `MMN-…`, was anything slow. Problems go into the *router report* issue form.
+  `MM-…`, was anything slow. Problems go into the *router report* issue form.
 - A release goes from test to stable after N test users in different buildings
   report no blocker.

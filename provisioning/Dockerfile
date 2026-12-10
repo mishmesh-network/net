@@ -1,4 +1,4 @@
-# MMN flasher for self-hosting (Netol Docker Swarm or any Docker host).
+# MishMesh flasher for self-hosting (Netol Docker Swarm or any Docker host).
 # Same code as the Cloudflare Worker; storage is a directory (DATA_DIR).
 FROM node:22-alpine
 WORKDIR /app

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mishmesh.network/schema/provision.v1.json",
-  "title": "MMN provisioning payload v1",
-  "description": "First-boot settings for an MMN Box. Stored in the 64 KiB provisioning slot of the image (offset 1 MiB, magic MMNPROV1) or in /boot/firmware/mmn/provision.json. Consumed and erased on first boot. router is required when mode is 'router' (the default).",
+  "title": "MishMesh provisioning payload v1",
+  "description": "First-boot settings for a MishMesh Box. Stored in the 64 KiB provisioning slot of the image (offset 1 MiB, magic MMNPROV1) or in /boot/firmware/mm/provision.json. Consumed and erased on first boot. router is required when mode is 'router' (the default).",
   "type": "object",
   "required": [
     "v",
@@ -31,7 +31,7 @@
       "format": "date-time"
     },
     "mode": {
-      "description": "How the Box gets the rest of its settings. 'router': router credentials are in this payload. 'lan': wait for the local panel (http://mmn-setup.local). 'zerotier': join remote.zerotier_network and wait for the remote panel.",
+      "description": "How the Box gets the rest of its settings. 'router': router credentials are in this payload. 'lan': wait for the local panel (http://mm-setup.local). 'zerotier': join remote.zerotier_network and wait for the remote panel.",
       "type": "string",
       "enum": [
         "router",

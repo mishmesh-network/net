@@ -11,11 +11,11 @@ from enum import Enum
 
 
 class Role(str, Enum):
-    CLIENT = "client"  # phone or laptop that joins an MMN WiFi network
-    AP = "ap"  # emits the MMN WiFi network ("node", "Access Point")
-    MANAGER = "manager"  # runs mmn-agent: configures Spots, opens links to other nodes
-    BRIDGE = "bridge"  # links islands or MMN transports (5 GHz PtP, WireGuard, LoRa)
-    GATEWAY = "gateway"  # links MMN to a foreign network (MeshCore, Meshtastic, SMS ...)
+    CLIENT = "client"  # phone or laptop that joins a MishMesh WiFi network
+    AP = "ap"  # emits the MishMesh WiFi network ("node", "Access Point")
+    MANAGER = "manager"  # runs mm-agent: configures Spots, opens links to other nodes
+    BRIDGE = "bridge"  # links islands or MishMesh transports (5 GHz PtP, WireGuard, LoRa)
+    GATEWAY = "gateway"  # links MishMesh to a foreign network (MeshCore, Meshtastic, SMS ...)
 
 
 ISLAND = "island"  # not a device role: two or more points that talk to each other

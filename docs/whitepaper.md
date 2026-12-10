@@ -12,7 +12,7 @@ Every ISP upgrade leaves a working WiFi router in a drawer. Our market study est
 
 ## 3. Idea
 
-Pair each unused stock router with a small **MMN Box** (a Linux microcomputer). The router does one simple thing it can always do: broadcast a hotspot. The Box does everything else: it configures the router, links to neighbouring Boxes with its own radio, routes traffic, runs local services and bridges to other networks.
+Pair each unused stock router with a small **MishMesh Box** (a Linux microcomputer). The router does one simple thing it can always do: broadcast a hotspot. The Box does everything else: it configures the router, links to neighbouring Boxes with its own radio, routes traffic, runs local services and bridges to other networks.
 
 ## 4. Design principles
 
@@ -26,15 +26,15 @@ Pair each unused stock router with a small **MMN Box** (a Linux microcomputer). 
 
 ## 5. Architecture in one picture
 
-![MMN layers](assets/diagrams/layers.svg)
+![MishMesh layers](assets/diagrams/layers.svg)
 
-- **Access**: stock router as access point, SSID `MMN-xxxx`; phones use plain IPv4/IPv6, every app works.
+- **Access**: stock router as access point, SSID `MM-xxxx`; phones use plain IPv4/IPv6, every app works.
 - **Island mesh**: 802.11s + batman-adv between Boxes on a dedicated 5 GHz channel.
 - **Global network**: Yggdrasil, IPv6 addresses derived from keys, no central address plan.
 - **Resilience layer**: unmodified Reticulum + LXMF for store-and-forward messages over LoRa and radio when no IP link exists.
 - **Services and gateways**: portal, chat, offline knowledge and maps; Meshtastic, MeshCore, SMS, APRS on Anchors.
 
-See [ADR 0004](adr/0004-ip-core-reticulum-resilience-layer.md) and [Reticulum in MMN](architecture/reticulum.md).
+See [ADR 0004](adr/0004-ip-core-reticulum-resilience-layer.md) and [Reticulum in MishMesh](architecture/reticulum.md).
 
 ## 6. Network shape
 
@@ -47,7 +47,7 @@ See [node roles](architecture/node-roles.md) for the full hierarchy.
 
 ## 7. Motivation of node operators
 
-People run Meshtastic nodes for independence, technical fun, local community and visible impact, not for money. MMN carries this over: a live map and stats ("your node relayed 1,240 messages this week"), badges and local leaderboards, a one-step installer, real usefulness in a crisis, and later **contribution points** from signed proofs of relay, redeemable for network services. See [ADR 0003](adr/0003-points-before-token.md).
+People run Meshtastic nodes for independence, technical fun, local community and visible impact, not for money. MishMesh carries this over: a live map and stats ("your node relayed 1,240 messages this week"), badges and local leaderboards, a one-step installer, real usefulness in a crisis, and later **contribution points** from signed proofs of relay, redeemable for network services. See [ADR 0003](adr/0003-points-before-token.md).
 
 ## 8. Roadmap
 
