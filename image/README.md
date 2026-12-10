@@ -1,6 +1,16 @@
 # MishMesh Network OS image
 
-A ready-to-flash system image for a **Box** (see the [core model](../docs/architecture/core-model.md)): a Raspberry Pi class computer that sits next to a stock router, runs `mm-agent` and gives the user a simple web panel. Boards: **Raspberry Pi 3, 4, 5, Zero 2 W and CM3/4/5 (64-bit)** (`rpi-arm64`) and **x86-64 PCs and virtual machines** (`x86-amd64`: Proxmox, QEMU/KVM, VirtualBox, VMware, Hyper-V; see [x86-64 and virtual machines](#x86-64-and-virtual-machines)); other boards are added as board files (see [Adding a board](#adding-a-board)).
+**MM OS** (MishMesh OS): the system image for a **Box** (see the [core model](../docs/architecture/core-model.md)). MM OS is the system; a Box is any computer that runs it next to a stock router, runs `mm-agent` and gives the user a simple web panel. Boards and their status (full table and role advice: [Hardware platforms for MM OS](../docs/guides/platforms.md)):
+
+| Board | Hardware | Status |
+|---|---|---|
+| `rpi-arm64` | Raspberry Pi 3, 4, 5, Zero 2 W, CM3/4/5 (64-bit) | tested (QEMU raspi3b) |
+| `x86-amd64` | x86-64 PCs, old laptops, thin clients, virtual machines (see [x86-64 and virtual machines](#x86-64-and-virtual-machines)) | tested (QEMU, BIOS and UEFI) |
+| `generic-arm64` | 64-bit ARM with UEFI: QEMU virt, Proxmox/UTM on ARM, arm64 servers, EDK2 boards | tested (QEMU virt, UEFI) |
+| `orangepi-zero3`, `orangepi-zero2w`, `bananapi-m4zero` | Allwinner H618 boards, Armbian base | untested (built, chroot checks only) |
+| `luckfox-pico-max` | Rockchip RV1106, 256 MB, 32-bit ARM, Armbian base | experimental |
+
+Other boards are added as board files (see [Adding a board](#adding-a-board)).
 
 User guide: [Set up a node with the MishMesh OS image](../docs/guides/install-node.md).
 
@@ -76,7 +86,7 @@ The panel checks that the router answers, records its web interface (title, serv
 
 ## Build it yourself
 
-Requirements: Linux, root, `parted`, `fdisk` (sfdisk), `e2fsprogs`, `mtools`, `xz-utils`, `gpg`, `python3`, Go 1.24, and for the Raspberry Pi board on an x86 host also `qemu-user-static` with binfmt_misc.
+Requirements: Linux, root, `parted`, `fdisk` (sfdisk), `e2fsprogs`, `mtools`, `dosfstools`, `xz-utils`, `gpg`, `python3`, Go 1.24, and for arm64 boards on an x86 host, or any armhf board, also `qemu-user-static` with binfmt_misc.
 
 ```bash
 cd agent && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o ../image/out/mm-agent ./cmd/mm-agent && cd ..
@@ -100,7 +110,7 @@ With `-root` the agent never runs real system commands; it logs them instead.
 
 | Event | What happens |
 |---|---|
-| Pull request or push to `main` touching `image/` or `agent/` | [`image.yml`](../.github/workflows/image.yml) builds both boards on native runners (arm64, x86-64) and keeps them as the Actions artifacts `mm-os-rpi-arm64` and `mm-os-x86-amd64` for 7 days; the x86 image is booted under BIOS and UEFI |
+| Pull request or push to `main` touching `image/` or `agent/` | [`image.yml`](../.github/workflows/image.yml) builds every board (arm64 boards on native arm64 runners, x86-64 and the 32-bit ARM board on x86-64 runners) and keeps them as the Actions artifacts `mm-os-<board>` for 7 days; the Raspberry Pi image boots in QEMU raspi3b, the x86 image under BIOS and UEFI, the generic arm64 image on QEMU virt with UEFI. Untested and experimental boards cannot block a release |
 | release-please merges a release PR (tag `vX.Y.Z`) | [`release-please.yml`](../.github/workflows/release-please.yml) calls `image.yml`, which attaches the image to the GitHub Release |
 | a maintainer pushes a `v*` tag, or runs the workflow by hand with a tag | same as above |
 
@@ -111,6 +121,7 @@ Release assets per board:
 | `mm-os-X.Y.Z-rpi-arm64.img.xz` | flash with Raspberry Pi Imager, balenaEtcher or `dd` |
 | `….img.xz.sha256`, `….img.sha256`, `SHA256SUMS` | checksums of the compressed and the raw image |
 | `….packages.tsv` | every Debian package and version in the image |
+| `….board.json`, `mm-os-X.Y.Z-platforms.json` | board name, architecture, base image and status (tested / untested / experimental) |
 | `….os-list.json` | Raspberry Pi Imager repository entry (App Options → Content Repository → custom URL) |
 | `….head.img.gz`, `….tail.img.gz`, `….parts.json` | parts for the web image generator ([provisioning](../provisioning/)) |
 
@@ -125,11 +136,21 @@ Reproducibility: the base image is pinned by SHA256 and the build time comes fro
 
 ## Adding a board
 
-Create `boards/<board>.env` with `BASE_URL`, `BASE_SHA256`, `BOARD_ARCH`, `DEBIAN_SUITE` and `GROW_MB`, and add the board to the matrix in `image.yml`. Optional: `BASE_FORMAT` (`img.xz` or `tar.xz`), `ROOT_PART` and `BOOT_PART` (defaults 2 and 1), `BIOS_BOOT_PART` (moved off the slot, GRUB re-installed) and `boards/<board>.customize.sh` (extra steps in the chroot). The base must be a Debian-family image, and no partition may start before 2 MiB once the build is done (the provisioning slot sits at 1 MiB). Armbian images for Orange Pi and Radxa boards fit this pattern.
+Create `boards/<board>.env` with `BASE_URL`, `BASE_SHA256`, `BOARD_ARCH` (`arm64`, `amd64` or `armhf`), `DEBIAN_SUITE`, `GROW_MB`, `BOARD_NAME` and `BOARD_STATUS` (`tested`, `untested`, `experimental`; `BOARD_TEST` names the CI boot test), and add the board to the matrix in `image.yml` with the same status. Optional:
+
+| Variable | Use |
+|---|---|
+| `BASE_FORMAT` | `img.xz` (default) or `tar.xz` (Debian cloud tarball with `disk.raw`) |
+| `ROOT_PART`, `BOOT_PART` | partition numbers (defaults 2 and 1). `BOOT_PART=none`: no FAT boot partition (Armbian); `mm.conf` goes to `/boot/firmware` on the root file system |
+| `BIOS_BOOT_PART` | BIOS boot partition moved off the slot to 2 MiB, GRUB re-installed (x86) |
+| `EFI_MOVE_PART` | FAT EFI partition rebuilt at 2 MiB with the same serial and PARTUUID (Debian arm64 cloud image) |
+| `BOARD_HOOK` | name of `boards/<hook>.customize.sh` run in the chroot (default: the board name). `armbian` fits every Armbian minimal image: NetworkManager, Avahi, SSH off, root locked, no first-login wizard, `/boot/firmware` bind mount |
+
+The base must be a Debian-family image, and no partition or boot loader may use 1 MiB to 1 MiB + 64 KiB once the build is done (the provisioning slot); the build stops if it does. Allwinner images keep U-Boot below 1 MiB and start the root partition at 4 MiB; Rockchip images from Armbian start at 16 MiB. A board becomes **tested** only with a CI boot test or a recorded run on real hardware.
 
 ## Planned
 
 - A/B updates with signed bundles and rollback (RAUC or SWUpdate).
 - Router drivers shipped in the image.
 - Mesh (802.11s + batman-adv) and Yggdrasil blocks switched on by the agent.
-- Images for Armbian boards and an OpenWrt package for Box Lite.
+- More Armbian boards (Radxa, NanoPi, Orange Pi 5) once someone can test them, an installer for an existing Debian/Armbian system, and an OpenWrt package for Box Lite.
