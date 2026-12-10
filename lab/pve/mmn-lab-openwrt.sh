@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Create the lab's stand-in "stock router": an OpenWrt x86-64 VM with the host's
-# WiFi card passed through, so it broadcasts a real MMN-xxxx network.
+# WiFi card passed through, so it broadcasts a real MM-xxxx network.
 # Usage: mmn-lab-openwrt.sh            (reads /etc/mmn-lab/lab.env and $LAB_ROUTER_ENV)
 #   eth0 = LAN  -> $LAB_BR_TEST  (static $ROUTER_IP/24, no DHCP: the Box serves DHCP, scenario S1)
-#   eth1 = WAN  -> $LAB_OWRT_WAN_BR (DHCP; only for package installs, the MMN plan turns it off)
+#   eth1 = WAN  -> $LAB_OWRT_WAN_BR (DHCP; only for package installs, the MishMesh plan turns it off)
 #   eth2 = mgmt -> $LAB_BR_MGMT  ($LAB_OWRT_MGMT_IP, SSH and LuCI for the lab admin)
 # Root password = ROUTER_PASSWORD (the Box gets the same value in its provisioning payload).
 # SSH: public keys from $LAB_SSH_KEYS_FILE. WiFi: PCI device $LAB_WIFI_PCI (optional).
@@ -30,7 +30,7 @@ HASH=$(python3 -c 'import crypt,os,sys; print(crypt.crypt(sys.argv[1], crypt.mks
 sed -i "s|^root:[^:]*:|root:$HASH:|" "$M/etc/shadow"
 [ -s "${LAB_SSH_KEYS_FILE:-/nonexistent}" ] && install -m 600 "$LAB_SSH_KEYS_FILE" "$M/etc/dropbear/authorized_keys"
 cat > "$M/etc/uci-defaults/90-mmn-lab" <<EOF
-# MMN lab stand-in router (first boot only)
+# MishMesh lab stand-in router (first boot only)
 uci set network.lan.ipaddr='$ROUTER_IP'
 uci set network.lan.netmask='255.255.255.0'
 uci set network.wan.device='eth1'; uci set network.wan6.device='eth1'
@@ -44,7 +44,7 @@ uci commit
 exit 0
 EOF
 [ -n "${LAB_WIFI_PCI:-}" ] && cat > "$M/etc/rc.local" <<'EOF'
-# MMN lab: first boot with a WiFi card: install the driver, firmware and hostapd, then reboot once
+# MishMesh lab: first boot with a WiFi card: install the driver, firmware and hostapd, then reboot once
 if [ ! -e /etc/mmn-lab-wifi-done ]; then
   ( for i in $(seq 1 30); do apk update >/dev/null 2>&1 && break; sleep 10; done
     apk add kmod-iwlwifi iwlwifi-firmware-iwl7260 wpad-basic-mbedtls iw >/tmp/mmn-lab-apk.log 2>&1 || exit 0
@@ -56,7 +56,7 @@ exit 0
 EOF
 sync; umount "$M"
 qm create "$ID" --name "$LAB_OWRT_NAME" --ostype l26 --cores 1 --memory 256 --onboot 1 --tags mmn-lab \
-  --description "MMN lab stand-in stock router (OpenWrt $V). LAN on $LAB_BR_TEST, WAN on ${LAB_OWRT_WAN_BR}, mgmt $LAB_OWRT_MGMT_IP." \
+  --description "MishMesh lab stand-in stock router (OpenWrt $V). LAN on $LAB_BR_TEST, WAN on ${LAB_OWRT_WAN_BR}, mgmt $LAB_OWRT_MGMT_IP." \
   --net0 "virtio,bridge=$LAB_BR_TEST" --net1 "virtio,bridge=$LAB_OWRT_WAN_BR" --net2 "virtio,bridge=$LAB_BR_MGMT" \
   --serial0 socket --scsihw virtio-scsi-single
 qm importdisk "$ID" "$D/$F" "$LAB_STORAGE" >/dev/null

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Shared fixtures. Lab tests need root and mac80211_hwsim; they skip elsewhere
-unless MMNLAB_REQUIRE=1 (set in CI), in which case a missing tool is a failure."""
+unless MMLAB_REQUIRE=1 (set in CI), in which case a missing tool is a failure."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import shutil
 
 import pytest
 
-from mmnlab import hwsim_available
+from mmlab import hwsim_available
 
 TOOLS = ("ip", "iw", "hostapd", "wpa_supplicant", "dnsmasq", "udhcpc", "batctl", "wg", "yggdrasil", "tc")
 
@@ -28,6 +28,6 @@ def lab_ready() -> None:
     missing = _missing()
     if missing:
         msg = "lab needs: " + ", ".join(missing)
-        if os.environ.get("MMNLAB_REQUIRE") == "1":
+        if os.environ.get("MMLAB_REQUIRE") == "1":
             pytest.fail(msg)
         pytest.skip(msg)

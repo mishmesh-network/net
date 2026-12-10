@@ -8,8 +8,8 @@ copyright: Text CC BY-SA 4.0 · Code GPL-3.0-or-later
 
 theme:
   name: material
-  logo: assets/mmn-mark.svg
-  favicon: assets/mmn-mark.svg
+  logo: assets/mishmesh-mark.svg
+  favicon: assets/mishmesh-mark.svg
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -21,7 +21,7 @@ theme:
       toggle: { icon: material/weather-sunny, name: Light mode }
   features: [navigation.sections, navigation.top, content.code.copy, search.suggest]
 
-extra_css: [assets/mmn.css]
+extra_css: [assets/mishmesh.css]
 
 markdown_extensions:
   - admonition
@@ -40,7 +40,7 @@ nav:
       - Deployment scenarios: architecture/deployment-scenarios.md
       - Node roles: architecture/node-roles.md
       - Addressing and transport: architecture/addressing-and-transport.md
-      - Reticulum in MMN: architecture/reticulum.md
+      - Reticulum in MishMesh: architecture/reticulum.md
       - Gateways: architecture/gateways.md
       - Security and privacy: architecture/security.md
       - Provisioning and web flasher: architecture/provisioning.md

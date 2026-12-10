@@ -17,9 +17,9 @@ GW="${LAB_CI_GATEWAY:-$(ip route show default | awk '{print $3; exit}')}"; U=/et
 log() { echo "[mmn-lab-runner] $*"; }
 firewall() {  # host-side rules on the container's veth: the runner cannot reach Netol LANs, ZeroTier or this host
   cat > /etc/mmn-lab/runner.nft <<EOF
-table bridge mmn_lab_runner
-delete table bridge mmn_lab_runner
-table bridge mmn_lab_runner {
+table bridge mm_lab_runner
+delete table bridge mm_lab_runner
+table bridge mm_lab_runner {
   set private4 { type ipv4_addr; flags interval; elements = { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, 169.254.0.0/16 } }
   chain runner_forward {
     type filter hook forward priority 0; policy accept;
@@ -37,7 +37,7 @@ table bridge mmn_lab_runner {
 EOF
   cat > $U/mmn-lab-runner-fw.service <<EOF
 [Unit]
-Description=MMN lab: network isolation of the GitHub runner container $CT
+Description=MishMesh lab: network isolation of the GitHub runner container $CT
 Before=pve-guests.service
 [Service]
 Type=oneshot
@@ -54,7 +54,7 @@ setup)
   firewall
   cat > $U/mmn-lab-ci.path <<EOF
 [Unit]
-Description=MMN lab: deploy request from the GitHub runner
+Description=MishMesh lab: deploy request from the GitHub runner
 [Path]
 PathExists=$LAB_DIR/ci/in/request
 [Install]
@@ -62,7 +62,7 @@ WantedBy=paths.target
 EOF
   cat > $U/mmn-lab-ci.service <<EOF
 [Unit]
-Description=MMN lab: handle a deploy request from the GitHub runner
+Description=MishMesh lab: handle a deploy request from the GitHub runner
 [Service]
 Type=oneshot
 ExecStart=$HERE/mmn-lab-ci-host.sh
@@ -74,7 +74,7 @@ EOF
     pveam list local | grep -q "$T" || pveam download local "$T"
     pct create "$CT" "local:vztmpl/$T" --hostname "$NAME" --unprivileged 1 --cores 1 --memory "${LAB_CI_MEM:-1024}" --swap 512 \
       --rootfs "$LAB_STORAGE:${LAB_CI_DISK_GB:-6}" --net0 "name=eth0,bridge=${LAB_CI_BRIDGE:-vmbr0},ip=dhcp,ip6=manual" \
-      --onboot 1 --features nesting=1 --tags mmn-lab --description "MMN lab GitHub runner $NAME (internet only, no Proxmox rights)" \
+      --onboot 1 --features nesting=1 --tags mmn-lab --description "MishMesh lab GitHub runner $NAME (internet only, no Proxmox rights)" \
       --mp0 "$LAB_DIR/ci/in,mp=/lab-ci/in" --mp1 "$LAB_DIR/ci/out,mp=/lab-ci/out,ro=1"
   fi
   pct status "$CT" | grep -q running || pct start "$CT"; sleep 8

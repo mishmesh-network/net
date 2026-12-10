@@ -2,7 +2,7 @@
 
 Status: proposal (2026-12-01). Role names are working names, like the rest of the [node roles](../architecture/node-roles.md).
 
-An unused smartphone already has what an MMN Box needs: a battery that acts as a UPS, Wi-Fi, Bluetooth LE, GPS, a screen and a camera for QR setup, and an ARM CPU. GSMA estimates 5 to 10 billion dormant phones worldwide; our estimate is about **1.0 billion** (range 0.35 to 2.7 billion) old smartphones still able to run current apps, about twice the pool of unused routers. Full analysis and sources: [radio repository, 2026-12-01](https://github.com/mishmesh-network/radio/tree/main/docs).
+An unused smartphone already has what a MishMesh Box needs: a battery that acts as a UPS, Wi-Fi, Bluetooth LE, GPS, a screen and a camera for QR setup, and an ARM CPU. GSMA estimates 5 to 10 billion dormant phones worldwide; our estimate is about **1.0 billion** (range 0.35 to 2.7 billion) old smartphones still able to run current apps, about twice the pool of unused routers. Full analysis and sources: [radio repository, 2026-12-01](https://github.com/mishmesh-network/radio/tree/main/docs).
 
 ## Phone roles
 
@@ -11,7 +11,7 @@ An unused smartphone already has what an MMN Box needs: a battery that acts as a
 | **Phone Gate** | Screen, brain and Wi-Fi uplink of a radio with a proper antenna: Meshtastic/MeshCore/RNode LoRa node over BLE or USB, APRS TNC, RTL-SDR (receive only) | Android; iOS for BLE LoRa only | No |
 | **Phone Spot** | Local Wi-Fi access point (`LocalOnlyHotspot` or system hotspot) serving the captive page, chat, map and Kiwix | Android 8+ | No |
 | **Phone Box (leaf)** | Replaces the Pi next to a stock router: runs the router driver over Wi-Fi or USB Ethernet, joins Yggdrasil (official Android app), reports to the map; no island mesh | Android | No |
-| **Phone Box (full)** | Full Linux node: batman-adv, Yggdrasil, rnsd, mmn-agent | postmarketOS or rooted Android | Yes |
+| **Phone Box (full)** | Full Linux node: batman-adv, Yggdrasil, rnsd, mm-agent | postmarketOS or rooted Android | Yes |
 
 iOS can be a client and a BLE controller of a LoRa radio, but not a Spot or Box: Personal Hotspot needs a carrier data plan and iOS does not keep local servers running in the background.
 
@@ -21,7 +21,7 @@ Phones have no antenna socket. Put the antenna on the radio (LoRa node on a wind
 
 ## Operating rules
 
-- Factory reset, no personal accounts, only the MMN app; treat the phone as untrusted transport (all MMN traffic is end-to-end encrypted).
+- Factory reset, no personal accounts, only the MishMesh app; treat the phone as untrusted transport (all MishMesh traffic is end-to-end encrypted).
 - Plugged in 24/7: use a charge limit (for example 80%) or a timer plug, keep it cool, replace swollen batteries at once.
 - Foreground service and battery optimisation off, or Android will stop the node.
 - Accept only phones the volunteer owns; activation and SIM locks removed by the owner.

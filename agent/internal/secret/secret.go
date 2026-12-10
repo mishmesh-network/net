@@ -84,7 +84,7 @@ func (s *Store) load() (map[string]string, error) {
 	if len(blob) < ns {
 		return nil, errors.New("secret store is truncated")
 	}
-	plain, err := gcm.Open(nil, blob[:ns], blob[ns:], []byte("mmn-secrets-v1"))
+	plain, err := gcm.Open(nil, blob[:ns], blob[ns:], []byte("mm-secrets-v1"))
 	if err != nil {
 		return nil, fmt.Errorf("secret store cannot be decrypted: %w", err)
 	}
@@ -104,7 +104,7 @@ func (s *Store) save(m map[string]string) error {
 	if _, err := rand.Read(nonce); err != nil {
 		return err
 	}
-	blob := gcm.Seal(nonce, nonce, plain, []byte("mmn-secrets-v1"))
+	blob := gcm.Seal(nonce, nonce, plain, []byte("mm-secrets-v1"))
 	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
 		return err
 	}

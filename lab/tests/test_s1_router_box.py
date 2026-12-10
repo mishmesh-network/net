@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Scenario 1: any stock router + a microcomputer (Box) on Ethernet.
 
-    phone ))) stock router (AP only, bridged) ==eth== Box (DHCP, MMN services)
+    phone ))) stock router (AP only, bridged) ==eth== Box (DHCP, MishMesh services)
 
 The router keeps no IP services of its own: this is the target state that the
-router drivers apply (see drivers/src/mmn_drivers/plan.py).
+router drivers apply (see drivers/src/mm_drivers/plan.py).
 """
 
-from mmnlab import lab
-from mmnlab.roles import Role
+from mmlab import lab
+from mmlab.roles import Role
 
-SSID, PSK = "MMN-s1", "mmn-test-key-1"
+SSID, PSK = "MM-s1", "mm-test-key-1"
 
 
 def test_phone_reaches_box_through_stock_router(lab_ready: None) -> None:

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Drive the lab Box's panel like a person would: log in, press "check router".
 
-mmn-agent 0.0.2 stores the router from provisioning (phase 'saved') but checks it
+mm-agent 0.0.2 stores the router from provisioning (phase 'saved') but checks it
 and runs the driver only when the panel asks (POST /router/recheck).
 Usage: mmn-lab-panel.py recheck   -> prints the router phase and driver output as JSON
 Env: LAB_MGMT_VM_IP, LAB_PANEL_PASSWORD_FILE (default /etc/mmn-lab/panel.password).

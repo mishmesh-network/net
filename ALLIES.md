@@ -1,14 +1,14 @@
 # Allies and upstream projects
 
-MMN does not reinvent what already works. These are the projects we build on, bridge to or learn from. Being listed does not imply endorsement by those projects.
+MishMesh does not reinvent what already works. These are the projects we build on, bridge to or learn from. Being listed does not imply endorsement by those projects.
 
 ## Network core and resilience layer
 
-| Project | Role for MMN | Links |
+| Project | Role for MishMesh | Links |
 |---|---|---|
 | Reticulum (RNS) | Optional resilience layer (LXMF, LoRa), used **unmodified** as an external dependency; Reticulum License, not OSI; mirror only | [site](https://reticulum.network) · [repo](https://github.com/markqvist/Reticulum) · [manual](https://reticulum.network/manual/) |
 | LXMF | Store-and-forward messaging over Reticulum | [repo](https://github.com/markqvist/LXMF) |
-| Sideband, NomadNet, MeshChatX, Columba | Reticulum clients compatible with MMN Boxes | [Sideband](https://github.com/markqvist/Sideband) · [NomadNet](https://github.com/markqvist/NomadNet) |
+| Sideband, NomadNet, MeshChatX, Columba | Reticulum clients compatible with MishMesh Boxes | [Sideband](https://github.com/markqvist/Sideband) · [NomadNet](https://github.com/markqvist/NomadNet) |
 | Reticulum community | Community implementations and coordination | [Reticulum-Community](https://github.com/Reticulum-Community) · [microReticulum](https://github.com/attermann/microReticulum) · [awesome-reticulum](https://github.com/lorien/awesome-reticulum) |
 | Yggdrasil | **Global IP core**: encrypted IPv6 overlay, address derived from key | [site](https://yggdrasil-network.github.io) · [repo](https://github.com/yggdrasil-network/yggdrasil-go) |
 | B.A.T.M.A.N. advanced | **Island core**: layer-2 mesh routing over 802.11s | [site](https://www.open-mesh.org) |

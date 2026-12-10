@@ -2,11 +2,11 @@
 export const STRINGS = {
   en: {
     title: 'Flasher',
-    lead: 'Prepare an MMN Box (Raspberry Pi) for your router, or flash a LoRa board, straight from this page. Your router password stays in your browser.',
-    tab_box: 'MMN Box (Raspberry Pi)', tab_lora: 'LoRa and radio boards', tab_help: 'Help',
+    lead: 'Prepare a MishMesh Box (Raspberry Pi) for your router, or flash a LoRa board, straight from this page. Your router password stays in your browser.',
+    tab_box: 'MishMesh Box (Raspberry Pi)', tab_lora: 'LoRa and radio boards', tab_help: 'Help',
     step1: '1. Image and setup mode', image: 'Image', mode: 'How will the Box get its settings?',
     mode_router: 'Now: I enter my router login here (simplest)',
-    mode_lan: 'Later: on a page in my home network (mmn-setup.local)',
+    mode_lan: 'Later: on a page in my home network (mm-setup.local)',
     mode_zerotier: 'Later: remotely over ZeroTier (needs internet)',
     step2: '2. Your router', router_hint: 'The login you use for the router admin page. After setup the Box changes this password to a random one and keeps it encrypted on the Box.',
     router_ip: 'Router address', router_user: 'User', router_password: 'Password',
@@ -22,7 +22,7 @@ export const STRINGS = {
     footer: 'MishMesh Network · GPL-3.0-or-later',
     building: 'Building your image', saved: 'Saved', done_build: 'Done. Flash this file with Raspberry Pi Imager ("Use custom") or balenaEtcher, put the card in the Box, connect the Box to the router with a cable and power it on.',
     done_bootfs: 'Settings written to the card. Eject it safely and put it in the Box.',
-    done_json: 'Copy this file to the card\'s boot drive as mmn/provision.json.',
+    done_json: 'Copy this file to the card\'s boot drive as mm/provision.json.',
     done_link: 'Link valid until {t}. It works once. Anyone with the link can read your router login, so send it only over a private channel.',
     drop_ready: 'Settings from a link loaded. Choose how to save them below.',
     no_images: 'No images published yet. You can still download the settings file and copy it onto a generic image.',
@@ -35,9 +35,9 @@ export const STRINGS = {
     err_not_uf2: 'That file is not a UF2 file.', err_not_uf2_drive: 'That drive is not a board in UF2 bootloader mode (no INFO_UF2.TXT).',
     help: `<h3>Which way should I choose?</h3>
 <table><tr><th>You have</th><th>Do this</th></tr>
-<tr><td>Raspberry Pi + any router</td><td>Tab "MMN Box", mode "Now", "Download my image", flash with Raspberry Pi Imager.</td></tr>
-<tr><td>Already flashed generic MMN image</td><td>"Write settings to a flashed SD card" (Chrome/Edge) or "Download settings file" and copy it to <code>mmn/provision.json</code> on the boot drive.</td></tr>
-<tr><td>No router login at hand</td><td>Mode "Later: on a page in my home network". Then open <code>http://mmn-setup.local</code> from a computer in the same network.</td></tr>
+<tr><td>Raspberry Pi + any router</td><td>Tab "MishMesh Box", mode "Now", "Download my image", flash with Raspberry Pi Imager.</td></tr>
+<tr><td>Already flashed generic MishMesh image</td><td>"Write settings to a flashed SD card" (Chrome/Edge) or "Download settings file" and copy it to <code>mm/provision.json</code> on the boot drive.</td></tr>
+<tr><td>No router login at hand</td><td>Mode "Later: on a page in my home network". Then open <code>http://mm-setup.local</code> from a computer in the same network.</td></tr>
 <tr><td>Helping someone far away</td><td>Mode "Later: remotely over ZeroTier", or create a 1-hour link and send it privately.</td></tr>
 <tr><td>LoRa board (Heltec, T-Beam, RAK)</td><td>Tab "LoRa and radio boards".</td></tr></table>
 <h3>What a browser cannot do</h3>
@@ -46,11 +46,11 @@ export const STRINGS = {
   },
   pl: {
     title: 'Flasher',
-    lead: 'Przygotuj MMN Box (Raspberry Pi) dla swojego routera albo wgraj firmware na płytkę LoRa, prosto z tej strony. Hasło do routera zostaje w Twojej przeglądarce.',
-    tab_box: 'MMN Box (Raspberry Pi)', tab_lora: 'Płytki LoRa i radiowe', tab_help: 'Pomoc',
+    lead: 'Przygotuj MishMesh Box (Raspberry Pi) dla swojego routera albo wgraj firmware na płytkę LoRa, prosto z tej strony. Hasło do routera zostaje w Twojej przeglądarce.',
+    tab_box: 'MishMesh Box (Raspberry Pi)', tab_lora: 'Płytki LoRa i radiowe', tab_help: 'Pomoc',
     step1: '1. Obraz i sposób konfiguracji', image: 'Obraz', mode: 'Skąd Box weźmie ustawienia?',
     mode_router: 'Teraz: wpisuję tu login do routera (najprościej)',
-    mode_lan: 'Później: na stronie w mojej sieci domowej (mmn-setup.local)',
+    mode_lan: 'Później: na stronie w mojej sieci domowej (mm-setup.local)',
     mode_zerotier: 'Później: zdalnie przez ZeroTier (wymaga internetu)',
     step2: '2. Twój router', router_hint: 'Login, którym logujesz się do panelu routera. Po konfiguracji Box zmieni to hasło na losowe i przechowa je zaszyfrowane.',
     router_ip: 'Adres routera', router_user: 'Użytkownik', router_password: 'Hasło',
@@ -66,7 +66,7 @@ export const STRINGS = {
     footer: 'MishMesh Network · GPL-3.0-or-later',
     building: 'Buduję Twój obraz', saved: 'Zapisano', done_build: 'Gotowe. Wgraj ten plik programem Raspberry Pi Imager („Use custom”) lub balenaEtcher, włóż kartę do Boxa, połącz Box kablem z routerem i włącz zasilanie.',
     done_bootfs: 'Ustawienia zapisane na karcie. Bezpiecznie ją wysuń i włóż do Boxa.',
-    done_json: 'Skopiuj ten plik na dysk rozruchowy karty jako mmn/provision.json.',
+    done_json: 'Skopiuj ten plik na dysk rozruchowy karty jako mm/provision.json.',
     done_link: 'Link ważny do {t}. Działa jeden raz. Kto ma link, ten może odczytać login do routera, więc wyślij go tylko prywatnym kanałem.',
     drop_ready: 'Wczytano ustawienia z linku. Wybierz poniżej, jak je zapisać.',
     no_images: 'Nie ma jeszcze opublikowanych obrazów. Możesz pobrać plik ustawień i skopiować go na obraz ogólny.',
@@ -79,9 +79,9 @@ export const STRINGS = {
     err_not_uf2: 'To nie jest plik UF2.', err_not_uf2_drive: 'Ten dysk to nie płytka w trybie bootloadera UF2 (brak INFO_UF2.TXT).',
     help: `<h3>Którą drogę wybrać?</h3>
 <table><tr><th>Masz</th><th>Zrób tak</th></tr>
-<tr><td>Raspberry Pi + dowolny router</td><td>Zakładka „MMN Box”, tryb „Teraz”, „Pobierz mój obraz”, wgraj programem Raspberry Pi Imager.</td></tr>
-<tr><td>Wgrany już obraz ogólny MMN</td><td>„Zapisz ustawienia na wgraną kartę SD” (Chrome/Edge) albo „Pobierz plik ustawień” i skopiuj go jako <code>mmn/provision.json</code> na dysk rozruchowy.</td></tr>
-<tr><td>Nie mam pod ręką loginu do routera</td><td>Tryb „Później: na stronie w mojej sieci domowej”. Potem otwórz <code>http://mmn-setup.local</code> z komputera w tej samej sieci.</td></tr>
+<tr><td>Raspberry Pi + dowolny router</td><td>Zakładka „MishMesh Box”, tryb „Teraz”, „Pobierz mój obraz”, wgraj programem Raspberry Pi Imager.</td></tr>
+<tr><td>Wgrany już obraz ogólny MishMesh</td><td>„Zapisz ustawienia na wgraną kartę SD” (Chrome/Edge) albo „Pobierz plik ustawień” i skopiuj go jako <code>mm/provision.json</code> na dysk rozruchowy.</td></tr>
+<tr><td>Nie mam pod ręką loginu do routera</td><td>Tryb „Później: na stronie w mojej sieci domowej”. Potem otwórz <code>http://mm-setup.local</code> z komputera w tej samej sieci.</td></tr>
 <tr><td>Pomagam komuś na odległość</td><td>Tryb „Później: zdalnie przez ZeroTier” albo utwórz link na 1 godzinę i wyślij go prywatnie.</td></tr>
 <tr><td>Płytka LoRa (Heltec, T-Beam, RAK)</td><td>Zakładka „Płytki LoRa i radiowe”.</td></tr></table>
 <h3>Czego przeglądarka nie potrafi</h3>

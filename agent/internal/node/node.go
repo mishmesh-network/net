@@ -2,7 +2,7 @@
 
 // Package node is the agent's core: it ties together identity, settings,
 // the secret store, hardware capabilities and OS operations, and keeps the
-// node's state. Both "mmn-agent boot" and the web panel go through it.
+// node's state. Both "mm-agent boot" and the web panel go through it.
 package node
 
 import (
@@ -78,17 +78,17 @@ type APState struct {
 }
 
 // UplinkState is the WiFi client link (wifi-sta) of this Box to another
-// point, e.g. a neighbour's Spot broadcasting MMN-xxxx.
+// point, e.g. a neighbour's Spot broadcasting MM-xxxx.
 type UplinkState struct {
 	Iface string `json:"iface,omitempty"`
 	SSID  string `json:"ssid,omitempty"`
 	Error string `json:"error,omitempty"`
 }
 
-// State is persisted in /var/lib/mmn/state.json.
+// State is persisted in /var/lib/mm/state.json.
 type State struct {
 	PanelHash       string       `json:"panel_hash,omitempty"`
-	ConfPanelHash   string       `json:"conf_panel_hash,omitempty"` // last hash taken from mmn.conf
+	ConfPanelHash   string       `json:"conf_panel_hash,omitempty"` // last hash taken from mm.conf
 	ClaimedAt       time.Time    `json:"claimed_at,omitempty"`
 	Mode            config.Mode  `json:"mode"`
 	ZeroTierNetwork string       `json:"zerotier_network,omitempty"`
@@ -175,18 +175,18 @@ func (n *Node) Snapshot() State {
 	return s
 }
 
-// Hostname is the node's host name, e.g. mmn-k3vq.
+// Hostname is the node's host name, e.g. mm-k3vq.
 func (n *Node) Hostname(prefix string) string {
 	if prefix == "" {
-		prefix = "mmn"
+		prefix = "mm"
 	}
 	return prefix + "-" + n.ID.Suffix(4)
 }
 
 // SSID is the name of the access point this Box emits.
-func (n *Node) SSID() string { return "MMN-" + strings.ToUpper(n.ID.Suffix(4)) }
+func (n *Node) SSID() string { return "MM-" + strings.ToUpper(n.ID.Suffix(4)) }
 
-// Boot applies mmn.conf and provisioning at every start. It is safe to run
+// Boot applies mm.conf and provisioning at every start. It is safe to run
 // more than once.
 func (n *Node) Boot(ctx context.Context, prov *Provisioned) (string, error) {
 	cfg, cfgErr := config.Load(n.P.BootConfig())
@@ -196,7 +196,7 @@ func (n *Node) Boot(ctx context.Context, prov *Provisioned) (string, error) {
 	n.state.LastBoot = n.Now()
 	var notes []string
 	if cfgErr != nil {
-		notes = append(notes, "mmn.conf ignored: "+cfgErr.Error())
+		notes = append(notes, "mm.conf ignored: "+cfgErr.Error())
 		cfg = config.Default()
 	}
 	if cfg.Mode != "" && (cfgErr == nil) {
@@ -208,7 +208,7 @@ func (n *Node) Boot(ctx context.Context, prov *Provisioned) (string, error) {
 	if cfg.WiFiCountry != "" {
 		n.state.WiFiCountry = cfg.WiFiCountry
 	}
-	// A hash in mmn.conf is taken once (and again only when it changes), so
+	// A hash in mm.conf is taken once (and again only when it changes), so
 	// a password changed later in the panel survives reboots.
 	if cfg.PanelPassword != "" && passwd.Valid(cfg.PanelPassword) && cfg.PanelPassword != n.state.ConfPanelHash {
 		n.state.PanelHash, n.state.ConfPanelHash = cfg.PanelPassword, cfg.PanelPassword
@@ -356,7 +356,7 @@ func (n *Node) DefaultGateway() string {
 }
 
 // SaveRouter stores the router login, checks it and, when a driver exists,
-// asks the driver to apply the MMN plan.
+// asks the driver to apply the MishMesh plan.
 func (n *Node) SaveRouter(ctx context.Context, ip, user, pass string) (RouterState, error) {
 	if _, err := router.CheckLocal(ip); err != nil {
 		return RouterState{}, err
@@ -419,10 +419,10 @@ func (n *Node) checkRouter(ctx context.Context, rs RouterState) (RouterState, er
 	return rs, err
 }
 
-// DriverPath is the program that applies the MMN plan to a stock router
+// DriverPath is the program that applies the MishMesh plan to a stock router
 // (shipped by drivers/; absent in images without drivers).
 func (n *Node) DriverPath() string {
-	return filepath.Join(n.P.Root, "usr", "libexec", "mmn", "router-apply")
+	return filepath.Join(n.P.Root, "usr", "libexec", "mm", "router-apply")
 }
 
 func (n *Node) runDriver(ctx context.Context, rs RouterState, pass string) (phase, msg, out string) {
@@ -435,8 +435,8 @@ func (n *Node) runDriver(ctx context.Context, rs RouterState, pass string) (phas
 	key, _ := n.apKey()
 	cmd := exec.CommandContext(ctx, drv)
 	cmd.Env = append(os.Environ(),
-		"MMN_ROUTER_IP="+rs.IP, "MMN_ROUTER_USER="+rs.User, "MMN_ROUTER_PASSWORD="+pass,
-		"MMN_SSID="+n.SSID(), "MMN_WIFI_KEY="+key, "MMN_NODE_ID="+n.ID.ID())
+		"MM_ROUTER_IP="+rs.IP, "MM_ROUTER_USER="+rs.User, "MM_ROUTER_PASSWORD="+pass,
+		"MM_SSID="+n.SSID(), "MM_WIFI_KEY="+key, "MM_NODE_ID="+n.ID.ID())
 	b, err := cmd.CombinedOutput()
 	if err != nil {
 		return PhaseFailed, "the router driver failed: " + err.Error(), string(b)
@@ -444,7 +444,7 @@ func (n *Node) runDriver(ctx context.Context, rs RouterState, pass string) (phas
 	return PhaseConfigured, "router configured; waiting for a manager to connect", string(b)
 }
 
-// apKey returns (and creates) the WPA key used for MMN access points.
+// apKey returns (and creates) the WPA key used for MishMesh access points.
 func (n *Node) apKey() (string, error) {
 	k, ok, err := n.Store.Get(SecretAPKey)
 	if err != nil {
@@ -542,7 +542,7 @@ type Settings struct {
 }
 
 // SaveSettings applies and persists general settings, and mirrors them to
-// mmn.conf so they survive a state reset.
+// mm.conf so they survive a state reset.
 func (n *Node) SaveSettings(ctx context.Context, s Settings) error {
 	if s.Mode != config.ModeLAN && s.Mode != config.ModeZeroTier {
 		return errors.New("unknown mode")

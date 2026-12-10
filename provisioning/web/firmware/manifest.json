@@ -1,5 +1,5 @@
 {
-  "format": "mmn-firmware-manifest/1",
+  "format": "mm-firmware-manifest/1",
   "note": "Binaries are mirrored to the same origin (/fw/...) by the release workflow, with pinned SHA-256, because upstream release hosts do not send CORS headers. Entries stay disabled until a maintainer has tested them on real hardware.",
   "firmware": [
     {

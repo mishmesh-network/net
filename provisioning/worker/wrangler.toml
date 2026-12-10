@@ -1,6 +1,6 @@
-# Cloudflare Workers config for the MMN flasher. NOT deployed yet: needs the
+# Cloudflare Workers config for the MishMesh flasher. NOT deployed yet: needs the
 # founder's approval, the R2 buckets and the custom domain (see README.md).
-name = "mmn-flasher"
+name = "mm-flasher"
 main = "src/index.mjs"
 compatibility_date = "2026-11-01"
 workers_dev = false

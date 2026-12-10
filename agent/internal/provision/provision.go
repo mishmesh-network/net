@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Package provision reads the first-boot provisioning payload of an MMN Box.
+// Package provision reads the first-boot provisioning payload of a MishMesh Box.
 //
 // The payload (schema: provisioning/schema/provision.v1.json) comes from one
 // of two places, checked in this order:
@@ -8,11 +8,11 @@
 //  1. the 64 KiB provisioning slot at byte offset 1 MiB of the boot disk,
 //     written by the web image generator (magic "MMNPROV1", u32 LE length,
 //     UTF-8 JSON, zero padding);
-//  2. a file, normally /boot/firmware/mmn/provision.json, copied by the user
+//  2. a file, normally /boot/firmware/mm/provision.json, copied by the user
 //     onto a generic image.
 //
 // The package only reads, validates and erases. Applying the settings is the
-// job of the caller (mmn-agent boot).
+// job of the caller (mm-agent boot).
 package provision
 
 import (
@@ -37,7 +37,7 @@ const (
 	// Magic starts a filled slot.
 	Magic = "MMNPROV1"
 	// DefaultFile is where a user can drop the payload on the FAT partition.
-	DefaultFile = "/boot/firmware/mmn/provision.json"
+	DefaultFile = "/boot/firmware/mm/provision.json"
 	// DefaultMACTolerance is how far the router's LAN MAC may be from the
 	// MAC printed on its label.
 	DefaultMACTolerance = 4

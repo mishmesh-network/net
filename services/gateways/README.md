@@ -1,6 +1,6 @@
 # Gateways
 
-Bridges between MMN and other systems, usually on Anchors. Each gateway has its own enable switch, because legal rules differ per band and country.
+Bridges between MishMesh and other systems, usually on Anchors. Each gateway has its own enable switch, because legal rules differ per band and country.
 
 | Gateway | Upstream | Status | Notes |
 |---|---|---|---|

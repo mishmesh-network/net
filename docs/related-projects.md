@@ -1,6 +1,6 @@
 # Related projects
 
-MishMesh Network (MMN) is an independent community project. It plans to work with, or build on, the open projects below. None of them is part of MMN, and none of them endorses MMN. Names and links are given only to describe compatibility.
+MishMesh Network is an independent community project. It plans to work with, or build on, the open projects below. None of them is part of MishMesh, and none of them endorses MishMesh. Names and links are given only to describe compatibility.
 
 ## Mesh networking and transport
 
@@ -15,13 +15,13 @@ MishMesh Network (MMN) is an independent community project. It plans to work wit
 | [I2P](https://geti2p.net/) | Open source anonymous overlay network | Mix of public domain, BSD, MIT and GPL parts (open source) | The I2P project community. No registered trademark found. |
 | [B.A.T.M.A.N. advanced (batman-adv)](https://www.open-mesh.org/) | Layer-2 mesh routing in the Linux kernel | GPL-2.0 (open source) | The open-mesh.org community. |
 | [WireGuard®](https://www.wireguard.com/) | Open source VPN tunnel | GPL-2.0 (kernel), various open licences (tools) | "WireGuard" and the "WireGuard" logo are registered trademarks of Jason A. Donenfeld. |
-| [ZeroTier One](https://www.zerotier.com/) | Peer-to-peer virtual network client; used in the MMN OS image for remote setup (disabled by default) | Since v1.16 (2025): client and core MPL-2.0 (open source); network controller under a source-available licence that requires a paid licence for commercial and government use | The name belongs to ZeroTier, Inc. |
+| [ZeroTier One](https://www.zerotier.com/) | Peer-to-peer virtual network client; used in the MishMesh OS image for remote setup (disabled by default) | Since v1.16 (2025): client and core MPL-2.0 (open source); network controller under a source-available licence that requires a paid licence for commercial and government use | The name belongs to ZeroTier, Inc. |
 
 ## Routers and devices
 
 | Project | What it is | Licence | Name / trademark |
 |---|---|---|---|
-| [OpenWrt](https://openwrt.org/) | Open source Linux distribution for routers | GPL-2.0 and others (open source) | OpenWrt is a registered trademark of Software Freedom Conservancy. MMN is not part of, produced by or endorsed by OpenWrt. |
+| [OpenWrt](https://openwrt.org/) | Open source Linux distribution for routers | GPL-2.0 and others (open source) | OpenWrt is a registered trademark of Software Freedom Conservancy. MishMesh is not part of, produced by or endorsed by OpenWrt. |
 | [LibreMesh](https://libremesh.org/) | Open source firmware for community mesh networks, based on OpenWrt | AGPL-3.0 (open source) | The LibreMesh community. |
 | [Freifunk](https://freifunk.net/) | Community wireless networks in German-speaking countries, with open firmware | Open source firmware (Gluon, GPL/BSD) | The Freifunk community. The word "Freifunk" is registered as a German trademark; check use with the local community. |
 | [Armbian](https://www.armbian.com/) | Open source Linux for single-board computers | GPL-2.0 and others (open source) | The Armbian community. |
@@ -30,7 +30,7 @@ MishMesh Network (MMN) is an independent community project. It plans to work wit
 
 | Project | What it is | Licence | Name / trademark |
 |---|---|---|---|
-| [Matrix](https://matrix.org/) | Open standard and open source software for decentralised chat | Specification under Apache-2.0; many open source servers and clients | Matrix is a trademark of The Matrix.org Foundation. MMN is not associated with The Matrix.org Foundation. |
+| [Matrix](https://matrix.org/) | Open standard and open source software for decentralised chat | Specification under Apache-2.0; many open source servers and clients | Matrix is a trademark of The Matrix.org Foundation. MishMesh is not associated with The Matrix.org Foundation. |
 | [Stoat](https://stoat.chat/) (formerly Revolt) | Open source chat platform; runs chat.mishmesh.network | AGPL-3.0 (open source) | The Stoat community. |
 
 ## Hardware and radio technology (not open source)
@@ -40,4 +40,4 @@ MishMesh Network (MMN) is an independent community project. It plans to work wit
 
 ## Notices
 
-All other names are the property of their owners. MMN is compatible with these projects, it is not based on them and does not represent them.
+All other names are the property of their owners. MishMesh is compatible with these projects, it is not based on them and does not represent them.

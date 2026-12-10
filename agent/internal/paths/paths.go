@@ -29,25 +29,25 @@ func (p Paths) join(parts ...string) string {
 func (p Paths) BootDir() string { return p.join("boot", "firmware") }
 
 // BootConfig is the user-editable settings file on the boot partition.
-func (p Paths) BootConfig() string { return p.join("boot", "firmware", "mmn.conf") }
+func (p Paths) BootConfig() string { return p.join("boot", "firmware", "mm.conf") }
 
 // ProvisionFile is the one-time provisioning file on the boot partition.
-func (p Paths) ProvisionFile() string { return p.join("boot", "firmware", "mmn", "provision.json") }
+func (p Paths) ProvisionFile() string { return p.join("boot", "firmware", "mm", "provision.json") }
 
 // StateDir holds the agent's private state (keys, secrets, state.json).
-func (p Paths) StateDir() string { return p.join("var", "lib", "mmn") }
+func (p Paths) StateDir() string { return p.join("var", "lib", "mm") }
 
 // NodeKey is the node's ed25519 private key.
-func (p Paths) NodeKey() string { return p.join("var", "lib", "mmn", "identity", "node.key") }
+func (p Paths) NodeKey() string { return p.join("var", "lib", "mm", "identity", "node.key") }
 
 // StoreKey is the key that encrypts the local secret store.
-func (p Paths) StoreKey() string { return p.join("var", "lib", "mmn", "keys", "store.key") }
+func (p Paths) StoreKey() string { return p.join("var", "lib", "mm", "keys", "store.key") }
 
 // Secrets is the encrypted secret store.
-func (p Paths) Secrets() string { return p.join("var", "lib", "mmn", "secrets.enc") }
+func (p Paths) Secrets() string { return p.join("var", "lib", "mm", "secrets.enc") }
 
 // State is the agent's non-secret state.
-func (p Paths) State() string { return p.join("var", "lib", "mmn", "state.json") }
+func (p Paths) State() string { return p.join("var", "lib", "mm", "state.json") }
 
 // Proc returns a path inside /proc (used to read routes and ARP).
 func (p Paths) Proc(name string) string { return p.join("proc", name) }

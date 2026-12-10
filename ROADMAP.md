@@ -7,7 +7,7 @@ Dates are targets, not promises. Workstreams W1 to W11 are described in [docs/wo
 ## Phase 0: Foundations (Q4 2026) 🚧
 
 - ✅ Manifesto, analysis of similar projects, token and legal study
-- ✅ Architecture: stock router as access point plus MMN Box ([ADR 0002](docs/adr/0002-stock-router-as-access-point.md))
+- ✅ Architecture: stock router as access point plus MishMesh Box ([ADR 0002](docs/adr/0002-stock-router-as-access-point.md))
 - ✅ Deep analysis of Reticulum: IP core with Reticulum as resilience layer ([ADR 0004](docs/adr/0004-ip-core-reticulum-resilience-layer.md))
 - ✅ Brand draft (logo, pictograms, palette)
 - 🚧 Repository, documentation, community channels, website
@@ -17,7 +17,7 @@ Dates are targets, not promises. Workstreams W1 to W11 are described in [docs/wo
 
 - 3 Boxes on a desk: 802.11s + batman-adv, Yggdrasil, LXMF over `rnsd`
 - First throughput-per-hop and MTU/MSS measurements (`lab/`)
-- `mmn-agent` skeleton with role selection
+- `mm-agent` skeleton with role selection
 
 ## M1: First image and drivers, v0.1 (+6 weeks) 🗓️
 
@@ -42,7 +42,7 @@ Dates are targets, not promises. Workstreams W1 to W11 are described in [docs/wo
 ## M4: First city, v0.5 (+12 months) 💭
 
 - City-wide network with an institutional partner (municipality, fire brigade, school)
-- Own MMN Box hardware design (OpenWrt SoC, two radios, secure element)
+- Own MishMesh Box hardware design (OpenWrt SoC, two radios, secure element)
 - Non-profit legal entity
 
 ## v1.0 💭

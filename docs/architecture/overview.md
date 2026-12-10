@@ -3,24 +3,24 @@
 !!! note "Status"
     Proposal for discussion (2026-11-28). Key decision: [ADR 0004, IP core with Reticulum as resilience layer](../adr/0004-ip-core-reticulum-resilience-layer.md).
 
-![MMN layers](../assets/diagrams/layers.svg)
+![MishMesh layers](../assets/diagrams/layers.svg)
 
 ## Components
 
 | Component | Runs on | Responsibility |
 |---|---|---|
-| Stock router (Spot) | the user's unused router | AP mode, DHCP and WAN off, SSID `MMN-xxxx`, WPA2/WPA3, WPS and remote admin off, random admin password kept only on the Box |
-| MMN Box | Box Lite (OpenWrt) or Box Pro (Raspberry Pi class) | layer-3 router for its cell and mesh node |
-| `mmn-agent` (Go) | every Box | role selection, channels, transmit power, health, map reports, points |
+| Stock router (Spot) | the user's unused router | AP mode, DHCP and WAN off, SSID `MM-xxxx`, WPA2/WPA3, WPS and remote admin off, random admin password kept only on the Box |
+| MishMesh Box | Box Lite (OpenWrt) or Box Pro (Raspberry Pi class) | layer-3 router for its cell and mesh node |
+| `mm-agent` (Go) | every Box | role selection, channels, transmit power, health, map reports, points |
 | Router drivers (Python + Playwright) | Box Pro | configure the stock router through its web UI; Box Lite uses a phone wizard instead |
 | Island mesh | Boxes | 802.11s (forwarding off) + batman-adv on a dedicated 5 GHz channel |
 | Global network | Boxes | Yggdrasil 0.5.x, address from key |
-| Bridges | Anchors | WireGuard over internet (MMN traffic only), then 5 GHz PtP |
+| Bridges | Anchors | WireGuard over internet (MishMesh traffic only), then 5 GHz PtP |
 | Resilience layer (optional) | Boxes, Anchors | unmodified `rnsd` + LXMF, RNode LoRa on Anchors |
 | Local services | Boxes | portal, chat, Kiwix, OSM tiles, notice board |
 | Registry and map | mishmesh.network + copies on Anchors | public keys, hexagon map, update signatures; the network works without it |
 
-![MMN node](../assets/diagrams/node.svg)
+![MishMesh node](../assets/diagrams/node.svg)
 
 ## Box variants
 
@@ -28,7 +28,7 @@
 |---|---|---|---|
 | **Box Lite** | OpenWrt travel router with two radios (MT7981 / MT7628 class) | 25 to 50 USD | phone wizard, result verified by scanning the air |
 | **Box Pro** | Raspberry Pi 4/5 or similar + USB WiFi (MT7612U / MT7921AU, mt76) | 90 to 150 USD | automatic, router drivers with a headless browser |
-| **Native node** | an OpenWrt-capable router (about 13% of the pool) | 0 | none, runs MMN itself |
+| **Native node** | an OpenWrt-capable router (about 13% of the pool) | 0 | none, runs MishMesh itself |
 
 ## Islands, Anchors and Bridges
 

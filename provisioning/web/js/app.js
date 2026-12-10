@@ -9,7 +9,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 let lang = 'en';
-try { lang = localStorage.getItem('mmn-lang') || (navigator.language || '').slice(0, 2); } catch {}
+try { lang = localStorage.getItem('mm-lang') || (navigator.language || '').slice(0, 2); } catch {}
 if (!STRINGS[lang]) lang = 'en';
 const t = (k) => STRINGS[lang][k] ?? STRINGS.en[k] ?? k;
 
@@ -180,7 +180,7 @@ async function checkDropLink() {
 function init() {
   $$('[data-lang]').forEach((b) => b.addEventListener('click', () => {
     lang = b.dataset.lang;
-    try { localStorage.setItem('mmn-lang', lang); } catch {}
+    try { localStorage.setItem('mm-lang', lang); } catch {}
     applyLang();
   }));
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => {

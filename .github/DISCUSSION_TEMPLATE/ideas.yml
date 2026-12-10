@@ -5,7 +5,7 @@ body:
     id: idea
     attributes:
       label: The idea
-      description: What would you like MMN to do, and why?
+      description: What would you like MishMesh to do, and why?
     validations: { required: true }
   - type: textarea
     id: who

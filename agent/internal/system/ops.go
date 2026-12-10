@@ -9,8 +9,8 @@ import (
 	"strings"
 )
 
-// APConnection is the NetworkManager connection name of the MMN access point.
-const APConnection = "mmn-ap"
+// APConnection is the NetworkManager connection name of the MishMesh access point.
+const APConnection = "mm-ap"
 
 // Ops are the OS operations, built on a Runner.
 type Ops struct {
@@ -98,7 +98,7 @@ func (o Ops) SetHostname(ctx context.Context, name string) error {
 	return err
 }
 
-// StartAP creates (or replaces) the MMN access point on iface. Clients get
+// StartAP creates (or replaces) the MishMesh access point on iface. Clients get
 // addresses from NetworkManager's shared mode (10.42.0.0/24, NAT to the
 // uplink), which works without touching the stock router.
 func (o Ops) StartAP(ctx context.Context, iface, ssid, psk string, band string) error {
@@ -118,7 +118,7 @@ func (o Ops) StartAP(ctx context.Context, iface, ssid, psk string, band string) 
 	return err
 }
 
-// StopAP removes the MMN access point.
+// StopAP removes the MishMesh access point.
 func (o Ops) StopAP(ctx context.Context) error {
 	_, err := o.R.Run(ctx, "nmcli", "connection", "delete", APConnection)
 	return err

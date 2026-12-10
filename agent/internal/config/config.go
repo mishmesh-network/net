@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Package config reads mmn.conf, the small settings file on the boot
+// Package config reads mm.conf, the small settings file on the boot
 // partition that a user can edit from any computer before first boot.
 //
 // The format is "key = value" per line; "#" starts a comment. Unknown keys
@@ -29,7 +29,7 @@ const (
 	ModeZeroTier Mode = "zerotier"
 )
 
-// Config is the parsed mmn.conf.
+// Config is the parsed mm.conf.
 type Config struct {
 	Mode            Mode
 	ZeroTierNetwork string
@@ -39,9 +39,9 @@ type Config struct {
 	Extra           map[string]string
 }
 
-// Default returns the settings used when mmn.conf is missing.
+// Default returns the settings used when mm.conf is missing.
 func Default() Config {
-	return Config{Mode: ModeLAN, HostnamePrefix: "mmn", Extra: map[string]string{}}
+	return Config{Mode: ModeLAN, HostnamePrefix: "mm", Extra: map[string]string{}}
 }
 
 var (

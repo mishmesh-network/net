@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Split an MMN Box image into parts and build personal images from them.
+"""Split a MishMesh Box image into parts and build personal images from them.
 
-An MMN image has a 64 KiB provisioning slot at byte offset 1 MiB, in the gap
+A MishMesh image has a 64 KiB provisioning slot at byte offset 1 MiB, in the gap
 before the first partition. The release pipeline publishes the image as:
 
     <name>.head.img.gz   bytes [0, 1 MiB)
@@ -18,10 +18,10 @@ decompressing the large parts. Standard tools (gunzip, Raspberry Pi Imager,
 balenaEtcher) decompress all members in sequence.
 
 Usage:
-    mmn_image.py split IMAGE.img OUTDIR [--name NAME]
-    mmn_image.py build PARTS.json PAYLOAD.json OUT.img.gz
-    mmn_image.py read IMAGE.img            # print the slot payload, if any
-    mmn_image.py slot PAYLOAD.json OUT.bin # write a raw 64 KiB slot
+    mm_image.py split IMAGE.img OUTDIR [--name NAME]
+    mm_image.py build PARTS.json PAYLOAD.json OUT.img.gz
+    mm_image.py read IMAGE.img            # print the slot payload, if any
+    mm_image.py slot PAYLOAD.json OUT.bin # write a raw 64 KiB slot
 """
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ def split(image: Path, outdir: Path, name: str) -> dict:
                 out.write(chunk)
                 img_hash.update(chunk)
     manifest = {
-        "format": "mmn-image-parts/1",
+        "format": "mm-image-parts/1",
         "name": name,
         "image_size": size,
         "image_sha256_generic": img_hash.hexdigest(),
