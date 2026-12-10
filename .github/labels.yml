@@ -18,6 +18,7 @@
 - { name: "area: website",        color: "1d4ed8", description: "mishmesh.network" }
 - { name: "status: triage",       color: "ededed", description: "Needs a first look" }
 - { name: "status: blocked",      color: "b60205", description: "Waiting on something" }
+- { name: "ci-alert",             color: "b60205", description: "Automatic CI alert (runner-watch.yml); closes by itself" }
 - { name: "good first issue",     color: "7057ff", description: "Good for newcomers" }
 - { name: "help wanted",          color: "008672", description: "Extra attention is needed" }
 - { name: "legal",                color: "5319e7", description: "Spectrum, privacy or financial regulation" }

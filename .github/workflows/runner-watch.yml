@@ -1,0 +1,46 @@
+name: Runner watch
+
+# Alarm when a job waits for a runner that never comes (docs/guides/test-environments.md#monitoring-and-alerts).
+# Opens one issue labelled "ci-alert", comments when the problems change, closes it when all is well.
+# Reads only the Actions API of this repository; the script is lab/mmlab/runner_watch.py (stdlib only).
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only print the findings, do not touch issues
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  issues: write
+
+concurrency:
+  group: runner-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: lab/mmlab }
+      - name: Check queued jobs and self-hosted runners
+        working-directory: lab
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MAX_QUEUE_MIN: "30"                       # a job waiting longer than this is an alarm
+          WATCH_WORKFLOWS: lab-bench.yml            # workflows that need the lab runners
+          STARVED_RUNS: "2"                         # this many runs in a row without a runner is an alarm
+          REQUIRED_LABELS: mmn-bench-240,mmn-bench-241
+          ALERT_LABEL: ci-alert
+          ALERT_ASSIGNEES: porczynski
+          # Optional, unset until the maintainers decide: a token with "Administration: read" on this
+          # repository (checks that each label has an online runner) and a Discord webhook for alerts.
+          RUNNER_ADMIN_TOKEN: ${{ secrets.RUNNER_ADMIN_TOKEN }}
+          DISCORD_WEBHOOK: ${{ secrets.CI_ALERT_DISCORD_WEBHOOK }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: python3 -m mmlab.runner_watch

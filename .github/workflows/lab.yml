@@ -31,7 +31,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: shellcheck scripts/*.sh qemu/*.sh mmroot/*.sh
-      - run: pytest tests/test_roles.py tests/test_mmroot_pki.py
+      - run: pytest tests/test_roles.py tests/test_mmroot_pki.py tests/test_runner_watch.py
 
   netns:
     name: scenarios (netns + hwsim)
