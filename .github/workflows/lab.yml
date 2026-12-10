@@ -31,7 +31,9 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: shellcheck scripts/*.sh qemu/*.sh mmroot/*.sh
-      - run: pytest tests/test_roles.py tests/test_mmroot_pki.py
+      - run: pytest tests/test_roles.py tests/test_mmroot_pki.py tests/test_ci_watchdog.py
+      - run: python3 ../.github/scripts/ci_watchdog.py --lint ../.github/workflows/*.yml  # lab runners have no self-hosted label
+      - run: shellcheck -S warning pve/mmn-lab-runner.sh
 
   netns:
     name: scenarios (netns + hwsim)

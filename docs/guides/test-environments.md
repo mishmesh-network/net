@@ -256,6 +256,57 @@ Set up on a host: `LAB_CI_CTID=<ctid>` in `lab.env`, then `mmn-lab-runner.sh set
 `mmn-lab-runner.sh timer-off`. The T1 scenarios (hwsim) stay in GitHub-hosted CI: an
 unprivileged container cannot load kernel modules.
 
+## Runner watchdog
+
+A job that waits for a runner never fails on its own: GitHub keeps it queued for up to
+24 hours and shows nothing. Two watchdogs make sure that never goes unnoticed.
+
+| Where | What | Catches | Fixes by itself |
+|---|---|---|---|
+| GitHub, `.github/workflows/ci-watchdog.yml`, every 15 min | `.github/scripts/ci_watchdog.py` lists jobs queued or pending longer than 30 min and says why | missing or wrong label, concurrency group held by a stuck run, runner offline or removed, host down | only with `CI_WATCHDOG_AUTO_CANCEL=true`: cancels stuck Lab bench runs that can never start or have a newer run |
+| Each lab host, `mmn-lab-runner-watchdog.timer`, every 5 min | `mmn-lab-runner.sh watchdog` | runner container stopped, runner service down, `mmn-lab-ci.path` down, registration deleted by GitHub, no internet in the container | starts the container (only while the isolation firewall is up) and restarts the services |
+
+**Alarm.** The GitHub watchdog opens one issue labelled `ci-watchdog`, assigned to the
+default owner in `CODEOWNERS`, turns its own run red, comments again only when the set
+of stuck jobs changes, and closes the issue when the queue is clear. The host watchdog
+logs to the journal (`journalctl -u mmn-lab-runner-watchdog`) and leaves the unit failed
+(`systemctl --failed`) on anything that needs a person; a stuck job then also reaches the
+GitHub alarm within 30 minutes.
+
+**Settings** (repository variables and secrets, all optional):
+`CI_WATCHDOG_STALL_MINUTES` (default 30), `CI_WATCHDOG_AUTO_CANCEL` (`true` to cancel),
+secret `CI_WATCHDOG_RUNNERS_TOKEN` (fine-grained token, repository Administration: read) to
+show runner online/offline in the report; without it `GITHUB_TOKEN` cannot list runners
+and the report says so. GitHub turns off scheduled workflows after 60 days without
+activity in the repository: re-enable *CI watchdog* in the Actions tab if that happens.
+
+**Install on an existing host** (new hosts get it from `setup`):
+
+```sh
+cd /opt/mmn-lab/net && git pull --ff-only origin main
+/opt/mmn-lab/net/lab/pve/mmn-lab-runner.sh watchdog-install
+/opt/mmn-lab/net/lab/pve/mmn-lab-runner.sh watchdog    # one pass by hand: prints OK or ALERT
+```
+
+**When the alarm fires**, read the *why* column of the issue:
+
+| Why | Do |
+|---|---|
+| asks for label `self-hosted` … can never start | the run uses an old workflow file; cancel it (`gh run cancel <id>`). `lab.yml` fails CI on any `runs-on` that asks a lab runner for `self-hosted` |
+| waiting for its concurrency group | an older run of the same workflow holds the group: find it in the same issue and cancel it |
+| matching runner offline | `mmn-lab-runner.sh watchdog` on that host; if it says ALERT, follow it |
+| no registered runner has all labels / registration deleted | re-register: `RUNNER_TOKEN=<token> mmn-lab-runner.sh register` (see above) |
+
+Always check after a change to the runners or to `lab-bench.yml`:
+`gh api repos/mishmesh-network/net/actions/runners` shows both runners `online`, and
+`gh run list -w "Lab bench" -L 3` shows no run older than 30 minutes still queued.
+
+Incident 2026-12-10: Lab bench run 48519852559 started at 09:57 UTC from the workflow file
+of that moment, which still asked for `self-hosted`, six minutes before the fix (#39) was
+merged. It could never start, held the `lab-bench-<host>` concurrency groups, and every
+later run waited behind it and was replaced by the next one. Runners and hosts were fine.
+Nothing raised an alarm for ten hours: that is why the watchdogs exist.
+
 ## Operating
 
 ```sh
