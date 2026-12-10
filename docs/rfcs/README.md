@@ -6,3 +6,4 @@ Protocol and interface changes are proposed as RFCs: copy `0000-template.md`, op
 |---|---|---|
 | 0001 | Node identity and addressing | Planned |
 | [0002](0002-router-driver-plugins.md) | MMN Box to router driver interface and driver plugins | Draft |
+| [0003](0003-mm-root.md) | MM root: addresses, names and certificates | Draft |

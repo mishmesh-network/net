@@ -113,7 +113,7 @@ other non-zero for `failed`. The agent maps `result` to its phases.
 One directory, `drivers/plugins/<plugin-id>/`, plugin id `<vendor>-<family>` in
 lower-case kebab-case:
 
-```
+```text
 drivers/plugins/tplink-archer-c6/
   manifest.yaml        required
   recipe.yaml          declarative steps (preferred)
