@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from [Conventional Commits](https://www.conventionalcommits.org) by release-please.
 
+## [0.0.4](https://github.com/mishmesh-network/net/compare/v0.0.3...v0.0.4) (2026-12-10)
+
+
+### Bug Fixes
+
+* open secret stores and image parts written by 0.0.2 ([ac847e2](https://github.com/mishmesh-network/net/commit/ac847e2d36f77b9a0729085217dbcbb25b049826))
+* open secret stores and image parts written by 0.0.2 ([af5043d](https://github.com/mishmesh-network/net/commit/af5043db3446e84641e1231c1d70517f489d4805))
+
 ## [0.0.3](https://github.com/mishmesh-network/net/compare/v0.0.2...v0.0.3) (2026-12-10)
 
 
