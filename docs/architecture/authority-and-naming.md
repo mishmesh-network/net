@@ -392,6 +392,23 @@ Tor's `.onion` is the model the founder has in mind. `.onion` was reserved throu
 
 **Recommendation:** two options are defensible. `*.mm.internal` (or `*.mishmesh.internal`) is the safest because ICANN guarantees `.internal` will never be sold. `*.mishmesh` is shorter and feels like Tor's `.onion`, with a small risk that is reduced further by registering MISHMESH as a trademark. Avoid `*.mesh` (it is likely to be sold), bare `*.internal` (collides with companies and clouds and our CA cannot be properly limited) and `*.meshtor` (Tor trademark). The SSID can carry the brand independently of the DNS name.
 
+### Using `.alt` as our ending (alice.alt or alice.mishmesh.alt)
+
+What RFC 9476 says about `.alt`:
+
+- It is free and unmanaged. Nobody registers, sells or governs names under it, and ICANN can never delegate it.
+- It marks names that belong to an alternative, non-DNS namespace and "should not be looked up in a DNS context". Our names do live in a non-DNS registry (the MM root ledger), but phones and laptops reach them through ordinary DNS on the Box, so we bend that intent. Ordinary DNS software treats `.alt` like any other unknown ending, so today it works.
+- Groups are expected to create their namespace under their own label, such as `mishmesh.alt`. There is no registry, so the label is unique only by custom, and collisions are outside the IETF's remit.
+- Public CAs do not issue for `.alt`; our MM Root CA can.
+
+| Option | Own name | Technical name | Collision risk | Our CA can be limited to our names | Fits the RFC |
+|---|---|---|---|---|---|
+| bare `*.alt` | `alice.alt` | `alice.009yka.alt` | medium: every other `.alt` project shares the same first level, so `alice.alt` can mean something else in another system | no: a constraint on all of `.alt` would let our CA sign other projects' names | no: the RFC expects a namespace label |
+| `*.mishmesh.alt` | `alice.mishmesh.alt` | `alice.009yka.mishmesh.alt` | very low | yes | yes, except that we serve it over DNS |
+| `*.mm.alt` | `alice.mm.alt` | `alice.009yka.mm.alt` | low (two letters are easy to pick by chance) | yes | as above |
+
+Verdict: bare `*.alt` repeats the problem of bare `*.internal` in a smaller form, so it is not recommended. `*.mishmesh.alt` is a sound free option, as safe from ICANN as `.mm.internal` and tied to our brand. `*.mm.internal` stays slightly ahead because `.internal` was reserved exactly for private DNS, which is how Boxes serve names, so no future software has a reason to skip it.
+
 ### Fake Spots and copied SSIDs
 
 Anyone can broadcast any network name, so the SSID alone proves nothing. Hiding the SSID does not help (phones then call out the hidden name everywhere, which makes copying easier), and changing it dynamically only confuses users. The established solutions authenticate the **access point**:
@@ -422,6 +439,6 @@ Anyone can broadcast any network name, so the SSID alone proves nothing. Hiding 
 9. Must an imported domain be mirrored on the node, or is owning any node enough?
 10. Who sits on the first council?
 11. Technical code format: digit + 3 letters (`9yka`), digit + 4 letters (`9ykam`) or longer, always with automatic extension on a clash?
-12. Keep the `mm` label (`*.mm.internal`), use bare `*.internal`, or our own top-level name such as `*.mishmesh` (see the comparison of 2026-12-10)?
+12. Keep the `mm` label (`*.mm.internal`), use bare `*.internal`, our own top-level name such as `*.mishmesh`, or `*.mishmesh.alt` (see the comparison of 2026-12-10)?
 
 The status of each question is tracked in [Status of the open questions](#status-of-the-open-questions-2026-12-09).
