@@ -153,6 +153,57 @@ Two kinds of router in this guide, not to be confused:
 5. A router without a driver ends in phase `need_driver`, with the manual steps in
    the panel. Writing a driver for the model is scenario S5.
 
+## x86 MMN VMs and the mesh segment
+
+Board `x86-amd64` ([image README](https://github.com/mishmesh-network/net/blob/main/image/README.md#x86-64-and-virtual-machines))
+runs natively under KVM, so an x86 MMN node boots in about 15 seconds instead of minutes.
+`lab/pve/mmn-lab-x86.sh` puts one on a lab host with three NICs:
+
+| NIC | Bridge | What for |
+|---|---|---|
+| `net0` uplink | `vmbr0`, DHCP | **with internet**. Host nftables (`/etc/mmn-lab/x86-uplink-<vmid>.nft`) let it talk to the internet only, not to the host, the LAN or ZeroTier, in either direction; the gateway only for DNS and DHCP |
+| `net1` mesh | `vmbr12`, no host address, MTU 1450 | **without internet**: the shared segment of all MMN VMs on the host |
+| `net2` management | `vmbr11` | panel and smoke tests, as for the Pi VM |
+
+How nodes reach each other:
+
+- **Without internet**: Yggdrasil finds the other nodes on the mesh segment by link-local multicast
+  and gives every node a stable IPv6 address in `200::/7` derived from its key. No router, DHCP, DNS
+  or internet is involved. Between lab hosts the segment can be stretched over the local network with
+  VXLAN (`LAB_MESH_VXLAN_REMOTE`; 50 bytes of overhead, hence MTU 1450); a radio link or a cable
+  between sites does the same job in the field.
+- **Over the internet**: Yggdrasil static peers (`LAB_YGG_PEERS`, e.g. a public peer of the test
+  infrastructure) on the uplink, or ZeroTier from provisioning (`mode: zerotier`), which the agent
+  already supports. The lab hosts are behind NAT, so the internet path needs either a port forward to
+  a lab Yggdrasil peer or a ZeroTier test network; not set up yet.
+
+The agent does not configure Yggdrasil (or batman-adv) yet. Until it does, the lab adds a
+**test-only** unit to the disk copy: `mmn-lab-ygg` generates the node's Yggdrasil key on its first
+boot (the key never leaves the VM), enables multicast on the mesh NIC (found by MAC) and adds the
+static peers. The released image is unchanged.
+
+Checked on pve241 (2026-12-07), two VMs (24120 `mmn-x86-241`, 24121 `mmn-x86b-241`) with a
+development build:
+
+| Check | Result |
+|---|---|
+| Boot under SeaBIOS and OVMF, provisioning slot consumed and erased, second boot | OK (also in CI) |
+| Yggdrasil peering over the mesh segment | both nodes peered by multicast within seconds |
+| Uplink down, `ping` over Yggdrasil to the other node | 3/3, about 1 ms |
+| Uplink down, the other node's panel over Yggdrasil (`http://[202:…]/healthz`) | `ok` |
+| Uplink up: `https://github.com` / Proxmox host on the LAN | 200 / blocked |
+
+Deploy or redeploy (dev build or release asset):
+
+```sh
+/opt/mmn-lab/net/lab/pve/mmn-lab-x86.sh setup                       # vmbr12 and the uplink filter, once
+/opt/mmn-lab/net/lab/pve/mmn-lab-x86.sh deploy mmn-os-X.Y.Z-x86-amd64.img.xz
+MMN_LAB_ENV=/etc/mmn-lab/lab-x86b.env /opt/mmn-lab/net/lab/pve/mmn-lab-x86.sh deploy …   # second VM
+```
+
+The x86 VMs do not follow releases automatically yet: the first release with an x86 asset is needed
+first, then `mmn-lab-update.sh` gets a board switch.
+
 ## What the lab found in MMN OS 0.0.2
 
 First run, 2026-12-06. These are gaps in the agent, not lab problems; each has a
