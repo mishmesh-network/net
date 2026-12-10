@@ -347,7 +347,7 @@ Recommendation: keep **Anchor** unless the brand work suggests otherwise.
 | 9 | Mirror required for imported domains | open |
 | 10 | First council | open |
 | 11 | Technical code format | partly: 3 digits + 3 letters or word codes proposed; to be chosen |
-| 12 | `mm.internal` or bare `.internal` | new, open |
+| 12 | `mm.internal` or another ending | **decided 2026-12-10: `*.mm.internal`** |
 
 ## Founder's follow-up, 2026-12-10: our own top-level name and fake Spots
 
@@ -439,6 +439,6 @@ Anyone can broadcast any network name, so the SSID alone proves nothing. Hiding 
 9. Must an imported domain be mirrored on the node, or is owning any node enough?
 10. Who sits on the first council?
 11. Technical code format: digit + 3 letters (`9yka`), digit + 4 letters (`9ykam`) or longer, always with automatic extension on a clash?
-12. Keep the `mm` label (`*.mm.internal`), use bare `*.internal`, our own top-level name such as `*.mishmesh`, or `*.mishmesh.alt` (see the comparison of 2026-12-10)?
+12. Keep the `mm` label (`*.mm.internal`), use bare `*.internal`, our own top-level name such as `*.mishmesh`, or `*.mishmesh.alt` (see the comparison of 2026-12-10)? **Decided 2026-12-10: `*.mm.internal`** (own names `alice.mm.internal`, technical names `alice.009yka.mm.internal`, public mirror `*.mm.mishmesh.network`).
 
 The status of each question is tracked in [Status of the open questions](#status-of-the-open-questions-2026-12-09).
