@@ -251,17 +251,73 @@ The repository is public, so the runner is treated as untrusted:
   `gh api -X POST repos/mishmesh-network/net/actions/runners/registration-token`
   (valid one hour, never written to a file).
 
-Set up on a host: `LAB_CI_CTID=<ctid>` in `lab.env`, then `mmn-lab-runner.sh setup`,
-`mmn-lab-runner.sh register`, and after the first successful Lab bench run
-`mmn-lab-runner.sh timer-off`. The T1 scenarios (hwsim) stay in GitHub-hosted CI: an
+Set up on a host: `LAB_CI_CTID=<ctid>` in `lab.env`, then `mmn-lab-runner.sh setup`
+(also installs the watchdog, see [Monitoring and alerts](#monitoring-and-alerts)),
+`mmn-lab-runner.sh register`, check that the runner shows **Idle** under
+Settings → Actions → Runners, and only after the first successful Lab bench run
+`mmn-lab-runner.sh timer-off`. A host set up before the watchdog existed gets it with
+`cd /opt/mmn-lab/net && git pull && lab/pve/mmn-lab-runner.sh watchdog-install`. The T1 scenarios (hwsim) stay in GitHub-hosted CI: an
 unprivileged container cannot load kernel modules.
+
+## Monitoring and alerts
+
+On 2026-12-10 no Lab bench job reached a runner for hours and nothing
+raised an alarm: a queued job waits silently, and every new release cancels the
+pending run and queues a new one. Two layers now catch this.
+
+**On each lab host: the runner watchdog.** `mmn-lab-runner-watchdog.timer` runs
+`mmn-lab-runner.sh watchdog` every 5 minutes (3 minutes after boot):
+
+| Finds | Does |
+|---|---|
+| runner container stopped | starts it (`pct start`) |
+| runner service not active | restarts it; the service also has `Restart=always` (drop-in `restart.conf` in the container) |
+| runner not registered, or GitHub rejects its credential (`Unauthorized`, `Registration was not found`) | cannot repair: state `not-registered` / `needs-register`, needs `register` with a fresh token |
+| container has no internet | state `no-internet` |
+
+The state goes to `$LAB_DIR/ci/runner-health.json`; an unhealthy pass ends with exit 1, so
+`systemctl --failed` and `journalctl -u mmn-lab-runner-watchdog` show it.
+`mmn-lab-runner.sh status` prints the last state.
+
+**On GitHub: the Runner watch workflow** (`.github/workflows/runner-watch.yml`, every
+15 minutes, script `lab/mmlab/runner_watch.py`) raises the alarm when the host cannot help:
+
+| Check | Alarm when |
+|---|---|
+| stuck job | any job of any workflow has waited more than `MAX_QUEUE_MIN` (30) minutes for a runner |
+| starved workflow | the last `STARVED_RUNS` (2) runs of a workflow in `WATCH_WORKFLOWS` (`lab-bench.yml`) ended without any job reaching a runner |
+| runner offline | only with the optional secret `RUNNER_ADMIN_TOKEN` (fine-grained token, this repository, *Administration: read*): a label in `REQUIRED_LABELS` has no online runner |
+
+The alarm is one issue labelled `ci-alert`, assigned to the maintainer (GitHub sends the
+notification e-mail). The workflow updates the issue, comments when the set of problems
+changes and closes it when all checks pass. With the optional secret
+`CI_ALERT_DISCORD_WEBHOOK` it also posts to Discord. Both secrets are unset until the
+maintainers decide. Run it by hand with Actions → Runner watch → Run workflow (dry run
+prints the findings only).
+
+**What to do on an alarm:**
+
+1. Settings → Actions → [Runners](https://github.com/mishmesh-network/net/settings/actions/runners):
+   are `mmn-bench-240` and `mmn-bench-241` listed, and Idle/Active or Offline?
+2. On the host (`pve240` or `pve241`): `lab/pve/mmn-lab-runner.sh status`,
+   `journalctl -u mmn-lab-runner-watchdog -n 50`.
+3. `not-registered` or `needs-register`: `RUNNER_TOKEN=<token> lab/pve/mmn-lab-runner.sh register`
+   with a token from `gh api -X POST repos/mishmesh-network/net/actions/runners/registration-token`.
+   `no-container`: `lab/pve/mmn-lab-runner.sh setup` first.
+4. Start a run (Actions → Lab bench → Run workflow) and check that its jobs show a runner name.
+5. A job queued for a label that no runner has (for example `self-hosted` from an old version of
+   `lab-bench.yml`) never starts, and it **holds the concurrency group** `lab-bench-<host>`: every newer
+   run waits behind it and is replaced by the next one ("Canceling since a higher priority waiting
+   request exists"). This is what blocked the lab from 2026-12-10 09:57 UTC with both runners online.
+   Cancel that run by hand (its run page → Cancel workflow), then start Lab bench again.
 
 ## Operating
 
 ```sh
 /opt/mmn-lab/net/lab/pve/mmn-lab-update.sh --force     # redeploy now (or --tag vX.Y.Z)
 /opt/mmn-lab/net/lab/pve/mmn-lab-smoke.sh               # smoke test only
-journalctl -u mmn-lab-update -u mmn-lab-ci -u mmn-lab-health   # history; also $LAB_DIR/history.log
+journalctl -u mmn-lab-update -u mmn-lab-ci -u mmn-lab-health -u mmn-lab-runner-watchdog   # history; also $LAB_DIR/history.log
+/opt/mmn-lab/net/lab/pve/mmn-lab-runner.sh status     # runner watchdog state
 tail -f $LAB_DIR/vm/<vmid>/console.log                  # serial console (read-only copy)
 cd /opt/mmn-lab/net && git pull                         # update the lab scripts (hosts follow main)
 ```
