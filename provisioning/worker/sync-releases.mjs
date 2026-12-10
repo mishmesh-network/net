@@ -65,6 +65,17 @@ async function download(url, dest, want) {
   return true;
 }
 
+// Display names for the web generator; keep in step with image/boards/*.env (BOARD_NAME).
+const BOARD_TITLES = {
+  'rpi-arm64': 'Raspberry Pi 64-bit',
+  'x86-amd64': 'x86-64 PC, laptop, thin client and virtual machine',
+  'generic-arm64': 'generic arm64 with UEFI and virtual machine',
+  'orangepi-zero3': 'Orange Pi Zero 3, untested',
+  'orangepi-zero2w': 'Orange Pi Zero 2W, untested',
+  'bananapi-m4zero': 'Banana Pi BPI-M4 Zero, untested',
+  'luckfox-pico-max': 'Luckfox Pico Max, experimental',
+};
+
 export async function syncOnce() {
   await mkdir(DIR, { recursive: true });
   const r = await fetch(`${API}/repos/${REPO}/releases?per_page=20`, { headers: headers() });
@@ -91,7 +102,7 @@ export async function syncOnce() {
       }
       keepFiles.add(a.name);
       entries.push({
-        title: `MishMesh Network OS (${{ 'rpi-arm64': 'Raspberry Pi 64-bit', 'x86-amd64': 'x86-64 PC and virtual machine' }[board] || board})`,
+        title: `MishMesh Network OS (${BOARD_TITLES[board] || board})`,
         version,
         name,
         board,

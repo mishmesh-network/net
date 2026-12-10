@@ -19,7 +19,7 @@ Naming rules (decided 2026-12-10): **MishMesh** in text, **MM** (`mm`) in techno
 |---|---|---|
 | Client | Phone, laptop or other end device; function `client` | Meshtastic CLIENT, MeshCore Companion |
 | Spot | The user's stock router, access point only, never manager | none directly; Freifunk flashes the router instead |
-| Box | MishMesh microcomputer next to the router: Box Lite (OpenWrt) or Box Pro (Raspberry Pi class); function `manager` | Freifunk Gluon node, LibreMesh node |
+| Box | The device next to the router that runs MishMesh software, on any hardware (Raspberry Pi, x86 PC, old laptop, thin client, SBC, VM): Box Pro runs MM OS, Box Lite runs OpenWrt with the MishMesh feed; function `manager`. "Box" is the device, never the system | Freifunk Gluon node, LibreMesh node |
 | Node | Spot + Box (or a native OpenWrt node) with an identity | node (Meshtastic, MeshCore, Freifunk, NYC Mesh) |
 | Anchor | Well-placed node with extra radios, LoRa and links to other Islands; first neighbour, island CA, MM root validator | NYC Mesh hub/supernode, Meshtastic ROUTER, MeshCore repeater, Reticulum transport node |
 | Gate | Node with gateways (Meshtastic, MeshCore, SMS, APRS) | Meshtastic MQTT gateway, APRS iGate |
@@ -40,6 +40,10 @@ Details: [node roles](architecture/node-roles.md).
 | Capability | What a device's hardware can do (`wifi-ap`, `wifi-mesh`, `lora`...); functions are derived from capabilities |
 | Block | A technology added to a Box through a manifest (`link`, `ap-driver`, `gateway`, `service`, `provisioner`) |
 | Provisioner | A block that brings router data to the Box: setup hotspot, LAN panel, SD-card file, Improv, remote panel |
+| MM OS | The MishMesh operating system image for a Box ("MishMesh OS" in running text); files `mm-os-<version>-<board>.img.xz`. The system, not the device (decided 2026-12-10). Not called "MM Box" |
+| MishMesh Box | Reserved for a possible own hardware product (see [hardware](guides/hardware.md), "Target"); today any computer running MM OS is simply a Box |
+| board | One MM OS build target (`image/boards/<board>.env`), e.g. `rpi-arm64`, `x86-amd64`, `orangepi-zero3`; see [platforms](guides/platforms.md) |
+| tested / untested / experimental / unsupported | Status of a board: booted in CI / built but not boot-tested / built at the edge of what MM OS needs / no image possible |
 | mm-agent | Go daemon on every Box |
 | IP layer | batman-adv over 802.11s plus Yggdrasil (called "IP core" in older texts) |
 | 802.11s | IEEE WiFi mesh standard |

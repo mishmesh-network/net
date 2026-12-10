@@ -10,7 +10,10 @@
 # manifest. Needs root, losetup, parted, sfdisk, e2fsprogs, mtools, xz and, for
 # an arm64 board on a non-arm64 host, qemu-user-static with binfmt_misc.
 # Board files may set BASE_FORMAT (img.xz or tar.xz), BOOT_PART, ROOT_PART,
-# BIOS_BOOT_PART and BOOT_MKDIR; defaults fit the Raspberry Pi image (MBR, p1 FAT, p2 root).
+# BIOS_BOOT_PART, EFI_MOVE_PART, BOARD_HOOK and BOARD_STATUS; defaults fit the
+# Raspberry Pi image (MBR, p1 FAT, p2 root). BOOT_PART=none means the image has no
+# FAT boot partition (Armbian): mm.conf and mm/ then live in /boot/firmware on the root
+# file system, which the board hook bind-mounts onto itself so the agent finds the disk.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -58,6 +61,7 @@ echo "$BASE_SHA256  $BASE_XZ" | sha256sum -c
 IMG="$OUT/$NAME.img"
 log "Unpacking to $IMG"
 BOOT_PART="${BOOT_PART:-1}"; ROOT_PART="${ROOT_PART:-2}"
+BOARD_HOOK="${BOARD_HOOK:-$BOARD}"
 case "${BASE_FORMAT:-img.xz}" in
 	img.xz) xz -dc -T0 "$BASE_XZ" > "$IMG" ;;
 	tar.xz) tar -xJOf "$BASE_XZ" disk.raw > "$IMG" ;;  # Debian cloud images: one disk.raw in the tarball
@@ -98,7 +102,44 @@ PY
 	sfdisk -q --no-reread "$IMG" < "$OUT/ptable.txt" && rm -f "$OUT/ptable.txt"
 	dd if=/dev/zero of="$IMG" bs=1M seek=1 count=1 conv=notrunc status=none
 fi
-BOOT_OFF=$(part_start "$BOOT_PART")
+# Debian's arm64 cloud image starts its EFI partition (FAT) at 1 MiB, on the slot.
+# Rebuild that file system at 2 MiB (same end, same volume serial, same PARTUUID, so
+# fstab and the loaders still find it) and zero 1 to 2 MiB.
+if [ -n "${EFI_MOVE_PART:-}" ]; then
+	log "Moving the EFI partition to 2 MiB"
+	old_off=$(part_start "$EFI_MOVE_PART"); old_size=$(part_size "$EFI_MOVE_PART")
+	if [ "$old_off" -lt 2097152 ]; then
+		efi_tmp="$(mktemp -d)"
+		serial=$(minfo -i "$IMG@@$old_off" :: | awk -F': ' '/serial number/ {print $2}')
+		mkdir -p "$efi_tmp/files"
+		mcopy -s -p -m -n -i "$IMG@@$old_off" '::/*' "$efi_tmp/files/"
+		new_size=$((old_off + old_size - 2097152))
+		truncate -s "$new_size" "$efi_tmp/efi.fat"
+		mkfs.fat -F 16 -i "$serial" "$efi_tmp/efi.fat" >/dev/null
+		mcopy -s -p -m -i "$efi_tmp/efi.fat" "$efi_tmp/files/"* ::/
+		sfdisk -d "$IMG" > "$OUT/ptable.txt"
+		python3 - "$OUT/ptable.txt" "$EFI_MOVE_PART" <<'PY'
+import re, sys
+f, n = sys.argv[1], sys.argv[2]
+lines = open(f).read().splitlines()
+for i, l in enumerate(lines):
+    m = re.match(r"^(\S*?)(\d+) : start=\s*(\d+), size=\s*(\d+)(.*)$", l)
+    if m and m.group(2) == n:
+        end = int(m.group(3)) + int(m.group(4))
+        lines[i] = f"{m.group(1)}{n} : start=4096, size={end - 4096}{m.group(5)}"
+        break
+else:
+    sys.exit("EFI partition not found")
+open(f, "w").write("\n".join(l for l in lines if not l.startswith("last-lba")) + "\n")
+PY
+		sfdisk -q --no-reread "$IMG" < "$OUT/ptable.txt" && rm -f "$OUT/ptable.txt"
+		dd if=/dev/zero of="$IMG" bs=1M seek=1 count=1 conv=notrunc status=none
+		dd if="$efi_tmp/efi.fat" of="$IMG" bs=1M seek=2 conv=notrunc status=none
+		rm -rf "$efi_tmp"
+		mdir -i "$IMG@@2097152" ::/EFI >/dev/null
+	fi
+fi
+BOOT_OFF=""; [ "$BOOT_PART" != none ] && BOOT_OFF=$(part_start "$BOOT_PART")
 ROOT_OFF=$(part_start "$ROOT_PART")
 ROOT_SIZE=$(part_size "$ROOT_PART")
 LOWEST=$(sfdisk -J "$IMG" | python3 -c 'import json,sys; print(min(p["start"] for p in json.load(sys.stdin)["partitiontable"]["partitions"]) * 512)')
@@ -149,7 +190,7 @@ got=$(gpg --batch --show-keys --with-colons "$MNT/tmp/mm/zerotier.gpg" 2>/dev/nu
 [ "$got" = "$ZT_FPR" ] || { echo "ZeroTier key fingerprint mismatch: $got" >&2; exit 1; }
 install -m 755 "$AGENT" "$MNT/tmp/mm/mm-agent"
 install -m 755 "$HERE/scripts/customize.sh" "$MNT/tmp/mm/customize.sh"
-[ -f "$HERE/boards/$BOARD.customize.sh" ] && install -m 755 "$HERE/boards/$BOARD.customize.sh" "$MNT/tmp/mm/board.sh"
+[ -f "$HERE/boards/$BOARD_HOOK.customize.sh" ] && install -m 755 "$HERE/boards/$BOARD_HOOK.customize.sh" "$MNT/tmp/mm/board.sh"
 RESOLV_BAK=""
 if [ -e "$MNT/etc/resolv.conf" ] || [ -L "$MNT/etc/resolv.conf" ]; then
 	RESOLV_BAK="$MNT/etc/resolv.conf.mm-orig"
@@ -162,6 +203,10 @@ chmod 755 "$MNT/usr/sbin/policy-rc.d"
 if [ "$(uname -m)" != "aarch64" ] && [ "$BOARD_ARCH" = arm64 ]; then
 	[ -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ] || { echo "binfmt_misc for aarch64 missing (install qemu-user-static)" >&2; exit 1; }
 fi
+# 32-bit ARM: emulated everywhere (arm64 servers such as GitHub's Cobalt runners have no AArch32).
+if [ "$BOARD_ARCH" = armhf ]; then
+	[ -e /proc/sys/fs/binfmt_misc/qemu-arm ] || { echo "binfmt_misc for arm missing (install qemu-user-static)" >&2; exit 1; }
+fi
 
 log "Customising in chroot"
 DISKLOOP=""
@@ -169,7 +214,7 @@ if [ -n "${BIOS_BOOT_PART:-}" ]; then  # board hook re-installs GRUB for BIOS on
 	DISKLOOP=$(losetup -f --show "$IMG")
 fi
 chroot "$MNT" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
-	DEBIAN_SUITE="$DEBIAN_SUITE" MM_DISK="$DISKLOOP" \
+	DEBIAN_SUITE="$DEBIAN_SUITE" MM_DISK="$DISKLOOP" MM_BOARD="$BOARD" \
 	/bin/bash /tmp/mm/customize.sh
 [ -n "$DISKLOOP" ] && losetup -d "$DISKLOOP"; DISKLOOP=""
 
@@ -177,6 +222,7 @@ log "Recording release information"
 cat > "$MNT/etc/mm-release" <<EOF
 MM_VERSION=$VERSION
 MM_BOARD=$BOARD
+MM_BOARD_STATUS=${BOARD_STATUS:-untested}
 MM_BASE=$(basename "$BASE_URL")
 MM_BASE_SHA256=$BASE_SHA256
 MM_GIT_COMMIT=$(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)
@@ -201,8 +247,13 @@ rm -f "$MNT/root/.bash_history"
 find "$MNT/var/log" -type f -exec truncate -s 0 {} +
 
 log "Writing boot partition files"
-mcopy $MT -o "$HERE/bootfs/mm.conf" ::/mm.conf
-mmd $MT ::/mm 2>/dev/null || true
+if [ "$BOOT_PART" = none ]; then
+	install -d -m 755 "$MNT/boot/firmware/mm"
+	install -m 644 "$HERE/bootfs/mm.conf" "$MNT/boot/firmware/mm.conf"
+else
+	mcopy $MT -o "$HERE/bootfs/mm.conf" ::/mm.conf
+	mmd $MT ::/mm 2>/dev/null || true
+fi
 
 cleanup
 trap - EXIT
@@ -213,6 +264,14 @@ if [ "$(dd if="$IMG" bs=1024 skip=$((SLOT_OFF / 1024)) count=$((SLOT_LEN / 1024)
 fi
 
 cd "$OUT"
+# Machine-readable board description (status: tested, untested, experimental).
+python3 - "$NAME.board.json" <<PY
+import json, sys
+json.dump({"format": "mm-board/1", "board": "$BOARD", "name": "${BOARD_NAME:-$BOARD}", "arch": "$BOARD_ARCH",
+           "status": "${BOARD_STATUS:-untested}", "boot_test": "${BOARD_TEST:-none}",
+           "base": "$(basename "$BASE_URL")", "base_sha256": "$BASE_SHA256", "version": "$VERSION"},
+          open(sys.argv[1], "w"), indent=2)
+PY
 sha256sum "$NAME.img" > "$NAME.img.sha256"
 if [ "$NO_XZ" = 0 ]; then
 	log "Compressing"
