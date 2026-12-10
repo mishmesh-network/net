@@ -29,6 +29,14 @@ import (
 
 const keySize = 32
 
+// aad is the additional authenticated data bound to every sealed store.
+// legacyAAD is what releases up to 0.0.2 used; stores sealed with it are
+// still opened and are re-sealed with aad on first read.
+var (
+	aad       = []byte("mm-secrets-v1")
+	legacyAAD = []byte("mmn-secrets-v1")
+)
+
 // Store is the encrypted secret store.
 type Store struct {
 	mu      sync.Mutex
@@ -84,11 +92,24 @@ func (s *Store) load() (map[string]string, error) {
 	if len(blob) < ns {
 		return nil, errors.New("secret store is truncated")
 	}
-	plain, err := gcm.Open(nil, blob[:ns], blob[ns:], []byte("mm-secrets-v1"))
+	plain, err := gcm.Open(nil, blob[:ns], blob[ns:], aad)
+	legacy := false
 	if err != nil {
-		return nil, fmt.Errorf("secret store cannot be decrypted: %w", err)
+		var lerr error
+		if plain, lerr = gcm.Open(nil, blob[:ns], blob[ns:], legacyAAD); lerr != nil {
+			return nil, fmt.Errorf("secret store cannot be decrypted: %w", err)
+		}
+		legacy = true
 	}
-	return m, json.Unmarshal(plain, &m)
+	if err := json.Unmarshal(plain, &m); err != nil {
+		return nil, err
+	}
+	if legacy {
+		if err := s.save(m); err != nil {
+			return nil, fmt.Errorf("re-seal legacy secret store: %w", err)
+		}
+	}
+	return m, nil
 }
 
 func (s *Store) save(m map[string]string) error {
@@ -104,7 +125,7 @@ func (s *Store) save(m map[string]string) error {
 	if _, err := rand.Read(nonce); err != nil {
 		return err
 	}
-	blob := gcm.Seal(nonce, nonce, plain, []byte("mm-secrets-v1"))
+	blob := gcm.Seal(nonce, nonce, plain, aad)
 	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
 		return err
 	}

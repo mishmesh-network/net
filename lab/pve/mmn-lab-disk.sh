@@ -32,12 +32,15 @@ python3 "$TOOL" slot "$PAYLOAD" "$OUT/slot.bin"  # validates the payload and add
 dd if="$OUT/slot.bin" of="$IMG" bs=64K seek=16 conv=notrunc status=none && rm -f "$OUT/slot.bin"  # 16 x 64 KiB = 1 MiB
 truncate -s "${LAB_DISK_GB:-8}G" "$IMG"
 echo ", +" | sfdisk -q -N 2 --no-reread "$IMG"  # grow partition 2 to the end
+# Partition nodes appear asynchronously (udev); wait for them before e2fsck.
+wait_parts() { udevadm settle 2>/dev/null || true; for _ in $(seq 50); do [ -b "$1" ] && return 0; sleep 0.1; done; echo "missing $1" >&2; return 1; }
 LOOP=$(losetup -fP --show "$IMG")
+wait_parts "${LOOP}p2"
 e2fsck -fy "${LOOP}p2" >/dev/null || [ $? -le 1 ]
 resize2fs -f "${LOOP}p2" >/dev/null
 mount "${LOOP}p2" "$MNT"; mount "${LOOP}p1" "$MNT/boot/firmware"
 ROOTDEV=$(grep -o 'root=[^ ]*' "$MNT/boot/firmware/cmdline.txt")  # e.g. root=PARTUUID=0e470a3d-02
-DLOOP=$(losetup -fP --show -r "$LAB_DEBIAN_KERNEL_IMG"); mount -o ro "${DLOOP}p1" "$DEB"
+DLOOP=$(losetup -fP --show -r "$LAB_DEBIAN_KERNEL_IMG"); wait_parts "${DLOOP}p1"; mount -o ro "${DLOOP}p1" "$DEB"
 KVER=$(ls "$DEB/lib/modules" | sort -V | tail -1)
 log "adding Debian kernel $KVER"
 cp -a "$DEB/lib/modules/$KVER" "$MNT/lib/modules/"

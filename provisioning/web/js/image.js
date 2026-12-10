@@ -11,7 +11,8 @@ export async function loadParts(partsUrl, fetchImpl = fetch) {
   const r = await fetchImpl(partsUrl, { cache: 'no-cache' });
   if (!r.ok) throw new Error(`parts_http_${r.status}`);
   const m = await r.json();
-  if (m.format !== 'mm-image-parts/1') throw new Error('parts_format');
+  // 'mmn-image-parts/1' is the same format, written by releases up to 0.0.2.
+  if (m.format !== 'mm-image-parts/1' && m.format !== 'mmn-image-parts/1') throw new Error('parts_format');
   if (m.slot?.offset !== 1048576 || m.slot?.size !== 65536) throw new Error('parts_slot');
   return { manifest: m, base: new URL('.', new URL(partsUrl, globalThis.location?.href ?? 'http://localhost/')).href };
 }
