@@ -349,6 +349,66 @@ Recommendation: keep **Anchor** unless the brand work suggests otherwise.
 | 11 | Technical code format | partly: 3 digits + 3 letters or word codes proposed; to be chosen |
 | 12 | `mm.internal` or bare `.internal` | new, open |
 
+## Founder's follow-up, 2026-12-10: our own top-level name and fake Spots
+
+### Is a second network really likely?
+
+The founder's scenario: MMN is used when there is no Internet, or when someone does not want to send data over the Internet, so most devices are on one network at a time. That is a fair point and it lowers the collision risk described above. Two cases remain:
+
+- **Phones keep mobile data on.** When a Wi-Fi network has no Internet, Android and iOS mark it "no Internet" and send most traffic, including DNS, over mobile data. MMN names then go to the mobile operator's resolver and fail, whatever top-level name we choose. The fix is the same for every option: the MMN app runs as a local VPN or sets a per-network resolver so MMN names always go to the Box.
+- **Work laptops** keep a company VPN or a company resolver. This is where a shared suffix such as `.internal` collides.
+
+### How many networks use `.internal`?
+
+There is no public count. ICANN chose `.internal` in 2024 because it was already one of the most common private suffixes seen leaking to the root servers, and it now recommends it to every organisation, so its use grows. Every Google Cloud VM resolves names under `.internal`, and AWS uses `ec2.internal` and `compute.internal` in every private network (VPC), so the cloud alone accounts for millions of machines.
+
+### Limiting what our CA can sign
+
+The MM Root CA carries a name constraint, and browsers refuse any certificate outside it, even if our key is stolen. The constraint can only be as narrow as our namespace:
+
+| Our namespace | Constraint | What a stolen or misused MMN CA key could sign |
+|---|---|---|
+| `*.mm.internal` | permitted `.mm.internal` | only MMN names |
+| bare `*.internal` | permitted `.internal`, excluded known labels (`google.internal`, `ec2.internal`, `compute.internal`, `corp.internal`...) | every other company's internal names; an exclusion list can never be complete |
+| own top-level name such as `*.mishmesh` | permitted `.mishmesh` | only MMN names |
+
+Further protections for any option: the root key stays offline in an HSM with multi-person ceremonies, every certificate goes to a public transparency log (anyone can see a certificate for a name that is not in the registry), and the root is installed by the MMN app with a clear warning.
+
+### Own top-level name (`*.mesh`, `*.mishmesh`) compared
+
+Tor's `.onion` is the model the founder has in mind. `.onion` was reserved through the IETF (RFC 7686) as a special-use name, so it can never be sold. Any other made-up top-level name has no such protection: ICANN can sell it in a future round. For names that are not DNS at all, the IETF reserved `.alt` in 2023 (RFC 9476), for example `alice.mesh.alt`.
+
+| Option | Example own name | Example technical name | Can ICANN sell it? | Collision with other private networks | Our CA can be limited to it | Typing in a browser |
+|---|---|---|---|---|---|---|
+| `*.mm.internal` (current) | `alice.mm.internal` | `alice.009yka.mm.internal` | no, `.internal` is reserved forever | low | yes | long |
+| bare `*.internal` | `alice.internal` | `alice.009yka.internal` | no | high (companies, Google Cloud, AWS) | only partly | medium |
+| `*.mesh` | `alice.mesh` | `alice.009yka.mesh` | **yes**: `.mesh` has applications in the 2026 round; once delegated, `alice.mesh` outside MMN belongs to the buyer, public CAs can issue for it, and users can be sent to the real `.mesh` by mistake | medium (home "mesh" Wi-Fi, NYC Mesh) | yes | short; may need `alice.mesh/` because browsers treat unknown endings as a search |
+| `*.mishmesh` or `*.meshternal` | `alice.mishmesh` | `alice.009yka.mishmesh` | in theory yes, in practice unlikely (someone would have to pay about USD 227,000 for our brand, and a trademark helps object) | very low | yes | short; same browser caveat |
+| `*.meshtor` | `alice.meshtor` | `alice.009yka.meshtor` | as above | very low | yes | short; "tor" suggests the Tor Project and could cause a trademark complaint |
+| `*.mesh.alt` | `alice.mesh.alt` | `alice.009yka.mesh.alt` | no, reserved by RFC 9476 | low | yes | medium; `.alt` is meant for non-DNS systems, and we do serve DNS, so this stretches its purpose |
+| `*.mm` | – | – | already Myanmar's country domain | – | – | ruled out |
+
+**Can `.internal` be our top-level name inside MMN?** Yes: inside the network the Box answers for whatever we choose, and nobody can forbid it. The question is only which option causes the fewest surprises.
+
+**Recommendation:** two options are defensible. `*.mm.internal` (or `*.mishmesh.internal`) is the safest because ICANN guarantees `.internal` will never be sold. `*.mishmesh` is shorter and feels like Tor's `.onion`, with a small risk that is reduced further by registering MISHMESH as a trademark. Avoid `*.mesh` (it is likely to be sold), bare `*.internal` (collides with companies and clouds and our CA cannot be properly limited) and `*.meshtor` (Tor trademark). The SSID can carry the brand independently of the DNS name.
+
+### Fake Spots and copied SSIDs
+
+Anyone can broadcast any network name, so the SSID alone proves nothing. Hiding the SSID does not help (phones then call out the hidden name everywhere, which makes copying easier), and changing it dynamically only confuses users. The established solutions authenticate the **access point**:
+
+| Layer | Technique | What it stops | Client support |
+|---|---|---|---|
+| Wi-Fi, open network | Enhanced Open (OWE, RFC 8110) | passive eavesdropping; it does **not** prove which access point you joined | Android 10+, iOS, Windows, Linux |
+| Wi-Fi, printed password | WPA3 **SAE-PK**: the password is derived from the access point's public key, so knowing it does not let anyone build a matching fake network | evil twins with the same SSID and password | hostapd and wpa_supplicant support it; phone support varies and must be tested |
+| Wi-Fi, with the MMN app | WPA2/WPA3-Enterprise with EAP-TLS or Passpoint (Hotspot 2.0), the way **eduroam** and **OpenRoaming** work: one network name everywhere, and the phone checks the access point's certificate against the MM Root CA before connecting | fake Spots completely, as long as the profile is installed | all modern phones and laptops; profile installed by the MMN app |
+| Wi-Fi management | Protected Management Frames (802.11w, required in WPA3) and beacon protection | knocking users off the real Spot so they jump to the fake one | WPA3 devices |
+| Above Wi-Fi | every MMN service uses TLS with the MM Root CA, and Yggdrasil encrypts end to end | reading or changing traffic even through a fake Spot; the worst a fake Spot can do is block access or show a fake welcome page | all |
+| Box to Box | 802.11s with SAE, WireGuard and Yggdrasil keys from the registry | a fake node joining the mesh | built in |
+| Detection | Boxes scan for networks that use the MMN name but whose access point key is not in the registry, report them on the map and warn nearby users | long-lived fake Spots | built in |
+| People | the MMN app shows the verified node name and a green mark; the welcome page never asks for passwords | phishing through a fake welcome page | built in |
+
+**Proposal:** offer three levels at the same time. Level 0, any phone without the app: an open network with OWE and a welcome page, plus TLS everywhere above it. Level 1: SAE-PK with a password printed on the Spot sticker, where devices support it. Level 2, recommended: the MMN app installs a Passpoint/EAP-TLS profile, so phones join only real Spots, as with eduroam. Box-to-Box links are always key-authenticated.
+
 ## Open questions for the founder
 
 1. One owner per device, guest Boxes without any authority: agreed?
@@ -362,6 +422,6 @@ Recommendation: keep **Anchor** unless the brand work suggests otherwise.
 9. Must an imported domain be mirrored on the node, or is owning any node enough?
 10. Who sits on the first council?
 11. Technical code format: digit + 3 letters (`9yka`), digit + 4 letters (`9ykam`) or longer, always with automatic extension on a clash?
-12. Keep the `mm` label (`*.mm.internal`) or use bare `*.internal`?
+12. Keep the `mm` label (`*.mm.internal`), use bare `*.internal`, or our own top-level name such as `*.mishmesh` (see the comparison of 2026-12-10)?
 
 The status of each question is tracked in [Status of the open questions](#status-of-the-open-questions-2026-12-09).
