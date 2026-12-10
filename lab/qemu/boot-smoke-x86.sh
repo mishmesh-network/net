@@ -29,7 +29,7 @@ OVMF=""; for f in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd /
 slot_used() { [ "$(dd if="$1" bs=1024 skip=1024 count=64 status=none | tr -d '\0' | wc -c)" != 0 ]; }
 run() {  # run FIRMWARE DISK TAG: one boot until /healthz answers, then a clean power-off
   local fw=$1 disk=$2 tag=$3 con="$WORKDIR/console-$3.log" args=()
-  [ "$fw" = uefi ] && { [ -n "$OVMF" ] || { log "no OVMF firmware"; return 1; }; args=(-drive "if=pflash,format=raw,readonly=on,file=$OVMF"); }
+  [ "$fw" = uefi ] && [ "$ARCH" = amd64 ] && { [ -n "$OVMF" ] || { log "no OVMF firmware"; return 1; }; args=(-drive "if=pflash,format=raw,readonly=on,file=$OVMF"); }
   : > "$con"
   local qemu=(qemu-system-x86_64 -machine "q35,accel=$ACCEL")
   if [ "$ARCH" = arm64 ]; then
