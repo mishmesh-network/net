@@ -18,7 +18,7 @@
 | Box (node) address | Yggdrasil `200::/8` | derived from the Box's Yggdrasil public key |
 | Client subnet | Yggdrasil `300::/8`, one `/64` per Box | phones get global MishMesh IPv6 by SLAAC |
 | Client IPv4 | `10.x.y.0/24` or `100.64.0.0/10` per Box | **local only**, NAT44 towards MishMesh services |
-| Names | `*.mm.internal` served by DNS on the Box (see [RFC 0003, MM root](../rfcs/README.md)) | local and global services; user names signed with their key; distributed directory later |
+| Names | `*.mm.internal` served by DNS on the Box | global names on the MM root ledger, island names in `<island>.mm.internal`; proposal in [RFC 0003](../rfcs/0003-mm-root.md) |
 | Registry | mishmesh.network | stores only public keys and an approximate location (300 to 500 m hexagon); local copies on Anchors |
 
 ## How a TCP/UDP packet flows

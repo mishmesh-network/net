@@ -7,8 +7,10 @@
 # Takes the official base image of the board (pinned by SHA256 in
 # boards/<board>.env), adds mm-agent and the MishMesh packages in a chroot and
 # writes <out>/mm-os-<version>-<board>.img.xz with checksums and a package
-# manifest. Needs root, losetup, parted, e2fsprogs, mtools, xz and, on a
-# non-arm64 host, qemu-user-static with binfmt_misc.
+# manifest. Needs root, losetup, parted, sfdisk, e2fsprogs, mtools, xz and, for
+# an arm64 board on a non-arm64 host, qemu-user-static with binfmt_misc.
+# Board files may set BASE_FORMAT (img.xz or tar.xz), BOOT_PART, ROOT_PART,
+# BIOS_BOOT_PART and BOOT_MKDIR; defaults fit the Raspberry Pi image (MBR, p1 FAT, p2 root).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -55,26 +57,58 @@ echo "$BASE_SHA256  $BASE_XZ" | sha256sum -c
 
 IMG="$OUT/$NAME.img"
 log "Unpacking to $IMG"
-xz -dc -T0 "$BASE_XZ" > "$IMG"
+BOOT_PART="${BOOT_PART:-1}"; ROOT_PART="${ROOT_PART:-2}"
+case "${BASE_FORMAT:-img.xz}" in
+	img.xz) xz -dc -T0 "$BASE_XZ" > "$IMG" ;;
+	tar.xz) tar -xJOf "$BASE_XZ" disk.raw > "$IMG" ;;  # Debian cloud images: one disk.raw in the tarball
+	*) echo "unknown BASE_FORMAT $BASE_FORMAT" >&2; exit 2 ;;
+esac
+GPT=0; [ "$(sfdisk -J "$IMG" | python3 -c 'import json,sys; print(json.load(sys.stdin)["partitiontable"]["label"])')" = gpt ] && GPT=1
 
 # 2. Grow the image and the root partition.
 if [ "${GROW_MB:-0}" -gt 0 ]; then
 	truncate -s "+${GROW_MB}M" "$IMG"
-	parted -s "$IMG" resizepart 2 100%
+	[ "$GPT" = 1 ] && sfdisk -q --relocate gpt-bak-std "$IMG"  # move the backup GPT header to the new end
+	parted -s "$IMG" resizepart "$ROOT_PART" 100%
 fi
 
 part_start() { parted -sm "$IMG" unit B print | awk -F: -v n="$1" '$1==n {sub("B","",$2); print $2}'; }
 part_size() { parted -sm "$IMG" unit B print | awk -F: -v n="$1" '$1==n {sub("B","",$4); print $4}'; }
-BOOT_OFF=$(part_start 1)
-ROOT_OFF=$(part_start 2)
-ROOT_SIZE=$(part_size 2)
+# Debian cloud images put the BIOS boot partition (GRUB core.img) at 1 MiB, on the
+# provisioning slot. Start it at 2 MiB instead (same end) and zero 1 to 2 MiB; GRUB is
+# re-installed for BIOS below. UEFI boot is not touched.
+if [ -n "${BIOS_BOOT_PART:-}" ]; then
+	log "Moving the BIOS boot partition to 2 MiB"
+	sfdisk -d "$IMG" > "$OUT/ptable.txt"
+	python3 - "$OUT/ptable.txt" "$BIOS_BOOT_PART" <<'PY'
+import re, sys
+f, n = sys.argv[1], sys.argv[2]
+lines = open(f).read().splitlines()
+for i, l in enumerate(lines):
+    m = re.match(r"^(\S*?)(\d+) : start=\s*(\d+), size=\s*(\d+)(.*)$", l)
+    if m and m.group(2) == n:
+        end = int(m.group(3)) + int(m.group(4))
+        if end < 4096 + 2048: sys.exit("no room for a 1 MiB BIOS boot partition at 2 MiB")
+        lines[i] = f"{m.group(1)}{n} : start=4096, size={end - 4096}{m.group(5)}"
+        break
+else:
+    sys.exit("BIOS boot partition not found")
+open(f, "w").write("\n".join(l for l in lines if not l.startswith("last-lba")) + "\n")
+PY
+	sfdisk -q --no-reread "$IMG" < "$OUT/ptable.txt" && rm -f "$OUT/ptable.txt"
+	dd if=/dev/zero of="$IMG" bs=1M seek=1 count=1 conv=notrunc status=none
+fi
+BOOT_OFF=$(part_start "$BOOT_PART")
+ROOT_OFF=$(part_start "$ROOT_PART")
+ROOT_SIZE=$(part_size "$ROOT_PART")
+LOWEST=$(sfdisk -J "$IMG" | python3 -c 'import json,sys; print(min(p["start"] for p in json.load(sys.stdin)["partitiontable"]["partitions"]) * 512)')
 
 # Personal images write provisioning data at 1 MiB (64 KiB slot) before the
 # first partition (see provisioning/). Refuse a layout that breaks this.
 SLOT_OFF=1048576
 SLOT_LEN=65536
-if [ "$BOOT_OFF" -lt $((SLOT_OFF + SLOT_LEN)) ]; then
-	echo "first partition starts at $BOOT_OFF, overlaps the provisioning slot" >&2; exit 1
+if [ "$LOWEST" -lt $((SLOT_OFF + SLOT_LEN)) ]; then
+	echo "a partition starts at $LOWEST, overlaps the provisioning slot" >&2; exit 1
 fi
 
 MNT="$(mktemp -d)"
@@ -84,6 +118,7 @@ cleanup() {
 	for m in dev/pts dev proc sys run; do mountpoint -q "$MNT/$m" && umount -l "$MNT/$m"; done
 	mountpoint -q "$MNT" && umount -l "$MNT"
 	[ -n "$LOOP" ] && losetup -d "$LOOP"
+	[ -n "${DISKLOOP:-}" ] && losetup -d "$DISKLOOP"
 	rmdir "$MNT" 2>/dev/null
 }
 trap cleanup EXIT
@@ -114,6 +149,7 @@ got=$(gpg --batch --show-keys --with-colons "$MNT/tmp/mm/zerotier.gpg" 2>/dev/nu
 [ "$got" = "$ZT_FPR" ] || { echo "ZeroTier key fingerprint mismatch: $got" >&2; exit 1; }
 install -m 755 "$AGENT" "$MNT/tmp/mm/mm-agent"
 install -m 755 "$HERE/scripts/customize.sh" "$MNT/tmp/mm/customize.sh"
+[ -f "$HERE/boards/$BOARD.customize.sh" ] && install -m 755 "$HERE/boards/$BOARD.customize.sh" "$MNT/tmp/mm/board.sh"
 RESOLV_BAK=""
 if [ -e "$MNT/etc/resolv.conf" ] || [ -L "$MNT/etc/resolv.conf" ]; then
 	RESOLV_BAK="$MNT/etc/resolv.conf.mm-orig"
@@ -128,9 +164,14 @@ if [ "$(uname -m)" != "aarch64" ] && [ "$BOARD_ARCH" = arm64 ]; then
 fi
 
 log "Customising in chroot"
+DISKLOOP=""
+if [ -n "${BIOS_BOOT_PART:-}" ]; then  # board hook re-installs GRUB for BIOS on the whole disk
+	DISKLOOP=$(losetup -f --show "$IMG")
+fi
 chroot "$MNT" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
-	DEBIAN_SUITE="$DEBIAN_SUITE" \
+	DEBIAN_SUITE="$DEBIAN_SUITE" MM_DISK="$DISKLOOP" \
 	/bin/bash /tmp/mm/customize.sh
+[ -n "$DISKLOOP" ] && losetup -d "$DISKLOOP"; DISKLOOP=""
 
 log "Recording release information"
 cat > "$MNT/etc/mm-release" <<EOF

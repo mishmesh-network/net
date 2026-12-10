@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         host: [mmn-bench-241, mmn-bench-240]
-    runs-on: [self-hosted, "${{ matrix.host }}"]
+    runs-on: ${{ matrix.host }}  # the lab runners have no default self-hosted label
     concurrency:
       group: lab-bench-${{ matrix.host }}
       cancel-in-progress: false

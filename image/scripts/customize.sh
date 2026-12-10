@@ -34,6 +34,9 @@ rm -f /var/lib/zerotier-one/identity.public /var/lib/zerotier-one/identity.secre
 echo mm > /etc/hostname
 sed -i 's/\braspberrypi\b/mm/g' /etc/hosts
 
+# Board-specific steps (image/boards/<board>.customize.sh), e.g. NetworkManager on x86.
+if [ -f /tmp/mm/board.sh ]; then bash /tmp/mm/board.sh; fi
+
 apt-get clean
 rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin
 dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\n' > /tmp/mm/packages.tsv

@@ -44,6 +44,10 @@ jobs:
           - board: rpi-arm64
             goarch: arm64
             runner: ubuntu-24.04-arm
+          # PCs and virtual machines (Proxmox, QEMU/KVM, VirtualBox, VMware, Hyper-V).
+          - board: x86-amd64
+            goarch: amd64
+            runner: ubuntu-24.04
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -73,7 +77,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq parted e2fsprogs mtools xz-utils gpg
-          if [ "$(uname -m)" != aarch64 ]; then sudo apt-get install -y -qq qemu-user-static binfmt-support; fi
+          if [ "${{ matrix.goarch }}" = arm64 ] && [ "$(uname -m)" != aarch64 ]; then sudo apt-get install -y -qq qemu-user-static binfmt-support; fi
 
       - name: Cache base image
         uses: actions/cache@v4
@@ -97,6 +101,7 @@ jobs:
           fi
 
       - name: Raspberry Pi Imager entry
+        if: matrix.board == 'rpi-arm64'
         run: |
           python3 image/scripts/os_list.py --out image/out --name ${{ steps.v.outputs.name }} \
             --version ${{ steps.v.outputs.version }} --board ${{ matrix.board }} \
@@ -123,6 +128,31 @@ jobs:
     uses: ./.github/workflows/lab-qemu.yml
     with:
       artifact: mm-os-rpi-arm64
+
+  x86-smoke:
+    name: boot x86 (BIOS and UEFI)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG || github.sha }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: mm-os-x86-amd64, path: img }
+      - name: Boot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 ovmf xz-utils
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          LAB_NODE_NAME=x86-ci python3 lab/pve/mmn-lab-payload.py "$RUNNER_TEMP/payload.json"
+          lab/qemu/boot-smoke-x86.sh "$(ls img/*.img.xz | head -n1)" --slot "$RUNNER_TEMP/payload.json" --workdir "$RUNNER_TEMP/x86"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-console-x86
+          path: ${{ runner.temp }}/x86/*.log
+          if-no-files-found: ignore
 
   release:
     name: attach to release
