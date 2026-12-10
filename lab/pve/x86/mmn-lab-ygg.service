@@ -1,0 +1,12 @@
+# MishMesh lab (test only): configure and start Yggdrasil (the agent does not manage it yet)
+[Unit]
+Description=MishMesh lab: Yggdrasil on the mesh segment
+After=NetworkManager.service
+Before=yggdrasil.service
+Wants=yggdrasil.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/mm/mmn-lab-ygg
+[Install]
+WantedBy=multi-user.target
