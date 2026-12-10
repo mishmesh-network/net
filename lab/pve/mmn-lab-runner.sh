@@ -8,6 +8,8 @@
 # Usage: mmn-lab-runner.sh setup                  container, isolation, host units (no GitHub yet)
 #        RUNNER_TOKEN=... mmn-lab-runner.sh register   install + register the runner (token on stdin env, never logged)
 #        mmn-lab-runner.sh timer-off|timer-on   switch the hourly update timer (off once the runner has done a run)
+#        mmn-lab-runner.sh watchdog-install     install the 5-minute watchdog timer (setup does it too)
+#        mmn-lab-runner.sh watchdog             one pass: restart what is down, exit 1 on what needs a human
 set -euo pipefail
 # shellcheck source=lab/pve/lab.env.example
 . "${MMN_LAB_ENV:-/etc/mmn-lab/lab.env}"
@@ -48,6 +50,45 @@ WantedBy=multi-user.target
 EOF
   systemctl daemon-reload; systemctl enable mmn-lab-runner-fw.service; systemctl restart mmn-lab-runner-fw.service
 }
+watchdog_units() {  # every 5 min, heals the runner container; a failed pass shows in systemctl --failed and the journal
+  cat > $U/mmn-lab-runner-watchdog.service <<EOF
+[Unit]
+Description=MishMesh lab: keep the GitHub runner in CT $CT running
+After=pve-guests.service mmn-lab-runner-fw.service
+[Service]
+Type=oneshot
+ExecStart=$HERE/mmn-lab-runner.sh watchdog
+TimeoutStartSec=5min
+EOF
+  cat > $U/mmn-lab-runner-watchdog.timer <<EOF
+[Unit]
+Description=MishMesh lab: runner watchdog every 5 minutes
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
+EOF
+  systemctl daemon-reload; systemctl enable --now mmn-lab-runner-watchdog.timer
+}
+watchdog() {  # never starts the container without its network isolation; a removed registration needs a token (human)
+  local rc=0 svc
+  systemctl is-active -q mmn-lab-runner-fw.service || { log "firewall unit down: restarting"; systemctl restart mmn-lab-runner-fw.service || true; }
+  systemctl is-active -q mmn-lab-runner-fw.service || { log "ALERT isolation firewall down: CT $CT left as it is"; return 1; }
+  systemctl is-active -q mmn-lab-ci.path || { log "mmn-lab-ci.path down: starting"; systemctl enable --now mmn-lab-ci.path; }
+  pct status "$CT" | grep -q running || { log "CT $CT stopped: starting"; pct start "$CT"; sleep 15; }
+  svc=$(pct exec "$CT" -- bash -c 'cd /etc/systemd/system && ls actions.runner.*.service 2>/dev/null | head -1') || true
+  [ -n "$svc" ] || { log "ALERT no runner service in CT $CT: RUNNER_TOKEN=... $0 register"; return 1; }
+  pct exec "$CT" -- systemctl is-active -q "$svc" || { log "$svc inactive: restarting"; pct exec "$CT" -- systemctl restart "$svc"; sleep 10; }
+  pct exec "$CT" -- systemctl is-active -q "$svc" || { log "ALERT $svc does not stay up: see journalctl in CT $CT"; rc=1; }
+  if pct exec "$CT" -- bash -c 'f=$(ls -t /home/runner/actions-runner/_diag/Runner_*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -n 300 "$f"' \
+      | grep -q 'registration has been deleted'; then
+    log "ALERT GitHub removed runner $NAME: re-register with RUNNER_TOKEN=... $0 register"; rc=1
+  fi
+  pct exec "$CT" -- curl -fsS -m 10 -o /dev/null https://api.github.com || { log "ALERT CT $CT cannot reach api.github.com"; rc=1; }
+  [ "$rc" = 0 ] && log "OK: CT $CT running, $svc active"
+  return "$rc"
+}
 case "${1:-}" in
 setup)
   install -d -m 700 -o "$RUID" -g "$RUID" "$LAB_DIR/ci/in"; install -d -m 755 -o root -g root "$LAB_DIR/ci/out"
@@ -82,6 +123,7 @@ EOF
     id runner >/dev/null 2>&1 || useradd -m -u 1000 -s /bin/bash runner'
   pct exec "$CT" -- su runner -c 'test -w /lab-ci/in && ! test -w /lab-ci/out' && log "mounts OK (in: rw, out: ro)"
   pct exec "$CT" -- bash -c "curl -fsS -m 10 -o /dev/null https://api.github.com && echo 'internet: OK'; ping -c1 -W2 ${LAB_MGMT_HOST_IP:-10.241.11.1} >/dev/null 2>&1 && echo 'ISOLATION BROKEN' || echo 'private ranges: blocked'"
+  watchdog_units
   log "CT $CT ready; next: RUNNER_TOKEN=... $0 register" ;;
 register)
   : "${RUNNER_TOKEN:?RUNNER_TOKEN (registration token, valid 1 h) in the environment}"
@@ -94,7 +136,9 @@ register)
     --token \"\$(cat)\" --name $NAME --labels mmn-bench,$NAME --no-default-labels --work _work >/dev/null && echo registered"
   pct exec "$CT" -- bash -c 'cd /home/runner/actions-runner && { ./svc.sh install runner >/dev/null 2>&1 || true; ./svc.sh start >/dev/null; }'
   log "runner $NAME (labels mmn-bench,$NAME) installed; credential in CT $CT:/home/runner/actions-runner/.credentials*" ;;
+watchdog-install) watchdog_units; log "watchdog on: mmn-lab-runner-watchdog.timer, every 5 min" ;;
+watchdog) watchdog ;;
 timer-off) systemctl disable --now mmn-lab-update.timer; log "hourly timer off: GitHub (lab-bench.yml) starts updates" ;;
 timer-on) systemctl enable --now mmn-lab-update.timer; log "hourly timer on" ;;
-*) sed -n '3,11p' "$0"; exit 2 ;;
+*) sed -n '3,12p' "$0"; exit 2 ;;
 esac
