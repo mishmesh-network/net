@@ -31,22 +31,23 @@ run() {  # run FIRMWARE DISK TAG: one boot until /healthz answers, then a clean 
   local fw=$1 disk=$2 tag=$3 con="$WORKDIR/console-$3.log" args=()
   [ "$fw" = uefi ] && [ "$ARCH" = amd64 ] && { [ -n "$OVMF" ] || { log "no OVMF firmware"; return 1; }; args=(-drive "if=pflash,format=raw,readonly=on,file=$OVMF"); }
   : > "$con"
-  local qemu=(qemu-system-x86_64 -machine "q35,accel=$ACCEL")
+  local qemu=(qemu-system-x86_64 -machine "q35,accel=$ACCEL") nicopt=""
   if [ "$ARCH" = arm64 ]; then
     [ -n "$AAVMF" ] || { log "no AAVMF (qemu-efi-aarch64) firmware"; return 1; }
     [ -f "$WORKDIR/aavmf-code.fd" ] || { cp "$AAVMF" "$WORKDIR/aavmf-code.fd"; truncate -s 64M "$WORKDIR/aavmf-code.fd"; }
     [ -f "$WORKDIR/aavmf-vars-$tag.fd" ] || truncate -s 64M "$WORKDIR/aavmf-vars-$tag.fd"
     local cpu=max; [ "$ACCEL" = kvm ] && cpu=host
     qemu=(qemu-system-aarch64 -machine "virt,accel=$ACCEL" -cpu "$cpu")
+    nicopt=",romfile="  # no iPXE option ROM needed (and ipxe-qemu may not be installed)
     args=(-drive "if=pflash,format=raw,readonly=on,file=$WORKDIR/aavmf-code.fd" -drive "if=pflash,format=raw,file=$WORKDIR/aavmf-vars-$tag.fd")
   fi
   "${qemu[@]}" -m 1024 -smp 2 "${args[@]}" \
     -drive "file=$disk,format=raw,if=virtio" \
-    -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$PORT-:80" -device virtio-net-pci,netdev=n0 \
+    -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$PORT-:80" -device "virtio-net-pci,netdev=n0$nicopt" \
     -display none -monitor none -serial "file:$con" -qmp "unix:$WORKDIR/qmp.sock,server,nowait" &
   local q=$! t0=$SECONDS ok=""
   while [ $((SECONDS - t0)) -lt "$TIMEOUT" ]; do
-    kill -0 $q 2>/dev/null || break
+    kill -0 $q 2>/dev/null || { log "$tag: QEMU exited"; break; }
     [ "$(curl -fsS -m 5 "http://127.0.0.1:$PORT/healthz" 2>/dev/null | tr -d '[:space:]')" = ok ] && { ok=1; break; }
     sleep 5
   done
