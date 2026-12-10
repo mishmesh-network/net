@@ -5,4 +5,4 @@ Protocol and interface changes are proposed as RFCs: copy `0000-template.md`, op
 | RFC | Title | Status |
 |---|---|---|
 | 0001 | Node identity and addressing | Planned |
-| 0002 | MMN Box to router driver interface | Planned |
+| [0002](0002-router-driver-plugins.md) | MMN Box to router driver interface and driver plugins | Draft |
