@@ -4,6 +4,35 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from [Conventional Commits](https://www.conventionalcommits.org) by release-please.
 
+## [0.0.3](https://github.com/mishmesh-network/net/compare/v0.0.2...v0.0.3) (2026-12-10)
+
+
+### Features
+
+* **image:** x86-64 board for PCs and VMs, x86 lab VMs with and without internet ([03b1ff2](https://github.com/mishmesh-network/net/commit/03b1ff2d371756fd22477de1bf7d2445f6932940))
+* **image:** x86-amd64 board from the Debian generic cloud image ([fca6696](https://github.com/mishmesh-network/net/commit/fca669616333d483d9d6c74af6c43c2aa3eeacf2))
+* **lab:** always-on Proxmox test environments that follow MMN OS releases ([c3b2fa4](https://github.com/mishmesh-network/net/commit/c3b2fa4fe8c922cd35377f35389d228db364eccc))
+* **lab:** always-on Proxmox test environments that follow MMN OS releases ([c552a9b](https://github.com/mishmesh-network/net/commit/c552a9b727fb265ed072417b2f93c04c1930624a))
+* **lab:** GitHub runner starts lab deploys instead of the hourly timer ([aaf4aed](https://github.com/mishmesh-network/net/commit/aaf4aed09a7c2b7606951d3d2eda70c9781a3667))
+* **lab:** GitHub runner starts lab deploys instead of the hourly timer ([28bf977](https://github.com/mishmesh-network/net/commit/28bf9778049ff66eedf38ed5e2db172c6e71b822))
+* **lab:** keep node identity across releases, release channel option ([20ed455](https://github.com/mishmesh-network/net/commit/20ed45585ef1ddefe3c70b37920288cb76b34b41))
+* **lab:** run T0 unit tests of the deployed tag in an LXC ([2dec7f7](https://github.com/mishmesh-network/net/commit/2dec7f77db66deab78c188f9ba933828cbe08225))
+* **lab:** x86 MMN VM with a shared mesh segment and an internet-only uplink ([32c6f81](https://github.com/mishmesh-network/net/commit/32c6f81eed72d000ca1d2cea53be1338cee96069))
+
+
+### Bug Fixes
+
+* **image:** keep the BIOS boot partition number, GRUB core with GPT and ext4 ([57d0517](https://github.com/mishmesh-network/net/commit/57d0517577c1a48ed507c73efe8d6b2712b038ea))
+* **lab:** enable SSH in the x86 VM when keys are given ([ac5ead2](https://github.com/mishmesh-network/net/commit/ac5ead2b9a7f93a15c6c5e78477383e6ad9031f0))
+* **lab:** Lab bench targets the runner label only ([cfdeb8b](https://github.com/mishmesh-network/net/commit/cfdeb8b8a0dd1936822e4963da58d3d523bf4fb0))
+* **lab:** Lab bench targets the runner label only ([2ff2182](https://github.com/mishmesh-network/net/commit/2ff21828ed8f6e3a0d2956054f9659b6da3f237b))
+* **lab:** let the lab's unbound read its temporary config on Ubuntu runners ([24ae16d](https://github.com/mishmesh-network/net/commit/24ae16d13ee0261aab9f0a829e7d2ccbbc4d29fe))
+* **lab:** nesting for the runner container (systemd 257) ([4b11a4c](https://github.com/mishmesh-network/net/commit/4b11a4cd963de8d65beead164c683f1ec12c0b13))
+* **lab:** nftables chain names for the runner isolation ([6da4bea](https://github.com/mishmesh-network/net/commit/6da4bea725a03d15b77042d2b3c5253136607b28))
+* **lab:** runner reaches the gateway only for DNS and DHCP ([a0c2271](https://github.com/mishmesh-network/net/commit/a0c2271d0d2ba25f6ddeb005ad32573f76bc6fce))
+* **lab:** skip unbound's control socket when keeping lab logs ([4e55cf3](https://github.com/mishmesh-network/net/commit/4e55cf304ebf2ac9779d0de64ac1b656cf51ee97))
+* **lab:** x86 uplink filter both ways ([dddcfa1](https://github.com/mishmesh-network/net/commit/dddcfa12b942f81deb332618e141f983736b60ea))
+
 ## [0.0.2](https://github.com/mishmesh-network/net/compare/v0.0.1...v0.0.2) (2026-12-06)
 
 
