@@ -49,6 +49,7 @@ nav:
       - Set up a node: guides/install-node.md
       - This repository: guides/repository.md
       - Hardware: guides/hardware.md
+      - Hardware platforms for MM OS: guides/platforms.md
       - Router drivers: guides/router-drivers.md
       - Old phones: guides/old-phones.md
       - Testing and emulators: guides/testing.md

@@ -5,7 +5,7 @@
 
 You need:
 
-- a Raspberry Pi 3, 4, 5 or Zero 2 W (64-bit) with power supply,
+- a Raspberry Pi 3, 4, 5 or Zero 2 W (64-bit) with power supply (this guide), or another computer: an x86-64 PC, old laptop or thin client (`mm-os-…-x86-amd64`), a UEFI arm64 machine (`generic-arm64`) or an Orange Pi / Banana Pi / Luckfox board (untested images); see [Hardware platforms for MM OS](platforms.md),
 - a microSD card of 8 GB or more,
 - any working router (it does not need internet) and an Ethernet cable,
 - a computer or phone on the same network.
