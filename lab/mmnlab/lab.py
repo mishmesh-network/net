@@ -310,7 +310,7 @@ class Lab:
         keep = os.environ.get("MMNLAB_KEEP_LOGS")
         if keep:
             dest = Path(keep) / self.name
-            secret = shutil.ignore_patterns("*.key", "*.conf")
+            secret = shutil.ignore_patterns("*.key", "*.conf", "*.ctl")  # .ctl: unix sockets
             shutil.copytree(self.tmp, dest, dirs_exist_ok=True, ignore=secret)
         for n in self.nodes.values():
             run(f"ip netns del {n.ns}", check=False)
