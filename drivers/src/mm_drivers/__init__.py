@@ -3,6 +3,6 @@
 
 from mm_drivers.plan import RouterPlan
 
-__version__ = "0.0.4"  # x-release-please-version
+__version__ = "0.0.5"  # x-release-please-version
 
 __all__ = ["RouterPlan", "__version__"]
