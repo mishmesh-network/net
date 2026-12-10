@@ -30,8 +30,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
-      - run: shellcheck scripts/*.sh qemu/*.sh
-      - run: pytest tests/test_roles.py
+      - run: shellcheck scripts/*.sh qemu/*.sh mmroot/*.sh
+      - run: pytest tests/test_roles.py tests/test_mmroot_pki.py
 
   netns:
     name: scenarios (netns + hwsim)
