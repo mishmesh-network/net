@@ -1,0 +1,37 @@
+name: CI watchdog
+
+# No job may wait for a runner unnoticed. Every 15 minutes: jobs queued or pending longer than
+# STALL_MINUTES (default 30) open or update one issue labelled ci-watchdog (assigned to the
+# CODEOWNERS default owner) and turn this run red; the issue closes itself when the queue clears.
+# Repository variables: CI_WATCHDOG_STALL_MINUTES, CI_WATCHDOG_AUTO_CANCEL=true (cancel stuck
+# Lab bench runs that can never start or are superseded). Optional secret CI_WATCHDOG_RUNNERS_TOKEN
+# (fine-grained, Administration: read) adds runner online/offline to the report.
+# docs/guides/test-environments.md, section "Runner watchdog".
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write  # read runs; cancel only with CI_WATCHDOG_AUTO_CANCEL=true
+  issues: write
+  contents: read
+
+concurrency:
+  group: ci-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github }
+      - name: Jobs waiting for a runner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUNNERS_TOKEN: ${{ secrets.CI_WATCHDOG_RUNNERS_TOKEN }}
+          STALL_MINUTES: ${{ vars.CI_WATCHDOG_STALL_MINUTES || '30' }}
+          AUTO_CANCEL: ${{ vars.CI_WATCHDOG_AUTO_CANCEL || 'false' }}
+        run: python3 .github/scripts/ci_watchdog.py
