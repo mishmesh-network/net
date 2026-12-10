@@ -40,6 +40,7 @@ nav:
       - Deployment scenarios: architecture/deployment-scenarios.md
       - Node roles: architecture/node-roles.md
       - Addressing and transport: architecture/addressing-and-transport.md
+      - Authority and naming: architecture/authority-and-naming.md
       - Reticulum in MMN: architecture/reticulum.md
       - Gateways: architecture/gateways.md
       - Security and privacy: architecture/security.md

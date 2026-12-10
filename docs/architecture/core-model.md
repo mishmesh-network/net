@@ -80,7 +80,7 @@ Only these link types exist between elements. Each is provided by a link block (
 |---|---|---|---|
 | Client → Spot or Box (ap) | WiFi association or Ethernet | 2.4/5 GHz, cable | IP (plain) |
 | Box → Spot | Ethernet + router web UI control | cable | management |
-| Box → Spot or Box (ap) of another node | **WiFi client link** (STA) | 2.4/5 GHz | IP (batman-adv over the link) |
+| Box → Spot or Box (ap) of another node | **WiFi client link** (STA) | 2.4/5 GHz | IP (batman-adv inside a WireGuard + VXLAN tunnel over the link) |
 | Box ↔ Box | mesh link | 802.11s on a dedicated 5 GHz channel | IP |
 | Box ↔ Box | wired link | Ethernet, PLC, fibre | IP |
 | Bridge ↔ Bridge | long link | 5/60 GHz PtP, WireGuard or Yggdrasil over the internet, ZeroTier (optional) | IP |
@@ -88,7 +88,7 @@ Only these link types exist between elements. Each is provided by a link block (
 | Gate ↔ foreign network | adapter | MeshCore, Meshtastic, APRS, SMS, PMR | message (translated) |
 | Phone ↔ Box or radio | control link | BLE, USB | management / message |
 
-The **WiFi client link** is what lets a Box use a neighbour's stock router: the neighbour's Spot broadcasts `MMN-xxxx`, and a nearby Box joins it as a client and runs batman-adv over that association. That is how islands form even where nobody has a mesh-capable radio.
+The **WiFi client link** is what lets a Box use a neighbour's stock router: the neighbour's Spot broadcasts `MMN-xxxx`, and a nearby Box joins it as a client, gets an IP address from it and opens a WireGuard + VXLAN tunnel to the neighbour's Box; batman-adv runs inside that tunnel. (batman-adv cannot run directly over a plain client association to a stock router: three-address mode does not carry other MAC addresses and stock firmware rarely offers four-address/WDS mode. Freifunk Gluon uses the same WireGuard + VXLAN approach.) That is how islands form even where nobody has a mesh-capable radio. One radio can be a client of several Spots only if they share its channel; see [authority and naming](authority-and-naming.md#one-radio-several-routers).
 
 ## 4. Hierarchy
 
