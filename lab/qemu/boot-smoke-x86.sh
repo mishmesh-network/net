@@ -1,33 +1,46 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Boot an x86-amd64 MishMesh OS image in QEMU, under BIOS (SeaBIOS) and UEFI (OVMF), and check it.
+# With --arch arm64: boot a generic-arm64 image on the QEMU "virt" machine with UEFI (AAVMF).
 #
-# Usage: boot-smoke-x86.sh IMAGE(.img|.img.xz) [--firmware bios|uefi|both] [--slot PAYLOAD.json]
-#        [--timeout SECONDS] [--workdir DIR]
+# Usage: boot-smoke-x86.sh IMAGE(.img|.img.xz) [--arch amd64|arm64] [--firmware bios|uefi|both]
+#        [--slot PAYLOAD.json] [--timeout SECONDS] [--workdir DIR]
 #   --slot   write PAYLOAD into the provisioning slot (provisioning/tools/mm_image.py), then check
 #            that the agent consumed and erased it and that the disk still boots afterwards
 #            (the slot at 1 MiB sits right before the moved BIOS boot partition)
 # Each firmware: boot -> GET /healthz == ok and /api/status JSON -> power off -> boot again -> /healthz.
 # Uses KVM when /dev/kvm is there. Needs qemu-system-x86_64, OVMF for uefi, curl, python3, xz.
 set -euo pipefail
-IMAGE=""; FW=both; SLOT=""; TIMEOUT=600; WORKDIR=""; PORT="${HTTP_PORT:-8081}"
+IMAGE=""; ARCH=amd64; FW=both; SLOT=""; TIMEOUT=600; WORKDIR=""; PORT="${HTTP_PORT:-8081}"
 while [ $# -gt 0 ]; do
   case "$1" in
-    --firmware) FW="$2"; shift ;; --slot) SLOT="$2"; shift ;; --timeout) TIMEOUT="$2"; shift ;;
-    --workdir) WORKDIR="$2"; shift ;; -h|--help) sed -n '2,12p' "$0"; exit 0 ;; *) IMAGE="$1" ;;
+    --arch) ARCH="$2"; shift ;; --firmware) FW="$2"; shift ;; --slot) SLOT="$2"; shift ;; --timeout) TIMEOUT="$2"; shift ;;
+    --workdir) WORKDIR="$2"; shift ;; -h|--help) sed -n '2,13p' "$0"; exit 0 ;; *) IMAGE="$1" ;;
   esac; shift
 done
 [ -n "$IMAGE" ] || { echo "usage: $0 IMAGE [--firmware bios|uefi|both] [--slot PAYLOAD]" >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"; WORKDIR="${WORKDIR:-$(mktemp -d)}"; mkdir -p "$WORKDIR"
 log() { echo "[boot-smoke-x86] $*"; }
 ACCEL=tcg; [ -w /dev/kvm ] && ACCEL=kvm
+[ "$ARCH" = arm64 ] && [ "$(uname -m)" != aarch64 ] && ACCEL=tcg  # KVM only for the host's own architecture
+[ "$ARCH" = arm64 ] && FW=uefi && TIMEOUT=$(( TIMEOUT < 900 ? 900 : TIMEOUT ))  # no BIOS on arm64; TCG is slow
+AAVMF=""; for f in /usr/share/AAVMF/AAVMF_CODE.no-secboot.fd /usr/share/AAVMF/AAVMF_CODE.fd /usr/share/qemu-efi-aarch64/QEMU_EFI.fd; do [ -f "$f" ] && { AAVMF=$f; break; }; done
 OVMF=""; for f in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd /usr/share/pve-edk2-firmware/OVMF_CODE_4M.fd /usr/share/qemu/OVMF.fd; do [ -f "$f" ] && { OVMF=$f; break; }; done
 slot_used() { [ "$(dd if="$1" bs=1024 skip=1024 count=64 status=none | tr -d '\0' | wc -c)" != 0 ]; }
 run() {  # run FIRMWARE DISK TAG: one boot until /healthz answers, then a clean power-off
   local fw=$1 disk=$2 tag=$3 con="$WORKDIR/console-$3.log" args=()
   [ "$fw" = uefi ] && { [ -n "$OVMF" ] || { log "no OVMF firmware"; return 1; }; args=(-drive "if=pflash,format=raw,readonly=on,file=$OVMF"); }
   : > "$con"
-  qemu-system-x86_64 -machine q35,accel=$ACCEL -m 1024 -smp 2 "${args[@]}" \
+  local qemu=(qemu-system-x86_64 -machine "q35,accel=$ACCEL")
+  if [ "$ARCH" = arm64 ]; then
+    [ -n "$AAVMF" ] || { log "no AAVMF (qemu-efi-aarch64) firmware"; return 1; }
+    [ -f "$WORKDIR/aavmf-code.fd" ] || { cp "$AAVMF" "$WORKDIR/aavmf-code.fd"; truncate -s 64M "$WORKDIR/aavmf-code.fd"; }
+    [ -f "$WORKDIR/aavmf-vars-$tag.fd" ] || truncate -s 64M "$WORKDIR/aavmf-vars-$tag.fd"
+    local cpu=max; [ "$ACCEL" = kvm ] && cpu=host
+    qemu=(qemu-system-aarch64 -machine "virt,accel=$ACCEL" -cpu "$cpu")
+    args=(-drive "if=pflash,format=raw,readonly=on,file=$WORKDIR/aavmf-code.fd" -drive "if=pflash,format=raw,file=$WORKDIR/aavmf-vars-$tag.fd")
+  fi
+  "${qemu[@]}" -m 1024 -smp 2 "${args[@]}" \
     -drive "file=$disk,format=raw,if=virtio" \
     -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$PORT-:80" -device virtio-net-pci,netdev=n0 \
     -display none -monitor none -serial "file:$con" -qmp "unix:$WORKDIR/qmp.sock,server,nowait" &

@@ -36,18 +36,48 @@ env:
 jobs:
   build:
     name: build (${{ matrix.board }})
+    # Boards marked untested or experimental must not block a release of the others.
+    continue-on-error: ${{ matrix.status != 'tested' }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          # Native arm64 runner: the chroot runs without emulation.
+          # Native arm64 runner: the chroot runs without emulation. Boot-tested in QEMU raspi3b.
           - board: rpi-arm64
             goarch: arm64
             runner: ubuntu-24.04-arm
-          # PCs and virtual machines (Proxmox, QEMU/KVM, VirtualBox, VMware, Hyper-V).
+            status: tested
+          # PCs, old laptops, thin clients and virtual machines (Proxmox, QEMU/KVM, VirtualBox,
+          # VMware, Hyper-V). Boot-tested under BIOS and UEFI.
           - board: x86-amd64
             goarch: amd64
             runner: ubuntu-24.04
+            status: tested
+          # 64-bit ARM with UEFI (QEMU virt, Proxmox/UTM on ARM, arm64 servers, EDK2 boards).
+          # Boot-tested in QEMU virt + AAVMF.
+          - board: generic-arm64
+            goarch: arm64
+            runner: ubuntu-24.04-arm
+            status: tested
+          # Armbian boards: built and checked in the chroot; no QEMU machine for their SoCs.
+          - board: orangepi-zero3
+            goarch: arm64
+            runner: ubuntu-24.04-arm
+            status: untested
+          - board: orangepi-zero2w
+            goarch: arm64
+            runner: ubuntu-24.04-arm
+            status: untested
+          - board: bananapi-m4zero
+            goarch: arm64
+            runner: ubuntu-24.04-arm
+            status: untested
+          # 32-bit ARM (Cortex-A7), 256 MB RAM: emulated chroot on x86 (arm64 runners have no AArch32).
+          - board: luckfox-pico-max
+            goarch: arm
+            goarm: "7"
+            runner: ubuntu-24.04
+            status: experimental
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -70,14 +100,16 @@ jobs:
         working-directory: agent
         run: |
           go test ./...
-          CGO_ENABLED=0 GOOS=linux GOARCH=${{ matrix.goarch }} \
+          CGO_ENABLED=0 GOOS=linux GOARCH=${{ matrix.goarch }} GOARM=${{ matrix.goarm }} \
             go build -trimpath -ldflags "-s -w -buildid=" -o ../image/out/mm-agent ./cmd/mm-agent
 
       - name: Install image tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq parted e2fsprogs mtools xz-utils gpg
-          if [ "${{ matrix.goarch }}" = arm64 ] && [ "$(uname -m)" != aarch64 ]; then sudo apt-get install -y -qq qemu-user-static binfmt-support; fi
+          sudo apt-get install -y -qq parted e2fsprogs mtools dosfstools xz-utils gpg
+          if { [ "${{ matrix.goarch }}" = arm64 ] && [ "$(uname -m)" != aarch64 ]; } || [ "${{ matrix.goarch }}" = arm ]; then
+            sudo apt-get install -y -qq qemu-user-static binfmt-support
+          fi
 
       - name: Cache base image
         uses: actions/cache@v4
@@ -129,6 +161,29 @@ jobs:
     with:
       artifact: mm-os-rpi-arm64
 
+  arm64-smoke:
+    name: boot generic arm64 (UEFI)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG || github.sha }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: mm-os-generic-arm64, path: img }
+      - name: Boot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends qemu-system-arm qemu-efi-aarch64 xz-utils
+          LAB_NODE_NAME=arm64-ci python3 lab/pve/mmn-lab-payload.py "$RUNNER_TEMP/payload.json"
+          lab/qemu/boot-smoke-x86.sh "$(ls img/*.img.xz | head -n1)" --arch arm64 --slot "$RUNNER_TEMP/payload.json" --workdir "$RUNNER_TEMP/arm64"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-console-arm64
+          path: ${{ runner.temp }}/arm64/*.log
+          if-no-files-found: ignore
+
   x86-smoke:
     name: boot x86 (BIOS and UEFI)
     needs: build
@@ -167,8 +222,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: dist, pattern: mm-os-*, merge-multiple: true }
 
-      - name: Merge checksums
-        run: cd dist && cat SHA256SUMS.* > SHA256SUMS && rm SHA256SUMS.* && cat SHA256SUMS
+      - name: Merge checksums and the platform list
+        run: |
+          cd dist
+          python3 - <<'PY'
+          import glob, json
+          boards = [json.load(open(f)) for f in sorted(glob.glob("*.board.json"))]
+          json.dump({"format": "mm-platforms/1", "boards": boards}, open("mm-os-platforms.json", "w"), indent=2)
+          for b in boards: print(f"{b['board']:20} {b['status']:13} {b['boot_test']}")
+          PY
+          sha256sum mm-os-platforms.json > SHA256SUMS.platforms
+          cat SHA256SUMS.* > SHA256SUMS && rm SHA256SUMS.* && cat SHA256SUMS
 
       - name: Attest build provenance (Sigstore)
         uses: actions/attest-build-provenance@v2
