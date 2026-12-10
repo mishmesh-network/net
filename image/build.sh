@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Build the MishMesh Network OS image for a board.
 #
-#   sudo image/build.sh --agent PATH/mmn-agent [--board rpi-arm64] [--version 0.1.0] [--out image/out]
+#   sudo image/build.sh --agent PATH/mm-agent [--board rpi-arm64] [--version 0.1.0] [--out image/out]
 #
 # Takes the official base image of the board (pinned by SHA256 in
-# boards/<board>.env), adds mmn-agent and the MMN packages in a chroot and
-# writes <out>/mmn-os-<version>-<board>.img.xz with checksums and a package
+# boards/<board>.env), adds mm-agent and the MishMesh packages in a chroot and
+# writes <out>/mm-os-<version>-<board>.img.xz with checksums and a package
 # manifest. Needs root, losetup, parted, sfdisk, e2fsprogs, mtools, xz and, for
 # an arm64 board on a non-arm64 host, qemu-user-static with binfmt_misc.
 # Board files may set BASE_FORMAT (img.xz or tar.xz), BOOT_PART, ROOT_PART,
@@ -16,7 +16,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BOARD=rpi-arm64
 OUT="$HERE/out"
-CACHE="${MMN_IMAGE_CACHE:-$HERE/out/cache}"
+CACHE="${MM_IMAGE_CACHE:-$HERE/out/cache}"
 VERSION=""
 AGENT=""
 NO_XZ=0
@@ -35,11 +35,11 @@ done
 
 [ "$(id -u)" = 0 ] || { echo "run as root (sudo)" >&2; exit 1; }
 [ -f "$HERE/boards/$BOARD.env" ] || { echo "unknown board $BOARD" >&2; exit 2; }
-[ -x "$AGENT" ] || { echo "--agent must point to an mmn-agent binary for the board" >&2; exit 2; }
+[ -x "$AGENT" ] || { echo "--agent must point to an mm-agent binary for the board" >&2; exit 2; }
 # shellcheck source=/dev/null
 . "$HERE/boards/$BOARD.env"
 VERSION="${VERSION:-$(cat "$HERE/../VERSION")}"
-NAME="mmn-os-${VERSION}-${BOARD}"
+NAME="mm-os-${VERSION}-${BOARD}"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git -C "$HERE" log -1 --format=%ct 2>/dev/null || date +%s)}"
 mkdir -p "$OUT" "$CACHE"
 OUT="$(cd "$OUT" && pwd)"
@@ -139,20 +139,20 @@ mount -t tmpfs tmpfs "$MNT/run"
 # where the kernel has no vfat (containers).
 MT="-i $IMG@@$BOOT_OFF"
 
-log "Copying MMN files"
+log "Copying MishMesh files"
 cp -a "$HERE/rootfs/." "$MNT/"
-mkdir -p "$MNT/tmp/mmn"
+mkdir -p "$MNT/tmp/mm"
 # ZeroTier repository key, pinned by fingerprint.
 ZT_FPR=74A5E9C458E1A431F1DA57A71657198823E52A61
-gpg --batch --dearmor < "$HERE/keys/zerotier.asc" > "$MNT/tmp/mmn/zerotier.gpg"
-got=$(gpg --batch --show-keys --with-colons "$MNT/tmp/mmn/zerotier.gpg" 2>/dev/null | awk -F: '/^fpr/ {print $10; exit}')
+gpg --batch --dearmor < "$HERE/keys/zerotier.asc" > "$MNT/tmp/mm/zerotier.gpg"
+got=$(gpg --batch --show-keys --with-colons "$MNT/tmp/mm/zerotier.gpg" 2>/dev/null | awk -F: '/^fpr/ {print $10; exit}')
 [ "$got" = "$ZT_FPR" ] || { echo "ZeroTier key fingerprint mismatch: $got" >&2; exit 1; }
-install -m 755 "$AGENT" "$MNT/tmp/mmn/mmn-agent"
-install -m 755 "$HERE/scripts/customize.sh" "$MNT/tmp/mmn/customize.sh"
-[ -f "$HERE/boards/$BOARD.customize.sh" ] && install -m 755 "$HERE/boards/$BOARD.customize.sh" "$MNT/tmp/mmn/board.sh"
+install -m 755 "$AGENT" "$MNT/tmp/mm/mm-agent"
+install -m 755 "$HERE/scripts/customize.sh" "$MNT/tmp/mm/customize.sh"
+[ -f "$HERE/boards/$BOARD.customize.sh" ] && install -m 755 "$HERE/boards/$BOARD.customize.sh" "$MNT/tmp/mm/board.sh"
 RESOLV_BAK=""
 if [ -e "$MNT/etc/resolv.conf" ] || [ -L "$MNT/etc/resolv.conf" ]; then
-	RESOLV_BAK="$MNT/etc/resolv.conf.mmn-orig"
+	RESOLV_BAK="$MNT/etc/resolv.conf.mm-orig"
 	mv "$MNT/etc/resolv.conf" "$RESOLV_BAK"
 fi
 cp /etc/resolv.conf "$MNT/etc/resolv.conf"
@@ -169,30 +169,30 @@ if [ -n "${BIOS_BOOT_PART:-}" ]; then  # board hook re-installs GRUB for BIOS on
 	DISKLOOP=$(losetup -f --show "$IMG")
 fi
 chroot "$MNT" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root \
-	DEBIAN_SUITE="$DEBIAN_SUITE" MMN_DISK="$DISKLOOP" \
-	/bin/bash /tmp/mmn/customize.sh
+	DEBIAN_SUITE="$DEBIAN_SUITE" MM_DISK="$DISKLOOP" \
+	/bin/bash /tmp/mm/customize.sh
 [ -n "$DISKLOOP" ] && losetup -d "$DISKLOOP"; DISKLOOP=""
 
 log "Recording release information"
-cat > "$MNT/etc/mmn-release" <<EOF
-MMN_VERSION=$VERSION
-MMN_BOARD=$BOARD
-MMN_BASE=$(basename "$BASE_URL")
-MMN_BASE_SHA256=$BASE_SHA256
-MMN_GIT_COMMIT=$(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)
-MMN_BUILD_EPOCH=$SOURCE_DATE_EPOCH
+cat > "$MNT/etc/mm-release" <<EOF
+MM_VERSION=$VERSION
+MM_BOARD=$BOARD
+MM_BASE=$(basename "$BASE_URL")
+MM_BASE_SHA256=$BASE_SHA256
+MM_GIT_COMMIT=$(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)
+MM_BUILD_EPOCH=$SOURCE_DATE_EPOCH
 EOF
-cp "$MNT/tmp/mmn/packages.tsv" "$OUT/$NAME.packages.tsv"
+cp "$MNT/tmp/mm/packages.tsv" "$OUT/$NAME.packages.tsv"
 
 log "Smoke test inside the image"
-chroot "$MNT" /usr/bin/mmn-agent -version
-for u in mmn-boot mmn-panel mmn-mdns-alias; do
+chroot "$MNT" /usr/bin/mm-agent -version
+for u in mm-boot mm-panel mm-mdns-alias; do
 	[ -L "$MNT/etc/systemd/system/multi-user.target.wants/$u.service" ] || { echo "$u not enabled" >&2; exit 1; }
 done
 for u in zerotier-one userconfig; do
 	[ ! -L "$MNT/etc/systemd/system/multi-user.target.wants/$u.service" ] || { echo "$u must be disabled" >&2; exit 1; }
 done
-[ ! -e "$MNT/var/lib/mmn" ] || { echo "node state must not be baked into the image" >&2; exit 1; }
+[ ! -e "$MNT/var/lib/mm" ] || { echo "node state must not be baked into the image" >&2; exit 1; }
 [ ! -e "$MNT/var/lib/zerotier-one/identity.secret" ] || { echo "ZeroTier identity baked into the image" >&2; exit 1; }
 
 rm -f "$MNT/etc/resolv.conf"
@@ -201,8 +201,8 @@ rm -f "$MNT/root/.bash_history"
 find "$MNT/var/log" -type f -exec truncate -s 0 {} +
 
 log "Writing boot partition files"
-mcopy $MT -o "$HERE/bootfs/mmn.conf" ::/mmn.conf
-mmd $MT ::/mmn 2>/dev/null || true
+mcopy $MT -o "$HERE/bootfs/mm.conf" ::/mm.conf
+mmd $MT ::/mm 2>/dev/null || true
 
 cleanup
 trap - EXIT

@@ -23,7 +23,7 @@ By taking part you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## AI assistance and human review
 
-MMN is developed with the help of AI assistants. Read [AI_POLICY.md](AI_POLICY.md) before contributing. In short: you must understand and answer for every line you submit, disclose AI assistance in the pull request, and every pull request is reviewed and approved by a human maintainer before merge. This repository never contains, forks or re-implements Reticulum code.
+MishMesh is developed with the help of AI assistants. Read [AI_POLICY.md](AI_POLICY.md) before contributing. In short: you must understand and answer for every line you submit, disclose AI assistance in the pull request, and every pull request is reviewed and approved by a human maintainer before merge. This repository never contains, forks or re-implements Reticulum code.
 
 ## Development setup
 

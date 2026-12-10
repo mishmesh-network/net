@@ -5,7 +5,7 @@
 
 ## Context
 
-MMN must carry ordinary TCP/UDP traffic from unmodified phones and laptops at WiFi speeds across dense meshes of many thousands of Boxes, and still deliver messages when only LoRa or radio links exist. Reticulum fits the second need very well but not the first: it does not carry IP, uses a 500-byte MTU and a Python stack, has a single maintainer, a public mirror only, and a non-OSI licence since 2025.
+MishMesh must carry ordinary TCP/UDP traffic from unmodified phones and laptops at WiFi speeds across dense meshes of many thousands of Boxes, and still deliver messages when only LoRa or radio links exist. Reticulum fits the second need very well but not the first: it does not carry IP, uses a 500-byte MTU and a Python stack, has a single maintainer, a public mirror only, and a non-OSI licence since 2025.
 
 ## Decision
 

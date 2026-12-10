@@ -5,7 +5,7 @@
 
 ## Principles
 
-1. **No app changes.** A phone joining `MMN-xxxx` gets ordinary IPv4 (DHCP) and IPv6 (SLAAC). TCP and UDP work as usual.
+1. **No app changes.** A phone joining `MM-xxxx` gets ordinary IPv4 (DHCP) and IPv6 (SLAAC). TCP and UDP work as usual.
 2. **No central address plan.** Addresses derive from the Box's public key, so they are the same in every island and across every bridge.
 3. **One identity, many addresses.** The node master key (in an ATECC608 or TPM) signs the Yggdrasil key and the optional Reticulum identity.
 
@@ -16,8 +16,8 @@
 | What | Range | Notes |
 |---|---|---|
 | Box (node) address | Yggdrasil `200::/8` | derived from the Box's Yggdrasil public key |
-| Client subnet | Yggdrasil `300::/8`, one `/64` per Box | phones get global MMN IPv6 by SLAAC |
-| Client IPv4 | `10.x.y.0/24` or `100.64.0.0/10` per Box | **local only**, NAT44 towards MMN services |
+| Client subnet | Yggdrasil `300::/8`, one `/64` per Box | phones get global MishMesh IPv6 by SLAAC |
+| Client IPv4 | `10.x.y.0/24` or `100.64.0.0/10` per Box | **local only**, NAT44 towards MishMesh services |
 | Names | `*.mm.internal` served by DNS on the Box | global names on the MM root ledger, island names in `<island>.mm.internal`; proposal in [RFC 0003](../rfcs/0003-mm-root.md) |
 | Registry | mishmesh.network | stores only public keys and an approximate location (300 to 500 m hexagon); local copies on Anchors |
 
@@ -39,12 +39,12 @@
 ## Roaming and internet exit
 
 - Phase 1: moving to another Box changes the IP address (apps reconnect; LXMF messages arrive anyway). Phase 2: seamless roaming inside an island (shared client L2, as in Freifunk).
-- **No internet exit in phase 1.** MMN carries only intra-MMN traffic; any exit later only via formal operators.
+- **No internet exit in phase 1.** MishMesh carries only intra-MishMesh traffic; any exit later only via formal operators.
 
 ## When there is no IP link
 
-An island connected only by LoRa or packet radio cannot carry IP. Messages and small files still pass through the optional **Reticulum** layer (LXMF store-and-forward over RNode), with delay. See [Reticulum in MMN](reticulum.md).
+An island connected only by LoRa or packet radio cannot carry IP. Messages and small files still pass through the optional **Reticulum** layer (LXMF store-and-forward over RNode), with delay. See [Reticulum in MishMesh](reticulum.md).
 
 ## Protocol versioning
 
-The MMN control protocol (agent-to-agent, registry) has its own version (`mmn-proto/1`), independent of software releases.
+The MishMesh control protocol (agent-to-agent, registry) has its own version (`mm-proto/1`), independent of software releases.

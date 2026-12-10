@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Device flashers that work from a browser:
 //  - ESP32 family (Web Serial + esptool-js): LoRa boards for RNode, Meshtastic,
-//    MeshCore and future MMN gateway firmware.
+//    MeshCore and future MishMesh gateway firmware.
 //  - UF2 boards (RP2040, nRF52840 with UF2 bootloader): the board shows up as
 //    a USB drive; we copy the .uf2 file onto it (File System Access API).
 // What a browser cannot do (SD cards, eMMC, router firmware) is documented in
@@ -76,7 +76,7 @@ export function isUf2(data) {
 /** Copy a UF2 file to a board in bootloader mode (drive RPI-RP2, *BOOT, ...). */
 export async function flashUf2(data, fileName = 'firmware.uf2') {
   if (!isUf2(data)) throw new Error('not_uf2');
-  const dir = await window.showDirectoryPicker({ id: 'mmn-uf2', mode: 'readwrite' });
+  const dir = await window.showDirectoryPicker({ id: 'mm-uf2', mode: 'readwrite' });
   let info = false;
   for await (const name of dir.keys()) if (name.toUpperCase() === 'INFO_UF2.TXT') info = true;
   if (!info) throw new Error('not_uf2_drive');

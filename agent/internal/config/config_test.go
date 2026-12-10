@@ -11,7 +11,7 @@ import (
 
 func write(t *testing.T, s string) string {
 	t.Helper()
-	p := filepath.Join(t.TempDir(), "mmn.conf")
+	p := filepath.Join(t.TempDir(), "mm.conf")
 	if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -20,7 +20,7 @@ func write(t *testing.T, s string) string {
 
 func TestLoadMissingGivesDefaults(t *testing.T) {
 	c, err := Load(filepath.Join(t.TempDir(), "nope"))
-	if err != nil || c.Mode != ModeLAN || c.HostnamePrefix != "mmn" {
+	if err != nil || c.Mode != ModeLAN || c.HostnamePrefix != "mm" {
 		t.Fatalf("got %+v, %v", c, err)
 	}
 }

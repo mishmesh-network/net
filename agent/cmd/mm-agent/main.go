@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Command mmn-agent runs on every MMN Box.
+// Command mm-agent runs on every MishMesh Box.
 //
-//	mmn-agent boot            apply mmn.conf and provisioning (systemd oneshot, every boot)
-//	mmn-agent serve           run the local web panel
-//	mmn-agent status          print the node status as JSON
-//	mmn-agent hash-password   read a password on stdin, print its panel hash
-//	mmn-agent -version        print the version
+//	mm-agent boot            apply mm.conf and provisioning (systemd oneshot, every boot)
+//	mm-agent serve           run the local web panel
+//	mm-agent status          print the node status as JSON
+//	mm-agent hash-password   read a password on stdin, print its panel hash
+//	mm-agent -version        print the version
 //
 // Every command accepts -root DIR to run against a fake root directory
 // (tests, development on a laptop); the default is "/".
@@ -41,7 +41,7 @@ func main() {
 	flag.Usage = usage
 	flag.Parse()
 	if *showVersion {
-		fmt.Println("mmn-agent", version.Version)
+		fmt.Println("mm-agent", version.Version)
 		return
 	}
 	if flag.NArg() < 1 {
@@ -60,19 +60,19 @@ func main() {
 	case "hash-password":
 		err = runHash()
 	case "version":
-		fmt.Println("mmn-agent", version.Version)
+		fmt.Println("mm-agent", version.Version)
 	default:
 		usage()
 		os.Exit(2)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "mmn-agent:", err)
+		fmt.Fprintln(os.Stderr, "mm-agent:", err)
 		os.Exit(1)
 	}
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, "usage: mmn-agent [-version] boot|serve|status|hash-password [-root DIR] [-listen ADDR] [-dry-run]\n")
+	fmt.Fprintf(os.Stderr, "usage: mm-agent [-version] boot|serve|status|hash-password [-root DIR] [-listen ADDR] [-dry-run]\n")
 }
 
 type common struct {
@@ -102,7 +102,13 @@ func open(c common) (*node.Node, error) {
 	if c.dryRun {
 		r = &logRunner{}
 	}
-	return node.Open(paths.New(c.root), r)
+	p := paths.New(c.root)
+	if !c.dryRun {
+		if err := p.MigrateLegacy(); err != nil {
+			log.Printf("migrate: %v", err)
+		}
+	}
+	return node.Open(p, r)
 }
 
 // logRunner prints commands instead of running them.
@@ -141,7 +147,7 @@ func runBoot(args []string) error {
 			log.Printf("boot: %v", err)
 		}
 	}
-	line := fmt.Sprintf("MMN-BOOT-OK %s %s", n.ID.ID(), version.Version)
+	line := fmt.Sprintf("MM-BOOT-OK %s %s", n.ID.ID(), version.Version)
 	fmt.Println(line)
 	if !c.dryRun {
 		if f, err := os.OpenFile("/dev/console", os.O_WRONLY, 0); err == nil {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# One-time (idempotent) setup of an MMN lab on a Proxmox VE host.
+# One-time (idempotent) setup of a MishMesh lab on a Proxmox VE host.
 # Usage: mmn-lab-host-setup.sh            (reads /etc/mmn-lab/lab.env)
 # Creates: two bridges (test LAN without host IP, host-only management), the arm64
 # VM with an empty disk, console logger, panel/SSH forwards on LAB_PUBLISH_IP,
@@ -17,7 +17,7 @@ if ! grep -q "^auto $LAB_BR_TEST\$" $IF || ! grep -q "^auto $LAB_BR_MGMT\$" $IF;
   cp $IF "$IF.mmn-lab.$(date +%Y%m%d%H%M%S)"
   grep -q "^auto $LAB_BR_TEST\$" $IF || cat >> $IF <<EOF
 
-# MMN lab: test LAN (stock router LAN port + lab VM). No host IP on purpose:
+# MishMesh lab: test LAN (stock router LAN port + lab VM). No host IP on purpose:
 # the router's DHCP and 192.168.x.1 must never reach the production LAN.
 auto $LAB_BR_TEST
 iface $LAB_BR_TEST inet manual
@@ -27,7 +27,7 @@ iface $LAB_BR_TEST inet manual
 EOF
   grep -q "^auto $LAB_BR_MGMT\$" $IF || cat >> $IF <<EOF
 
-# MMN lab: host-only management of the lab VM (panel, SSH, smoke tests)
+# MishMesh lab: host-only management of the lab VM (panel, SSH, smoke tests)
 auto $LAB_BR_MGMT
 iface $LAB_BR_MGMT inet static
 	address $LAB_MGMT_HOST_IP/24
@@ -41,14 +41,14 @@ if ! qm status "$LAB_VMID" >/dev/null 2>&1; then
   log "creating VM $LAB_VMID ($LAB_VMNAME)"
   qm create "$LAB_VMID" --name "$LAB_VMNAME" --arch aarch64 --machine virt --bios ovmf --cpu max \
     --cores "${LAB_VM_CORES:-2}" --cpuunits "${LAB_VM_CPUUNITS:-50}" --memory "${LAB_VM_MEM:-1536}" --onboot 1 --tags mmn-lab \
-    --description "MMN OS lab VM (virtual Raspberry Pi). Managed by lab/pve in mishmesh-network/net; disk is rewritten on every release." \
+    --description "MishMesh OS lab VM (virtual Raspberry Pi). Managed by lab/pve in mishmesh-network/net; disk is rewritten on every release." \
     --net0 "virtio=$LAB_TEST_MAC,bridge=$LAB_BR_TEST" --net1 "virtio=$LAB_MGMT_MAC,bridge=$LAB_BR_MGMT" \
     --serial0 socket --vga serial0 --virtio0 "$LAB_STORAGE:${LAB_DISK_GB:-8}" --boot order=virtio0
 fi
 U=/etc/systemd/system
 cat > $U/mmn-lab-console.service <<EOF
 [Unit]
-Description=MMN lab: serial console of VM $LAB_VMID to $LAB_DIR/vm/$LAB_VMID/console.log
+Description=MishMesh lab: serial console of VM $LAB_VMID to $LAB_DIR/vm/$LAB_VMID/console.log
 [Service]
 ExecStart=/usr/bin/socat -u UNIX-CONNECT:/var/run/qemu-server/$LAB_VMID.serial0 OPEN:$LAB_DIR/vm/$LAB_VMID/console.log,creat,append
 Restart=always
@@ -59,7 +59,7 @@ EOF
 for f in "panel ${LAB_PANEL_PORT}:80" "ssh ${LAB_SSH_PORT}:22"; do set -- $f; lp=${2%%:*}; rp=${2##*:}
 cat > $U/mmn-lab-fwd-$1.service <<EOF
 [Unit]
-Description=MMN lab: $LAB_PUBLISH_IP:$lp -> lab VM $LAB_MGMT_VM_IP:$rp ($1)
+Description=MishMesh lab: $LAB_PUBLISH_IP:$lp -> lab VM $LAB_MGMT_VM_IP:$rp ($1)
 After=network-online.target
 [Service]
 ExecStart=/usr/bin/socat TCP-LISTEN:$lp,bind=$LAB_PUBLISH_IP,fork,reuseaddr TCP:$LAB_MGMT_VM_IP:$rp,connect-timeout=5
@@ -71,7 +71,7 @@ EOF
 done
 cat > $U/mmn-lab-update.service <<EOF
 [Unit]
-Description=MMN lab: deploy the newest MMN OS release to VM $LAB_VMID
+Description=MishMesh lab: deploy the newest MishMesh OS release to VM $LAB_VMID
 After=network-online.target
 [Service]
 Type=oneshot
@@ -80,7 +80,7 @@ TimeoutStartSec=3h
 EOF
 cat > $U/mmn-lab-update.timer <<EOF
 [Unit]
-Description=MMN lab: check for a new MMN OS release every hour
+Description=MishMesh lab: check for a new MishMesh OS release every hour
 [Timer]
 OnBootSec=10min
 OnCalendar=hourly
@@ -91,14 +91,14 @@ WantedBy=timers.target
 EOF
 cat > $U/mmn-lab-health.service <<EOF
 [Unit]
-Description=MMN lab: keep VM $LAB_VMID running and record a smoke test (skipped during an update or before the first deploy)
+Description=MishMesh lab: keep VM $LAB_VMID running and record a smoke test (skipped during an update or before the first deploy)
 [Service]
 Type=oneshot
 ExecStart=/bin/sh -c 'flock -n /run/mmn-lab-update.lock true || exit 0; [ -d $LAB_DIR/vm/$LAB_VMID/current ] || exit 0; qm status $LAB_VMID | grep -q running || qm start $LAB_VMID; $HERE/mmn-lab-smoke.sh --timeout 60'
 EOF
 cat > $U/mmn-lab-health.timer <<EOF
 [Unit]
-Description=MMN lab: health check every 15 minutes
+Description=MishMesh lab: health check every 15 minutes
 [Timer]
 OnBootSec=20min
 OnUnitActiveSec=15min

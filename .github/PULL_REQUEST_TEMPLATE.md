@@ -8,7 +8,7 @@
 - [ ] `fix` bug fix
 - [ ] `docs` documentation
 - [ ] `driver` router driver
-- [ ] `agent` mmn-agent
+- [ ] `agent` mm-agent
 - [ ] `mesh` / `rns` network configuration
 - [ ] `gateway` gateway
 - [ ] `refactor` / `test` / `ci` / `chore`

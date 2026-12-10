@@ -6,7 +6,7 @@ Element names confirmed by the founder on 2026-12-04. The words client, ap, mana
 |---|---|
 | **Client** | Phone, laptop or other end device; function: client |
 | **Spot** | The user's stock router, configured as an access point only; function: ap, never manager |
-| **Box** | MMN microcomputer next to the router: Box Lite (OpenWrt) or Box Pro (Raspberry Pi class); function: manager, plus ap, bridge or gateway when its hardware allows |
+| **Box** | MishMesh microcomputer next to the router: Box Lite (OpenWrt) or Box Pro (Raspberry Pi class); function: manager, plus ap, bridge or gateway when its hardware allows |
 | **Node** | Spot + Box (or a native OpenWrt node) with an identity; mesh or leaf role |
 | **Anchor** | Well-placed node (rooftop, fire station, school) with extra radios, LoRa (RNode) and links to other islands; first neighbour for new nodes; signs node certificates offline |
 | **Gate** | Node with gateways (Meshtastic, MeshCore, SMS, APRS) |
@@ -14,7 +14,7 @@ Element names confirmed by the founder on 2026-12-04. The words client, ap, mana
 | **Island** | Area with one batman-adv mesh (building, estate, village); works fully offline |
 | **Region** | Islands joined over Yggdrasil |
 | **Phone Gate / Spot / Box** | An unused smartphone as a radio controller, a local hotspot or a Box replacement; see [old phones](../guides/old-phones.md) |
-| **Core** | MMN registry, map and update signing (mishmesh.network + copies on Anchors); the network works without it |
+| **Core** | MishMesh registry, map and update signing (mishmesh.network + copies on Anchors); the network works without it |
 
 ```mermaid
 flowchart TB

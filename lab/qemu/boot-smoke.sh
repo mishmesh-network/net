@@ -3,9 +3,9 @@
 # Boot a Raspberry Pi image in QEMU (raspi3b machine) and check that it comes up.
 #
 # Usage: boot-smoke.sh IMAGE(.img|.img.xz) [options]
-#   --userconf          create user "mmn" (password "mmn") for stock Raspberry Pi OS,
+#   --userconf          create user "mm" (password "mm") for stock Raspberry Pi OS,
 #                       which otherwise stops at the first-boot user wizard
-#   --http              require the MMN agent: GET /healthz == ok and /api/status JSON
+#   --http              require the MishMesh agent: GET /healthz == ok and /api/status JSON
 #   --ssh               require an SSH banner from the guest (proves guest networking)
 #   --marker TEXT       require TEXT on the serial console (default: "login:")
 #   --timeout SECONDS   boot timeout (default 900; QEMU emulates the CPU, so it is slow)
@@ -52,7 +52,7 @@ log "kernel: $(stat -c %s "$WORKDIR/kernel8.img") bytes"
 fdtput -r "$WORKDIR/rpi3.dtb" /soc/serial@7e201000/bluetooth 2>/dev/null || true
 
 if [ "$USERCONF" = 1 ]; then
-  printf 'mmn:%s\n' "$(openssl passwd -6 mmn)" > "$WORKDIR/userconf.txt"
+  printf 'mm:%s\n' "$(openssl passwd -6 mm)" > "$WORKDIR/userconf.txt"
   mcopy -o -i "$FAT" "$WORKDIR/userconf.txt" ::userconf.txt
 fi
 
@@ -116,7 +116,7 @@ until grep -qF "$MARKER" "$CONSOLE"; do
   sleep 5
 done
 log "console shows '$MARKER' after $((SECONDS - START_T))s"
-grep -E 'MMN-BOOT-OK|Failed to start' "$CONSOLE" | tr -d '\r' || true
+grep -E 'MMN?-BOOT-OK|Failed to start' "$CONSOLE" | tr -d '\r' || true
 
 if [ "$SSH" = 1 ]; then
   log "waiting for the guest's SSH server on :2222"
@@ -130,7 +130,7 @@ if [ "$SSH" = 1 ]; then
 fi
 
 if [ "$HTTP" = 1 ]; then
-  log "waiting for the MMN panel on :$HTTP_PORT"
+  log "waiting for the MishMesh panel on :$HTTP_PORT"
   ok=""
   for _ in $(seq 1 60); do
     if [ "$(curl -fsS -m 5 "http://127.0.0.1:${HTTP_PORT}/healthz" 2>/dev/null | tr -d '[:space:]')" = ok ]; then ok=1; break; fi

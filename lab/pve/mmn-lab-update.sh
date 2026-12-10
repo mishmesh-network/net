@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Keep the lab VM on the newest MMN OS release (run by mmn-lab-update.timer).
+# Keep the lab VM on the newest MishMesh OS release (run by mmn-lab-update.timer).
 #
 # Usage: mmn-lab-update.sh [--force] [--fresh] [--tag vX.Y.Z]
 #   --fresh  first-install path: do not carry the node state (identity, SSID, WiFi key, panel state) over
@@ -21,7 +21,9 @@ API="https://api.github.com/repos/$LAB_REPO/releases"
 if [ -z "$TAG" ] && [ "${LAB_CHANNEL:-stable}" = test ]; then
   TAG=$(curl -fsSL -m 30 "$API?per_page=30" | python3 -c 'import json,re,sys; v=[r["tag_name"] for r in json.load(sys.stdin) if not r["draft"]]; print(max(v, key=lambda t: [int(x) for x in re.findall(r"\d+", t)][:3]))')
 elif [ -z "$TAG" ]; then TAG=$(curl -fsSL -m 30 "$API/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])'); fi
-VER="${TAG#v}"; NAME="mmn-os-$VER-$LAB_BOARD"
+VER="${TAG#v}"; NAME="mm-os-$VER-$LAB_BOARD"; TOOLPY=mm_image.py
+# releases before the MMN -> MM rename (2026-12-10) use mmn-os-* and mmn_image.py
+if ! curl -fsIL -m 30 -o /dev/null "https://github.com/$LAB_REPO/releases/download/$TAG/$NAME.img.xz.sha256"; then NAME="mmn-os-$VER-$LAB_BOARD"; TOOLPY=mmn_image.py; fi
 CUR=$(sed -n 's/^release=//p' "$VMDIR/current/release.txt" 2>/dev/null || true)
 if [ "$CUR" = "$VER" ] && [ "$FORCE" = 0 ]; then log "up to date ($VER)"; exit 0; fi
 log "deploying $VER (current: ${CUR:-none})"
@@ -30,7 +32,7 @@ DL="https://github.com/$LAB_REPO/releases/download/$TAG"
 if [ ! -s "$NAME.img.xz" ]; then curl -fsSL -m 3600 -o "$NAME.img.xz.part" "$DL/$NAME.img.xz"; mv "$NAME.img.xz.part" "$NAME.img.xz"; fi
 curl -fsSL -m 60 -o "$NAME.img.xz.sha256" "$DL/$NAME.img.xz.sha256"
 sha256sum -c "$NAME.img.xz.sha256" || { rm -f "$NAME.img.xz"; log "checksum FAILED"; exit 1; }
-curl -fsSL -m 60 -o mmn_image.py "https://raw.githubusercontent.com/$LAB_REPO/$TAG/provisioning/tools/mmn_image.py"  # tool from the same tag
+curl -fsSL -m 60 -o mm_image.py "https://raw.githubusercontent.com/$LAB_REPO/$TAG/provisioning/tools/$TOOLPY"  # tool from the same tag
 set -a
 # shellcheck source=/dev/null
 [ -f "${LAB_ROUTER_ENV:-/nonexistent}" ] && . "$LAB_ROUTER_ENV"
@@ -38,17 +40,17 @@ set +a
 export LAB_NODE_NAME LAB_WIFI_COUNTRY LAB_PANEL_HASH_FILE LAB_BOX_DHCP_CIDR LAB_ROUTER_DRIVER_FILE
 rm -rf "$VMDIR/new"; mkdir -p "$VMDIR/new"
 python3 "$HERE/mmn-lab-payload.py" "$VMDIR/new/payload.json"
-MMN_IMAGE_TOOL="$REL/mmn_image.py" "$HERE/mmn-lab-disk.sh" "$REL/$NAME.img.xz" "$VMDIR/new/payload.json" "$VMDIR/new"
+MM_IMAGE_TOOL="$REL/mm_image.py" "$HERE/mmn-lab-disk.sh" "$REL/$NAME.img.xz" "$VMDIR/new/payload.json" "$VMDIR/new"
 rm -f "$VMDIR/new/payload.json"  # router password lives only in the disk's one-shot slot
 ZVOL=$(pvesm path "$LAB_STORAGE:vm-$LAB_VMID-disk-0"); DS="${ZVOL#/dev/zvol/}"
 set_kernel() { qm set "$LAB_VMID" --args "-kernel $1/vmlinuz -initrd $1/initrd.img -append '$(cat "$1/cmdline")'" >/dev/null; }
 log "stopping VM $LAB_VMID"; qm shutdown "$LAB_VMID" --timeout 90 --forceStop 1 >/dev/null 2>&1 || true
 SNAP="pre-$VER-$(date +%Y%m%d%H%M)"; zfs snapshot "$DS@$SNAP"
 # Carry the node state over (identity, secrets incl. the WiFi key, panel and router state, SSH host keys),
-# so the SSID MMN-xxxx and its key stay the same across releases. A new provisioning payload is still applied.
+# so the SSID MM-xxxx and its key stay the same across releases. A new provisioning payload is still applied.
 carry() {  # carry save|load DEVICE
   local L M; L=$(losetup -fP --show "$2"); M=$(mktemp -d)
-  if [ "$1" = save ]; then mount -o ro "${L}p2" "$M" && [ -d "$M/var/lib/mmn/identity" ] && (umask 077; tar -C "$M" -cf "$VMDIR/state.tar" var/lib/mmn etc/ssh)
+  if [ "$1" = save ]; then mount -o ro "${L}p2" "$M" && { [ -d "$M/var/lib/mm/identity" ] || [ -d "$M/var/lib/mmn/identity" ]; } && (umask 077; tar -C "$M" --ignore-failed-read -cf "$VMDIR/state.tar" var/lib/mm var/lib/mmn etc/ssh 2>/dev/null)  # mm-agent moves var/lib/mmn to var/lib/mm
   else mount "${L}p2" "$M" && tar -C "$M" -xpf "$VMDIR/state.tar"; fi
   local rc=$?; umount "$M" 2>/dev/null; losetup -d "$L"; rmdir "$M"; return $rc
 }

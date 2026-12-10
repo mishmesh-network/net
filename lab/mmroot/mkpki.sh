@@ -64,7 +64,7 @@ leaf() {
 leaf ok "DNS:chat.krk.mm.internal, IP:300:1234:5678:9abc::1" chat.krk.mm.internal
 leaf other-region "DNS:chat.waw.mm.internal" chat.waw.mm.internal
 leaf foreign-name "DNS:www.google.com" www.google.com
-leaf foreign-ip "IP:8.8.8.8" "MMN lab foreign IP"
+leaf foreign-ip "IP:8.8.8.8" "MishMesh lab foreign IP"
 # A wrongly issued intermediate with NO constraints of its own: only the root's
 # constraints stand between it and the public internet.
 key rogue prime256v1

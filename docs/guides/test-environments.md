@@ -7,7 +7,7 @@
     Scripts: [`lab/pve/`](https://github.com/mishmesh-network/net/tree/main/lab/pve).
 
 The CI lab ([Testing and emulators](testing.md)) starts from zero on every run.
-This lab is the opposite: it **stays on**, always runs the newest MMN OS
+This lab is the opposite: it **stays on**, always runs the newest MishMesh OS
 release, and can be opened by a person (panel, SSH, a phone on the WiFi).
 It sits between tier T2 (image boot in QEMU) and tier T3 (real bench).
 
@@ -15,10 +15,10 @@ It sits between tier T2 (image boot in QEMU) and tier T3 (real bench).
 
 ```mermaid
 flowchart LR
-  GH[GitHub release<br/>mmn-os-X.Y.Z-rpi-arm64.img.xz] -->|Lab bench workflow<br/>on a self-hosted runner| U[mmn-lab-update<br/>on the Proxmox host]
-  U -->|disk + provisioning slot| PI[VM mmn-pi-*<br/>arm64 virt, MMN OS]
+  GH[GitHub release<br/>mm-os-X.Y.Z-rpi-arm64.img.xz] -->|Lab bench workflow<br/>on a self-hosted runner| U[mmn-lab-update<br/>on the Proxmox host]
+  U -->|disk + provisioning slot| PI[VM mm-pi-*<br/>arm64 virt, MishMesh OS]
   PI ---|test LAN bridge<br/>no host IP| R[stand-in router<br/>OpenWrt VM or real router]
-  R -.->|WiFi MMN-xxxx| P[phone / laptop]
+  R -.->|WiFi MM-xxxx| P[phone / laptop]
   H[host-only mgmt bridge] --- PI
   H --- R
   O[lab admin over ZeroTier] -->|panel :82xx, SSH :22xx| H
@@ -26,11 +26,11 @@ flowchart LR
 
 | Part | Env 1 (`pve241`) | Env 2 (`pve240`) |
 |---|---|---|
-| Box VM | `mmn-pi-241` (VMID 24110), 2 vCPU, 1.5 GB, low CPU priority | `mmn-pi-240` (VMID 24010), 2 vCPU, 1 GB, low CPU priority |
+| Box VM | `mm-pi-241` (VMID 24110), 2 vCPU, 1.5 GB, low CPU priority | `mm-pi-240` (VMID 24010), 2 vCPU, 1 GB, low CPU priority |
 | Test LAN bridge | `vmbr10` (no host address) | `vmbr10` (no host address) |
 | Management bridge | `vmbr11` (host-only) | `vmbr11` (host-only) |
 | Stock router | `mmn-router-241` (VMID 24111): OpenWrt 25.12 VM with the host's Intel 7260 WiFi card passed through; later the physical router on a dedicated NIC in the same bridge | none yet (planned: physical router + USB NIC) |
-| WiFi for people | `MMN-xxxx`, 2.4 GHz channel 6, broadcast by the router | none yet |
+| WiFi for people | `MM-xxxx`, 2.4 GHz channel 6, broadcast by the router | none yet |
 | Panel / SSH | forwarded from the host's ZeroTier address, ports 8241 / 2241 | ports 8240 / 2240 |
 
 The test LAN bridge has **no host address on purpose**: a stock router brings
@@ -48,7 +48,7 @@ test-only adjustments applied to a copy (`lab/pve/mmn-lab-disk.sh`):
 | Provisioning slot written at 1 MiB with a fresh `provision.v1` payload (router address and login, panel password hash, WiFi country) | the same bytes the web flasher writes; the payload is one-shot and valid for 24 h |
 | NetworkManager profile with a fixed address on the management NIC, matched by MAC, never the default route | admin and smoke-test access without touching the test topology |
 | Scenario S1 profile: the Box serves DHCP (`10.42.1.0/24`) on the test LAN | the agent does not do this yet; same reference configuration as `box.dhcp_server()` in `lab/tests/test_s1_router_box.py` |
-| Router driver at `/usr/libexec/mmn/router-apply` (`lab/pve/drivers/openwrt-ubus.py`) | no driver ships in the image yet |
+| Router driver at `/usr/libexec/mm/router-apply` (`lab/pve/drivers/openwrt-ubus.py`) | no driver ships in the image yet |
 | SSH for root with the lab admins' **public** keys | the agent parses `remote.ssh_authorized_keys` but does not apply it yet |
 | `rpi-eeprom-update` masked | there is no EEPROM in a VM |
 
@@ -66,13 +66,13 @@ and T0 result on the workflow run. On most merges there is no new release and th
 run ends "up to date" within seconds. `mmn-lab-update.sh` then does:
 
 1. Ask GitHub for the newest release of `mishmesh-network/net`.
-2. Download `mmn-os-X.Y.Z-rpi-arm64.img.xz`, check `….img.xz.sha256`.
+2. Download `mm-os-X.Y.Z-rpi-arm64.img.xz`, check `….img.xz.sha256`.
 3. Write a fresh provisioning payload (`mmn-lab-payload.py`) and build the VM disk
-   with `provisioning/tools/mmn_image.py` **from the same tag**.
+   with `provisioning/tools/mm_image.py` **from the same tag**.
 4. Shut the VM down, take a ZFS snapshot of its disk, copy the node state
-   (`/var/lib/mmn`: identity, encrypted secrets with the WiFi key, panel and router
+   (`/var/lib/mm`: identity, encrypted secrets with the WiFi key, panel and router
    state; SSH host keys) onto the new disk, write it, boot. The Box keeps its node ID,
-   so the SSID `MMN-xxxx` and its key stay the same across releases and phones stay
+   so the SSID `MM-xxxx` and its key stay the same across releases and phones stay
    connected. `--fresh` skips the copy (first-install path).
 5. Run the smoke test (`mmn-lab-smoke.sh`). If it fails, roll back to the snapshot
    and the previous kernel, and keep the console log as `failed-<ver>-<time>.console.log`.
@@ -98,7 +98,7 @@ smoke test in `vm/<vmid>/smoke.json`. Both VMs have `onboot: 1`.
 |---|---|
 | `GET /healthz` answers `ok` (boot takes about 3 minutes on an i7-4790) | yes |
 | `GET /api/status` is JSON and `version` is the deployed release | yes |
-| `MMN-BOOT-OK <node-id> <version>` on the serial console | no (recorded) |
+| `MM-BOOT-OK <node-id> <version>` on the serial console | no (recorded) |
 | SSH banner on the management address | no (recorded) |
 | the router is configured: the test logs in to the panel and presses "check router" (`mmn-lab-panel.py recheck`); passes when the phase is `configured` | no (recorded; `LAB_ROUTER_REQUIRED=req` makes it required) |
 
@@ -110,7 +110,7 @@ stock router you can configure over its web interface:
 - `eth0` LAN in the test bridge, static address `10.42.1.2`, its DHCP server off
   (the Box serves DHCP, scenario S1);
 - `eth1` WAN in the production bridge (DHCP client, only for package installs;
-  the MMN plan turns it off);
+  the MishMesh plan turns it off);
 - `eth2` in the management bridge for the lab admin (SSH, LuCI);
 - the host's Intel Wireless 7260 (PCIe) passed through. On first boot an
   `rc.local` step installs `kmod-iwlwifi`, `iwlwifi-firmware-iwl7260` and
@@ -119,10 +119,10 @@ stock router you can configure over its web interface:
 
 On boot the Box finds the router from its provisioning payload and runs the
 driver `openwrt-ubus`. The driver logs in through LuCI's ubus JSON-RPC (the
-same web interface a person would use) and applies the MMN plan
-(`drivers/src/mmn_drivers/plan.py`): WiFi on in AP mode bridged to LAN, SSID
-`MMN-xxxx` and the Box's WPA2 key, channel 6, WPS off, DHCP off, WAN off,
-no remote administration. Then it checks that the radio is up with the MMN SSID.
+same web interface a person would use) and applies the MishMesh plan
+(`drivers/src/mm_drivers/plan.py`): WiFi on in AP mode bridged to LAN, SSID
+`MM-xxxx` and the Box's WPA2 key, channel 6, WPS off, DHCP off, WAN off,
+no remote administration. Then it checks that the radio is up with the MishMesh SSID.
 Not done yet: replacing the router's admin password.
 
 The Intel 7260 can be an access point on 2.4 GHz only (5 GHz is "no initiate
@@ -134,8 +134,8 @@ Two kinds of router in this guide, not to be confused:
 
 | | Virtual stand-in router | Physical stock router |
 |---|---|---|
-| What | OpenWrt VM `mmn-router-241` | a spare stock router, e.g. a cable, ADSL or fibre router from its original home use; what it was made for does not matter to MMN |
-| WAN | a virtual port on `vmbr0`, used once at first boot to install the WiFi packages; the MMN driver then disables it | not connected |
+| What | OpenWrt VM `mmn-router-241` | a spare stock router, e.g. a cable, ADSL or fibre router from its original home use; what it was made for does not matter to MishMesh |
+| WAN | a virtual port on `vmbr0`, used once at first boot to install the WiFi packages; the MishMesh driver then disables it | not connected |
 | LAN | test bridge `vmbr10` | dedicated NIC in `vmbr10` |
 | WiFi | host Intel 7260 passed through | the router's own radio |
 
@@ -145,7 +145,7 @@ Two kinds of router in this guide, not to be confused:
 2. Set `LAB_TEST_NIC=<interface>` in `/etc/mmn-lab/lab.env`, put the NIC into
    `bridge-ports` of the test bridge, `ifreload -a`. Never put it into `vmbr0`.
 3. Cable: router **LAN** port to the new NIC. The router's **WAN port stays
-   unplugged**. MMN uses the stock router only as an access point; its WAN and
+   unplugged**. MishMesh uses the stock router only as an access point; its WAN and
    whatever it was originally made for play no part, and the Box serves
    addresses on its LAN.
 4. Write `/etc/mmn-lab/router.env` (`ROUTER_IP`, `ROUTER_USER`, `ROUTER_PASSWORD`,
@@ -153,16 +153,16 @@ Two kinds of router in this guide, not to be confused:
 5. A router without a driver ends in phase `need_driver`, with the manual steps in
    the panel. Writing a driver for the model is scenario S5.
 
-## x86 MMN VMs and the mesh segment
+## x86 MishMesh VMs and the mesh segment
 
 Board `x86-amd64` ([image README](https://github.com/mishmesh-network/net/blob/main/image/README.md#x86-64-and-virtual-machines))
-runs natively under KVM, so an x86 MMN node boots in about 15 seconds instead of minutes.
+runs natively under KVM, so an x86 MishMesh node boots in about 15 seconds instead of minutes.
 `lab/pve/mmn-lab-x86.sh` puts one on a lab host with three NICs:
 
 | NIC | Bridge | What for |
 |---|---|---|
 | `net0` uplink | `vmbr0`, DHCP | **with internet**. Host nftables (`/etc/mmn-lab/x86-uplink-<vmid>.nft`) let it talk to the internet only, not to the host, the LAN or ZeroTier, in either direction; the gateway only for DNS and DHCP |
-| `net1` mesh | `vmbr12`, no host address, MTU 1450 | **without internet**: the shared segment of all MMN VMs on the host |
+| `net1` mesh | `vmbr12`, no host address, MTU 1450 | **without internet**: the shared segment of all MishMesh VMs on the host |
 | `net2` management | `vmbr11` | panel and smoke tests, as for the Pi VM |
 
 How nodes reach each other:
@@ -182,7 +182,7 @@ The agent does not configure Yggdrasil (or batman-adv) yet. Until it does, the l
 boot (the key never leaves the VM), enables multicast on the mesh NIC (found by MAC) and adds the
 static peers. The released image is unchanged.
 
-Checked on pve241 (2026-12-07), two VMs (24120 `mmn-x86-241`, 24121 `mmn-x86b-241`) with a
+Checked on pve241 (2026-12-07), two VMs (24120 `mm-x86-241`, 24121 `mm-x86b-241`) with a
 development build:
 
 | Check | Result |
@@ -197,14 +197,14 @@ Deploy or redeploy (dev build or release asset):
 
 ```sh
 /opt/mmn-lab/net/lab/pve/mmn-lab-x86.sh setup                       # vmbr12 and the uplink filter, once
-/opt/mmn-lab/net/lab/pve/mmn-lab-x86.sh deploy mmn-os-X.Y.Z-x86-amd64.img.xz
+/opt/mmn-lab/net/lab/pve/mmn-lab-x86.sh deploy mm-os-X.Y.Z-x86-amd64.img.xz
 MMN_LAB_ENV=/etc/mmn-lab/lab-x86b.env /opt/mmn-lab/net/lab/pve/mmn-lab-x86.sh deploy …   # second VM
 ```
 
 The x86 VMs do not follow releases automatically yet: the first release with an x86 asset is needed
 first, then `mmn-lab-update.sh` gets a board switch.
 
-## What the lab found in MMN OS 0.0.2
+## What the lab found in MishMesh OS 0.0.2
 
 First run, 2026-12-06. These are gaps in the agent, not lab problems; each has a
 test-only workaround above until the agent covers it.
@@ -218,7 +218,7 @@ test-only workaround above until the agent covers it.
 
 With the workarounds, the full S1 path works end to end: personal image →
 first boot → panel → driver logs in to the router's web interface → router
-becomes an AP-only Spot broadcasting `MMN-xxxx` on channel 6. A phone that
+becomes an AP-only Spot broadcasting `MM-xxxx` on channel 6. A phone that
 joins should get `10.42.1.x` from the Box; that last step still needs a check
 with a real phone.
 

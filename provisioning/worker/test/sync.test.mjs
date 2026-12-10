@@ -12,8 +12,8 @@ const sha = (b) => createHash('sha256').update(b).digest('hex');
 test('sync copies parts of the latest releases and writes index.json', async () => {
   const head = Buffer.from('head-bytes');
   const tail = Buffer.from('tail-bytes-longer');
-  const name = 'mmn-os-0.0.2-rpi-arm64';
-  const parts = { format: 'mmn-image-parts/1', name, parts: {
+  const name = 'mm-os-0.0.2-rpi-arm64';
+  const parts = { format: 'mm-image-parts/1', name, parts: {
     head: { file: `${name}.head.img.gz`, size: head.length, sha256: sha(head) },
     tail: { file: `${name}.tail.img.gz`, size: tail.length, sha256: sha(tail) } } };
   const files = { [`${name}.parts.json`]: Buffer.from(JSON.stringify(parts)), [parts.parts.head.file]: head, [parts.parts.tail.file]: tail, [`${name}.img.xz`]: Buffer.from('x') };
@@ -30,7 +30,7 @@ test('sync copies parts of the latest releases and writes index.json', async () 
   });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${srv.address().port}`;
-  const data = await mkdtemp(path.join(tmpdir(), 'mmn-sync-'));
+  const data = await mkdtemp(path.join(tmpdir(), 'mm-sync-'));
   await writeFile(path.join(data, 'stale'), '');
   process.env.GITHUB_API = base;
   process.env.DATA_DIR = data;

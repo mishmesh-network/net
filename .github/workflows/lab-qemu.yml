@@ -7,13 +7,13 @@ name: Lab QEMU boot
 #   qemu-smoke:
 #     needs: build
 #     uses: ./.github/workflows/lab-qemu.yml
-#     with: { artifact: mmn-os-rpi-arm64 }
+#     with: { artifact: mm-os-rpi-arm64 }
 
 on:
   workflow_call:
     inputs:
       artifact:
-        description: Actions artifact (same run) with an .img or .img.xz of MMN OS; empty = stock image
+        description: Actions artifact (same run) with an .img or .img.xz of MishMesh OS; empty = stock image
         type: string
         default: ""
   pull_request:
@@ -44,14 +44,14 @@ jobs:
         run: |
           mkdir -p img && curl -fsSL -o img/stock.img.xz "$STOCK_URL"
           echo "$STOCK_SHA256  img/stock.img.xz" | sha256sum -c -
-      - name: Get MMN image
+      - name: Get MishMesh image
         if: inputs.artifact != '' && inputs.artifact != null
         uses: actions/download-artifact@v4
         with: { name: "${{ inputs.artifact }}", path: img }
       - name: Boot
         run: |
           set -euo pipefail
-          image=$(find img -name "mmn-os-*.img.xz" | head -n1)
+          image=$(find img -name "mm-os-*.img.xz" | head -n1)
           [ -n "$image" ] || image=$(find img -name "*.img.xz" -o -name "*.img" | head -n1)
           echo "image: $image"
           if [ -z "${{ inputs.artifact }}" ]; then

@@ -1,4 +1,4 @@
-# RFC 0002: MMN Box to router driver interface and driver plugins
+# RFC 0002: MishMesh Box to router driver interface and driver plugins
 
 - Author(s): MishMesh Network contributors
 - Status: Draft
@@ -6,8 +6,8 @@
 
 ## Summary
 
-A Box turns a spare stock router into an MMN access point by applying one fixed
-**router plan** (SSID `MMN-*`, WPA2 key, channel, access point mode, DHCP, WAN, WPS
+A Box turns a spare stock router into a MishMesh access point by applying one fixed
+**router plan** (SSID `MM-*`, WPA2 key, channel, access point mode, DHCP, WAN, WPS
 and remote administration off, a new admin password). This RFC splits the work in
 two:
 
@@ -28,11 +28,11 @@ pull request.
 There are thousands of router models and firmware versions, and every admin UI is
 different. The project cannot write drivers for all of them, and a router the
 project has never seen must still be usable. The router's original purpose (a cable,
-ADSL or fibre router, a shop-bought router) does not matter to MMN: in MMN it is only
+ADSL or fibre router, a shop-bought router) does not matter to MishMesh: in MishMesh it is only
 an access point, and its WAN plays no part.
 
 Today the agent (`agent/internal/node`) runs one program,
-`/usr/libexec/mmn/router-apply`, with the router login and the plan in environment
+`/usr/libexec/mm/router-apply`, with the router login and the plan in environment
 variables; with no program the router ends in phase `needs-driver`. That contract
 works for one driver but has no way to choose between drivers, to add one without
 rebuilding the image, or to learn from people who set up a router by hand.
@@ -53,11 +53,11 @@ Goals:
 ### 1. Router plan
 
 The plan is the only input a driver receives besides the router address and login.
-It is defined in `drivers/src/mmn_drivers/plan.py` (`RouterPlan`) and serialized as
+It is defined in `drivers/src/mm_drivers/plan.py` (`RouterPlan`) and serialized as
 JSON:
 
 ```json
-{"ssid": "MMN-QOHF", "wifi_key": "…", "channel_24ghz": 6, "channel_5ghz": 36,
+{"ssid": "MM-QOHF", "wifi_key": "…", "channel_24ghz": 6, "channel_5ghz": 36,
  "access_point_mode": true, "dhcp_enabled": false, "wan_enabled": false,
  "wps_enabled": false, "remote_admin_enabled": false, "new_admin_password": "…"}
 ```
@@ -72,10 +72,10 @@ added. `router-apply` becomes the core's entry point:
 
 | Input | Meaning |
 |---|---|
-| `MMN_ROUTER_IP`, `MMN_ROUTER_USER`, `MMN_ROUTER_PASSWORD` | router address and current login |
-| `MMN_SSID`, `MMN_WIFI_KEY`, `MMN_NODE_ID` | as today |
-| `MMN_ROUTER_DRIVER` (optional) | plugin id chosen in provisioning (`router.driver`) or in the panel; skips detection |
-| `MMN_PLAN_FILE` (new, optional) | path to the full plan JSON; without it the core builds the plan from the variables above |
+| `MM_ROUTER_IP`, `MM_ROUTER_USER`, `MM_ROUTER_PASSWORD` | router address and current login |
+| `MM_SSID`, `MM_WIFI_KEY`, `MM_NODE_ID` | as today |
+| `MM_ROUTER_DRIVER` (optional) | plugin id chosen in provisioning (`router.driver`) or in the panel; skips detection |
+| `MM_PLAN_FILE` (new, optional) | path to the full plan JSON; without it the core builds the plan from the variables above |
 
 Output: one JSON object on the last line of stdout, the rest is a log for the panel
 (the agent stores it; today it drops it):
@@ -91,8 +91,8 @@ other non-zero for `failed`. The agent maps `result` to its phases.
 
 ### 3. Driver core
 
-1. **Load plugins** from, in this order: the image (`/usr/lib/mmn/drivers/`), signed
-   plugin packs (`/var/lib/mmn/drivers/`), local plugins (`/etc/mmn/drivers.d/`).
+1. **Load plugins** from, in this order: the image (`/usr/lib/mm/drivers/`), signed
+   plugin packs (`/var/lib/mm/drivers/`), local plugins (`/etc/mm/drivers.d/`).
    A plugin id seen twice: the later source wins only if its version is higher;
    local plugins always win and are marked `local` in the panel.
 2. **Detect.** Probe the router once (HTTP(S) on the router address: status,
@@ -101,7 +101,7 @@ other non-zero for `failed`. The agent maps `result` to its phases.
    wins. Ties and scores between 0.3 and 0.6 are shown in the panel for the user to
    choose.
 3. **Apply.** Run the plugin's recipe or code with the plan.
-4. **Verify over the air.** Scan with the Box's own radio for the `MMN-*` SSID on the
+4. **Verify over the air.** Scan with the Box's own radio for the `MM-*` SSID on the
    planned channel with WPA2. Only a passing scan gives `configured`. Where the Box
    has no radio free, `verified_on_air` is `false` and the panel says so.
 5. **Never store** the login or the new admin password anywhere but the Box's
@@ -214,12 +214,12 @@ can link to a plugin PR.
 
 ### 7. Distribution
 
-- Plugins with status `community` or `verified` ship in every MMN OS image.
+- Plugins with status `community` or `verified` ship in every MishMesh OS image.
 - Between releases the project publishes a **plugin pack** (a tarball of plugin
   directories plus an index) signed by the release workflow. The Box checks
-  the signature, then installs the pack to `/var/lib/mmn/drivers/`. Unsigned packs
+  the signature, then installs the pack to `/var/lib/mm/drivers/`. Unsigned packs
   are refused.
-- Local plugins in `/etc/mmn/drivers.d/` are allowed without a signature, because the
+- Local plugins in `/etc/mm/drivers.d/` are allowed without a signature, because the
   Box owner put them there; the panel marks them `local`.
 
 ## Security and privacy considerations
@@ -230,7 +230,7 @@ can link to a plugin PR.
 - Recipes are data, not code. The interpreter only sends requests to the router
   address, so a malicious recipe can at worst misconfigure the router it targets.
 - Python plugins can run arbitrary code on the Box, so they come only from the signed
-  image or packs after review, or from the owner's own `/etc/mmn/drivers.d/`.
+  image or packs after review, or from the owner's own `/etc/mm/drivers.d/`.
 - The over-the-air check stops a wrong plugin from reporting success.
 - The guided-setup proxy is reachable only from the Box's local panel, needs the
   panel login, and stops when the setup ends.

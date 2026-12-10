@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Deploy or update the MMN flasher on the Netol Swarm. Run on a manager node.
+# Deploy or update the MishMesh flasher on the Netol Swarm. Run on a manager node.
 #   ./deploy.sh [TAG]     TAG = image tag from GHCR (default: latest)
 set -eu
 cd "$(dirname "$0")"
@@ -11,5 +11,5 @@ if [ ! -d "$DATA" ]; then
 	chown 1000:1000 "$DATA"
 fi
 docker network inspect PROXY_NETOL_PROD >/dev/null
-TAG="$TAG" docker stack deploy --with-registry-auth --prune -c stack.yml mmn-flasher
-docker stack services mmn-flasher
+TAG="$TAG" docker stack deploy --with-registry-auth --prune -c stack.yml mm-flasher
+docker stack services mm-flasher

@@ -9,8 +9,8 @@ Options were: contribute to `markqvist/Reticulum` (not possible, mirror only), f
 
 ## Decision
 
-`mishmesh-network/net` is an integration project in the style of Freifunk Gluon. It contains no Reticulum code. Reticulum is an optional external dependency, installed unmodified. MMN code that interfaces with Reticulum is written and reviewed by humans. The repository has an [AI_POLICY.md](https://github.com/mishmesh-network/net/blob/main/AI_POLICY.md) and every pull request requires human review.
+`mishmesh-network/net` is an integration project in the style of Freifunk Gluon. It contains no Reticulum code. Reticulum is an optional external dependency, installed unmodified. MishMesh code that interfaces with Reticulum is written and reviewed by humans. The repository has an [AI_POLICY.md](https://github.com/mishmesh-network/net/blob/main/AI_POLICY.md) and every pull request requires human review.
 
 ## Consequences
 
-Clear licensing, respect for upstream wishes, and an open statement that MMN uses AI assistance under human responsibility.
+Clear licensing, respect for upstream wishes, and an open statement that MishMesh uses AI assistance under human responsibility.

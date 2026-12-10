@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Network-namespace lab for MishMesh Network.
 
-Every MMN device (client phone, stock router, Box, bridge) is a Linux network
+Every MishMesh device (client phone, stock router, Box, bridge) is a Linux network
 namespace. Radios are virtual WiFi cards from the ``mac80211_hwsim`` kernel
 module, cables are veth pairs, and the internet between islands is a shared
 Linux bridge whose quality can be degraded with ``tc netem``.
@@ -129,7 +129,7 @@ class Node:
         phy, dev = self.lab.take_radio()
         # Give the interface a unique name first: if a "wlan0" already exists in
         # this node, the kernel would silently rename the incoming one on the move.
-        tmp = f"mmnradio{phy[3:]}"
+        tmp = f"mmradio{phy[3:]}"
         run(f"ip link set {dev} name {tmp}")
         run(f"iw phy {phy} set netns name {self.ns}")
         self.sh(f"ip link set {tmp} name {ifname}")
@@ -137,7 +137,7 @@ class Node:
         return phy
 
     def ap(self, ifname: str, ssid: str, psk: str, *, channel: int = 6, bridge: str | None = None) -> None:
-        """Run hostapd: this node emits an MMN WiFi network (role: AP)."""
+        """Run hostapd: this node emits a MishMesh WiFi network (role: AP)."""
         conf = self.dir / f"hostapd-{ifname}.conf"
         lines = [
             f"interface={ifname}",
@@ -162,7 +162,7 @@ class Node:
         )
 
     def station(self, ifname: str, ssid: str, psk: str) -> None:
-        """Run wpa_supplicant: join an MMN WiFi network (role: client or manager uplink)."""
+        """Run wpa_supplicant: join a MishMesh WiFi network (role: client or manager uplink)."""
         conf = self.dir / f"wpa-{ifname}.conf"
         conf.write_text(f'ctrl_interface={self.dir}/wpa\nnetwork={{\n  ssid="{ssid}"\n  psk="{psk}"\n}}\n')
         self.spawn(f"wpa_supplicant -i {ifname} -c {conf}", f"wpa-{ifname}.log")
@@ -269,11 +269,11 @@ class Lab:
     """A set of nodes that is torn down completely when the ``with`` block ends."""
 
     def __init__(self, name: str, *, radios: int = 0) -> None:
-        self.prefix = f"mmn{next(_counter)}-"
+        self.prefix = f"mm{next(_counter)}-"
         self.name = name
         self.nodes: dict[str, Node] = {}
         self.procs: list[tuple[str, subprocess.Popen[bytes], object]] = []
-        self.tmp = Path(tempfile.mkdtemp(prefix=f"mmnlab-{name}-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix=f"mmlab-{name}-"))
         self._free_radios: list[tuple[str, str]] = []
         self._links = 0
         self._hwsim = False
@@ -307,7 +307,7 @@ class Lab:
 
     def close(self) -> None:
         self._stop()
-        keep = os.environ.get("MMNLAB_KEEP_LOGS")
+        keep = os.environ.get("MMLAB_KEEP_LOGS")
         if keep:
             dest = Path(keep) / self.name
             secret = shutil.ignore_patterns("*.key", "*.conf", "*.ctl")  # .ctl: unix sockets

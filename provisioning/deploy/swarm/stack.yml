@@ -1,8 +1,8 @@
-# Netol Docker Swarm stack for the MMN web flasher and image generator.
+# Netol Docker Swarm stack for the MishMesh web flasher and image generator.
 # Netol pattern: Traefik 2.11 entrypoint `web`, network PROXY_NETOL_PROD,
 # TLS terminated on HAProxy (ns2) behind Cloudflare, data on Gluster.
 #
-#   TAG=<git sha or latest> docker stack deploy --with-registry-auth -c stack.yml mmn-flasher
+#   TAG=<git sha or latest> docker stack deploy --with-registry-auth -c stack.yml mm-flasher
 #
 # Data dir (create once on a manager, owned by uid 1000 = "node" in the image):
 #   mkdir -p /mnt/gv1/flash.mishmesh.network && chown 1000:1000 /mnt/gv1/flash.mishmesh.network
@@ -26,11 +26,11 @@ services:
       labels:
         - traefik.enable=true
         - traefik.docker.network=PROXY_NETOL_PROD
-        - traefik.http.routers.mmn-flasher.rule=Host(`flash.mishmesh.network`)
-        - traefik.http.routers.mmn-flasher.entrypoints=web
-        - traefik.http.services.mmn-flasher.loadbalancer.server.port=8080
+        - traefik.http.routers.mm-flasher.rule=Host(`flash.mishmesh.network`)
+        - traefik.http.routers.mm-flasher.entrypoints=web
+        - traefik.http.services.mm-flasher.loadbalancer.server.port=8080
 
-  # Copies the web-generator parts of the latest MMN OS releases from GitHub
+  # Copies the web-generator parts of the latest MishMesh OS releases from GitHub
   # into /data/images and writes images/index.json, every hour.
   sync:
     image: *image

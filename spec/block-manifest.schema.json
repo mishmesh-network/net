@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mishmesh.network/spec/block-manifest/1.json",
-  "title": "MMN block manifest (mmn-block/1)",
+  "title": "MishMesh block manifest (mm-block/1)",
   "description": "Describes one block: a technology added to a Box without changing the core. See docs/architecture/core-model.md.",
   "type": "object",
   "required": ["id", "kind", "version", "api", "summary"],
@@ -10,7 +10,7 @@
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$" },
     "kind": { "enum": ["link", "ap-driver", "gateway", "service", "provisioner"] },
     "version": { "type": "string", "description": "SemVer of the block" },
-    "api": { "const": "mmn-block/1" },
+    "api": { "const": "mm-block/1" },
     "summary": { "type": "string" },
     "licence": { "type": "string", "description": "SPDX identifier of the block and of any upstream software it starts" },
     "requires": {

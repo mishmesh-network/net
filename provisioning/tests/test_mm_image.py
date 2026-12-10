@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for tools/mmn_image.py. Run: python3 -m pytest provisioning/tests"""
+"""Tests for tools/mm_image.py. Run: python3 -m pytest provisioning/tests"""
 
 import gzip
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import mmn_image as mi
+import mm_image as mi
 
 FIX = Path(__file__).parent / "fixtures"
 MiB = 1024 * 1024

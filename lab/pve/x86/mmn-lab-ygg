@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# MMN lab (test only, added to the disk copy by mmn-lab-x86.sh): Yggdrasil config for this VM.
+# MishMesh lab (test only, added to the disk copy by mmn-lab-x86.sh): Yggdrasil config for this VM.
 # The key is generated here, on first boot, and never leaves the VM. Multicast discovery on the
 # mesh NIC (found by MAC) works without internet; PEERS adds static peers over the internet.
 set -eu
@@ -18,4 +18,4 @@ cfg["IfName"] = "ygg0"
 json.dump(cfg, open(c, "w"), indent=1)
 PY
 chgrp "$(stat -c %g /etc/yggdrasil)" "$C" 2>/dev/null || true; chmod 640 "$C"
-echo "MMN lab: Yggdrasil multicast on ${IFACE:-none}, $(echo "$PEERS" | wc -w) static peer(s)"
+echo "MishMesh lab: Yggdrasil multicast on ${IFACE:-none}, $(echo "$PEERS" | wc -w) static peer(s)"

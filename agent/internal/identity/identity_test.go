@@ -23,7 +23,7 @@ func TestLoadOrCreateIsStable(t *testing.T) {
 	if a.ID() != b.ID() {
 		t.Fatalf("ID changed: %s vs %s", a.ID(), b.ID())
 	}
-	if !regexp.MustCompile(`^mmn-[a-z2-7]{10}$`).MatchString(a.ID()) {
+	if !regexp.MustCompile(`^mm-[a-z2-7]{10}$`).MatchString(a.ID()) {
 		t.Fatalf("bad ID %q", a.ID())
 	}
 	if st, _ := os.Stat(p); st.Mode().Perm() != 0o600 {

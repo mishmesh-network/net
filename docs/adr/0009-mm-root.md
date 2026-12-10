@@ -5,14 +5,14 @@
 
 ## Context
 
-MMN must assign IPv6 addresses, DNS names and HTTPS certificates without IANA, the RIRs, ICANN or public CAs inside the mesh, yet without anarchy and without any single point that could take the network over. The founder asked for an Ethereum-like ledger replicated on managers, built from mature open-source technology with as little own code as possible. Full analysis: [RFC 0003](../rfcs/0003-mm-root.md).
+MishMesh must assign IPv6 addresses, DNS names and HTTPS certificates without IANA, the RIRs, ICANN or public CAs inside the mesh, yet without anarchy and without any single point that could take the network over. The founder asked for an Ethereum-like ledger replicated on managers, built from mature open-source technology with as little own code as possible. Full analysis: [RFC 0003](../rfcs/0003-mm-root.md).
 
 ## Decision (proposed)
 
 - **Addresses stay self-certifying** (Yggdrasil `200::/7`, client `/64` from `300::/8`). The ledger records only bindings, delegations and the few non-Yggdrasil pools.
 - **MM root ledger**: Hyperledger Besu with QBFT proof of authority (Apache-2.0), 4 validators at start and up to about 10, keys in HSMs, run by independent operators on Anchors. Boxes do not run the chain; they verify signed exports. Fallback engine: CometBFT with a small ABCI application.
-- **Names** under `mm.internal` (reserved for private use by ICANN), ENS contracts with an MMN registrar (free, quotas, yearly renewal, reserved names, public dispute path), exported to DNSSEC-signed zones served by Unbound on every Box.
-- **Certificates**: offline MM Root CA in HSM, name-constrained (critical) to `.mm.internal` and MMN address space; global and per-island issuing CAs on step-ca with ACME; leaves 7–30 days; every certificate in an MMN transparency log whose checkpoints go on the ledger.
+- **Names** under `mm.internal` (reserved for private use by ICANN), ENS contracts with a MishMesh registrar (free, quotas, yearly renewal, reserved names, public dispute path), exported to DNSSEC-signed zones served by Unbound on every Box.
+- **Certificates**: offline MM Root CA in HSM, name-constrained (critical) to `.mm.internal` and MishMesh address space; global and per-island issuing CAs on step-ca with ACME; leaves 7–30 days; every certificate in a MishMesh transparency log whose checkpoints go on the ledger.
 - **Governance**: written charter, council multisig separate from validators, public ceremonies modelled on the IANA root key ceremony.
 
 ## Pending founder choices

@@ -1,6 +1,6 @@
 # MishMesh Network documentation
 
-MishMesh Network (MMN) is an open community network built from unused WiFi routers, small Linux computers and existing open mesh protocols. It works **offline first**: every island of nodes is useful on its own, and islands join together when links exist.
+MishMesh Network is an open community network built from unused WiFi routers, small Linux computers and existing open mesh protocols. It works **offline first**: every island of nodes is useful on its own, and islands join together when links exist.
 
 !!! warning "Pre-alpha"
     The project is in the design phase. These pages describe the intended design and are updated as decisions are made.
@@ -14,7 +14,7 @@ MishMesh Network (MMN) is an open community network built from unused WiFi route
 - [Architecture overview](architecture/overview.md)
 - [Node roles](architecture/node-roles.md)
 - [Addressing and transport](architecture/addressing-and-transport.md)
-- [Reticulum in MMN](architecture/reticulum.md)
+- [Reticulum in MishMesh](architecture/reticulum.md)
 - [Workstreams and milestones](workstreams.md)
 - [Decisions (ADR)](adr/README.md)
 - [FAQ](faq.md) and [Glossary](glossary.md)

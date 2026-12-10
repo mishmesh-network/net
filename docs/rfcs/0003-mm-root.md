@@ -7,30 +7,30 @@
 
 ## Summary
 
-MishMesh Network (MMN) needs its own way to hand out IPv6 addresses, DNS names and the certificates that let browsers open MMN services over HTTPS without warnings. On the internet these jobs belong to IANA, the regional internet registries (RIPE NCC, ARIN, ...), ICANN with the domain registries, and the public certificate authorities that the browser root programs trust. MMN does not use those authorities inside the mesh, but it must not become a free-for-all either.
+MishMesh Network needs its own way to hand out IPv6 addresses, DNS names and the certificates that let browsers open MishMesh services over HTTPS without warnings. On the internet these jobs belong to IANA, the regional internet registries (RIPE NCC, ARIN, ...), ICANN with the domain registries, and the public certificate authorities that the browser root programs trust. MishMesh does not use those authorities inside the mesh, but it must not become a free-for-all either.
 
-**MM root** is the answer. It is not new technology: it assembles mature open-source components so that MMN writes as little code of its own as possible.
+**MM root** is the answer. It is not new technology: it assembles mature open-source components so that MishMesh writes as little code of its own as possible.
 
 | Job | Internet today | MM root |
 |---|---|---|
 | IP addresses | IANA → RIR → LIR → user | **Self-certifying**: Yggdrasil derives `200::/7` node addresses and the `300::/8` client `/64` from the node key, so no one has to allocate them. The registry only records bindings and the few non-Yggdrasil pools. |
 | Ledger of who owns what | RIR databases, root zone, registry databases | **MM root ledger**: a permissioned Ethereum-compatible chain (Hyperledger Besu, QBFT proof of authority, no mining, no token), replicated on Anchors and read by every Box |
 | Names | ICANN root, TLD registries, registrars | `*.mm.internal` (`.internal` is reserved for private use by ICANN, so it can never collide); names are ENS-style records on the ledger, exported to ordinary signed DNS zones |
-| Certificates | ~100 public CAs, CA/Browser Forum rules, Certificate Transparency | **MM Root CA** kept offline in HSMs, **name-constrained** to `.mm.internal` and MMN address space, regional issuing CAs speaking ACME (step-ca), short-lived certificates, every certificate logged in an MMN transparency log |
+| Certificates | ~100 public CAs, CA/Browser Forum rules, Certificate Transparency | **MM Root CA** kept offline in HSMs, **name-constrained** to `.mm.internal` and MishMesh address space, regional issuing CAs speaking ACME (step-ca), short-lived certificates, every certificate logged in a MishMesh transparency log |
 | Rules and disputes | ICANN policy, UDRP, root programs | Written charter, council with multisig on the ledger, quotas, renewal, dispute procedure; everything public |
 
 ## Motivation
 
-1. **Inside MMN there is no internet.** A phone on `MMN-xxxx` gets IPv6 and a gateway to the mesh only. Public DNS and public CAs are unreachable or meaningless there.
+1. **Inside MishMesh there is no internet.** A phone on `MM-xxxx` gets IPv6 and a gateway to the mesh only. Public DNS and public CAs are unreachable or meaningless there.
 2. **Services must look normal.** Chat, map, notice board and user-run servers must open as `https://chat.mm.internal` with a padlock, because browsers restrict plain HTTP more every year (secure contexts, HTTPS-by-default) and WebRTC, service workers and PWAs require HTTPS.
 3. **No anarchy, no takeover.** Whoever controls names and certificates can impersonate every service. The system must survive a stolen key, a malicious operator and a malicious node, and must be auditable by anyone.
 4. **Islands go offline.** An island may be cut off for days. Reading names and verifying certificates must keep working, and local work must continue.
 
 ## Design principles
 
-1. **Adopt, do not invent.** Every function uses a component with a long record in production (table in [Components](#components-and-licences)). MMN code is limited to glue: smart contracts on top of audited libraries, an exporter, an enrolment helper and the agent block.
+1. **Adopt, do not invent.** Every function uses a component with a long record in production (table in [Components](#components-and-licences)). MishMesh code is limited to glue: smart contracts on top of audited libraries, an exporter, an enrolment helper and the agent block.
 2. **Self-certifying first.** Anything that can be derived from a key (addresses, node identity) is derived, not registered. The ledger is only for what needs agreement: human names, delegations, trust anchors.
-3. **Constrain the blast radius.** Every MMN CA key is technically limited (X.509 name constraints) to MMN names and addresses. Even a full compromise of MMN cannot be used to intercept the public internet, so installing the MM root is safe for users.
+3. **Constrain the blast radius.** Every MishMesh CA key is technically limited (X.509 name constraints) to MishMesh names and addresses. Even a full compromise of MishMesh cannot be used to intercept the public internet, so installing the MM root is safe for users.
 4. **Separation of duties.** No single person, machine or key can change the rules, the validator set or the root CA. Threshold control everywhere: QBFT (≥ 2/3 of validators), council multisig, k-of-n HSM ceremonies.
 5. **Transparency.** Every ledger change and every certificate is public and verifiable by anyone, as on Ethereum and in Certificate Transparency.
 6. **Local first.** Reads, DNS and certificate checks work from local replicas; islands have delegated pools they control while offline.
@@ -84,7 +84,7 @@ A permissioned BFT ledger gives what the founder asked for, "trust as in cryptoc
 
 | Candidate | Licence | Verdict |
 |---|---|---|
-| **Hyperledger Besu, QBFT** (LF Decentralized Trust, 26.11.x) | Apache-2.0 | **Chosen by the founder (2026-12-07).** Mature Ethereum client with proof of authority, instant finality, validator voting built in, HSM plugin, arm64 images. Lets MMN reuse ENS (MIT), OpenZeppelin (MIT) and Safe contracts. |
+| **Hyperledger Besu, QBFT** (LF Decentralized Trust, 26.11.x) | Apache-2.0 | **Chosen by the founder (2026-12-07).** Mature Ethereum client with proof of authority, instant finality, validator voting built in, HSM plugin, arm64 images. Lets MishMesh reuse ENS (MIT), OpenZeppelin (MIT) and Safe contracts. |
 | CometBFT 0.40 + small Go ABCI app | Apache-2.0 | Fallback if Java is too heavy. More own code. Do **not** use the Cosmos SDK "Enterprise" PoA modules: source-available licence. |
 | go-ethereum private network | LGPL/GPL | No proof of authority since v1.14 (Clique removed). Rejected. |
 | Substrate (Aura + GRANDPA) | GPL-3.0 + Classpath / Apache-2.0 | Solid but every registry is a custom Rust pallet. Rejected for own-code size. |
@@ -126,12 +126,12 @@ These need **no allocation and cannot collide** (they are hashes of public keys)
 - Root: **`mm.internal`**. `.internal` was reserved by ICANN on 29 July 2024 for private use and will never be delegated in public DNS. A made-up TLD is not safe: `.mesh` has two applications in ICANN's 2026 round, and any unused string can be sold in a later round. Chosen by the founder on 2026-12-08, together with the public mirror below.
 - Global names: `<name>.mm.internal` (for example `chat.mm.internal`, `map.mm.internal`), registered on the ledger.
 - Island names: `<name>.<island>.mm.internal`, managed by the island's Anchor inside its delegation, work offline.
-- Self-certifying fallback: Meshname-style names that encode the Yggdrasil address (no registration, no certificate from MMN needed for non-browser use).
+- Self-certifying fallback: Meshname-style names that encode the Yggdrasil address (no registration, no certificate from MishMesh needed for non-browser use).
 - Public mirror: `<name>.mm.mishmesh.network` with Let's Encrypt certificates, for users who have not installed the MM root (section 6).
 
 ### Registry rules (in contracts)
 
-The name registry is **ENS** (registry + resolver contracts, MIT) deployed on the MM root ledger with an MMN registrar contract:
+The name registry is **ENS** (registry + resolver contracts, MIT) deployed on the MM root ledger with a MishMesh registrar contract:
 
 - registration is free (no token); every name has an owner key and an expiry (1 year), renewal is a signed transaction;
 - **quotas** per manager and per owner key, rate limits per day;
@@ -151,7 +151,7 @@ The name registry is **ENS** (registry + resolver contracts, MIT) deployed on th
 
 | Level | Key | Validity | Constraints | Where |
 |---|---|---|---|---|
-| **MM Root CA** | ECDSA P-384 | 20 years, rollover planned at 10 | critical nameConstraints: DNS `.mm.internal`, IP `200::/7` and the MMN IPv4 range; pathLen 1 | **offline**, generated in an HSM (Nitrokey HSM 2 / NetHSM, or YubiHSM 2) at a recorded ceremony; key backup split by Shamir, 3 of 5 holders |
+| **MM Root CA** | ECDSA P-384 | 20 years, rollover planned at 10 | critical nameConstraints: DNS `.mm.internal`, IP `200::/7` and the MishMesh IPv4 range; pathLen 1 | **offline**, generated in an HSM (Nitrokey HSM 2 / NetHSM, or YubiHSM 2) at a recorded ceremony; key backup split by Shamir, 3 of 5 holders |
 | **Global issuing CA** | ECDSA P-256 | 2–3 years | DNS `.mm.internal` minus island sub-zones | on validators' Anchors, key in HSM; only for ledger-registered global names |
 | **Island issuing CA** (one per island) | ECDSA P-256 | 1–2 years | DNS `.<island>.mm.internal`, the island's address pools | on the island's Anchor, key in HSM or TPM; keeps working offline |
 | **Leaf** (service) | ECDSA P-256 | 7 to 30 days (30 for islands that are often offline) | SAN = registered name(s) | on the service host, renewed automatically by ACME |
@@ -167,9 +167,9 @@ Constraints are written into **both** the root and every intermediate. Chrome (s
 
 ### Transparency
 
-- Every certificate is submitted to an MMN transparency log (**TesseraCT**, Apache-2.0, or **Sunlight**, ISC; both static-ct-api) **before** issuance. Logs run on several Anchors.
+- Every certificate is submitted to a MishMesh transparency log (**TesseraCT**, Apache-2.0, or **Sunlight**, ISC; both static-ct-api) **before** issuance. Logs run on several Anchors.
 - Log checkpoints (tree head hashes) are written to the ledger every few minutes, so a log cannot rewrite history.
-- Monitors on every Anchor compare logged certificates with ledger-registered names and alarm on anything unexpected. Browsers do not check MMN logs, but any mis-issuance becomes visible to everyone.
+- Monitors on every Anchor compare logged certificates with ledger-registered names and alarm on anything unexpected. Browsers do not check MishMesh logs, but any mis-issuance becomes visible to everyone.
 
 ## 6. How browsers trust MM names
 
@@ -187,9 +187,9 @@ Three variants were considered; the founder chose **C, dual** on 2026-12-08:
 
 ### Client
 
-1. Connects to `MMN-xxxx` (WiFi) or a Spot.
-2. Gets IPv6 by SLAAC from the Box's `/64` (`300::/8`), IPv4 by DHCP, the Box as resolver and as gateway to MMN only (no internet).
-3. Opens `http://mishmesh.local` or the captive portal: MMN services list, optional MM root install.
+1. Connects to `MM-xxxx` (WiFi) or a Spot.
+2. Gets IPv6 by SLAAC from the Box's `/64` (`300::/8`), IPv4 by DHCP, the Box as resolver and as gateway to MishMesh only (no internet).
+3. Opens `http://mm.local` or the captive portal: MishMesh services list, optional MM root install.
 
 ### Box becomes a registering manager
 
@@ -248,7 +248,7 @@ sequenceDiagram
 
 ## 9. Optional anchoring to a public chain
 
-When any gateway has internet, the ledger's latest block hash can be time-stamped for free through **OpenTimestamps** (anchors into Bitcoin), or for a few cents through one Ethereum transaction. This proves to outsiders that MMN's history was not rewritten. Phase 1 has no money, so OpenTimestamps is the default.
+When any gateway has internet, the ledger's latest block hash can be time-stamped for free through **OpenTimestamps** (anchors into Bitcoin), or for a few cents through one Ethereum transaction. This proves to outsiders that MishMesh's history was not rewritten. Phase 1 has no money, so OpenTimestamps is the default.
 
 ## Components and licences
 
@@ -258,7 +258,7 @@ When any gateway has internet, the ledger's latest block hash can be time-stampe
 | Hyperledger Besu (QBFT) | MM root ledger | Apache-2.0 |
 | Besu HSM plugin (PKCS#11) | validator keys in HSM | Apache-2.0 (to be confirmed) |
 | ENS contracts | name registry and resolver | MIT |
-| OpenZeppelin Contracts | base for MMN contracts | MIT |
+| OpenZeppelin Contracts | base for MishMesh contracts | MIT |
 | Safe smart account | council multisig | LGPL-3.0 (to be confirmed) |
 | Knot DNS or NSD; ldns tools | zone signing and authoritative serving on Anchors | GPL-3.0 / BSD-3 |
 | Unbound | resolver on every Box | BSD-3 |
@@ -269,7 +269,7 @@ When any gateway has internet, the ledger's latest block hash can be time-stampe
 | Nitrokey HSM 2 / NetHSM, YubiHSM 2, TPM 2.0, ATECC608B | key hardware | open firmware (Nitrokey) / proprietary (Yubico) |
 | OpenSSL | lab PKI, verification | Apache-2.0 |
 
-All are permissive or LGPL and can be used with MMN's GPL-3.0 node software and AGPL-3.0 services. They are installed as unmodified upstream packages; their names and licences are listed in [related projects](../related-projects.md) and `NOTICE` when the code lands. Excluded on licence grounds: Arbitrum Nitro (BSL), Cosmos SDK Enterprise modules (source-available).
+All are permissive or LGPL and can be used with MishMesh's GPL-3.0 node software and AGPL-3.0 services. They are installed as unmodified upstream packages; their names and licences are listed in [related projects](../related-projects.md) and `NOTICE` when the code lands. Excluded on licence grounds: Arbitrum Nitro (BSL), Cosmos SDK Enterprise modules (source-available).
 
 ## Own code (inventory)
 
@@ -293,19 +293,19 @@ Built in three stages in the existing [lab](../guides/testing.md) and on the Pro
 | Stage | Where | What it proves | Status |
 |---|---|---|---|
 | **1. PKI** | `lab/mmroot/mkpki.sh`, `lab/tests/test_mmroot_pki.py`, runs in CI without root | a service in its region is trusted; a stolen regional key cannot sign for another region or for `www.google.com`; even an unconstrained intermediate issued by mistake cannot, because the root is constrained; foreign IPs refused | **in this PR** |
-| **2a. Names in an island** | `lab/mmnlab/mmroot.py`, `lab/tests/test_s8_mmroot_names.py` (netns) | the Box installs a registry export only with 3 of 4 validator signatures and a newer height (tampered, under-signed and rolled-back exports refused); Unbound on the Box serves `mm.internal`; the phone resolves `shop.krk.mm.internal` and opens it over HTTPS trusting only the MM root; the island CA issues only registered names in its sub-zone; DoH canary gets NXDOMAIN; with the Anchor gone everything keeps working | **in this PR** |
+| **2a. Names in an island** | `lab/mmlab/mmroot.py`, `lab/tests/test_s8_mmroot_names.py` (netns) | the Box installs a registry export only with 3 of 4 validator signatures and a newer height (tampered, under-signed and rolled-back exports refused); Unbound on the Box serves `mm.internal`; the phone resolves `shop.krk.mm.internal` and opens it over HTTPS trusting only the MM root; the island CA issues only registered names in its sub-zone; DoH canary gets NXDOMAIN; with the Anchor gone everything keeps working | **in this PR** |
 | **2b. ACME and two islands** | lab harness, two islands joined by Yggdrasil | step-ca with ACME instead of the stand-in CA; certificate renewal while offline; names from another island across a bridge | next |
-| **3. Ledger on Proxmox** | 4 validator VMs + 2 Anchor VMs (Besu QBFT) + Box VMs (x86 MMN image from the test-environment work) | registration end to end; validator failure (1 of 4); partition of an island (writes stop there, reads continue, outbox resubmits); malicious validator; key rotation drill; resource use on Pi 5 as a validator | after the founder confirms the engine |
+| **3. Ledger on Proxmox** | 4 validator VMs + 2 Anchor VMs (Besu QBFT) + Box VMs (x86 MishMesh image from the test-environment work) | registration end to end; validator failure (1 of 4); partition of an island (writes stop there, reads continue, outbox resubmits); malicious validator; key rotation drill; resource use on Pi 5 as a validator | after the founder confirms the engine |
 
 Metrics to record: time to finality, registration latency, export size and sync time over a slow link, Besu memory on Pi 5, DNS answer time on Box, certificate renewal success while offline.
 
 ## Security and privacy considerations
 
-See section 8. Privacy: the ledger is public to MMN members; it stores public keys, names, service addresses and only a coarse node location (hexagon). No personal data. Name owners are keys, not people. GDPR applies to anything an operator keeps beyond that.
+See section 8. Privacy: the ledger is public to MishMesh members; it stores public keys, names, service addresses and only a coarse node location (hexagon). No personal data. Name owners are keys, not people. GDPR applies to anything an operator keeps beyond that.
 
 ## Legal and spectrum considerations
 
-`.internal` is reserved for private use, so using it is consistent with ICANN policy and RFC 2826 (MMN does not run an alternative public root). The optional public mirror uses a domain registered normally. No token, so no financial regulation (MiCA) applies in phase 1. Encryption is not used over amateur bands (unchanged).
+`.internal` is reserved for private use, so using it is consistent with ICANN policy and RFC 2826 (MishMesh does not run an alternative public root). The optional public mirror uses a domain registered normally. No token, so no financial regulation (MiCA) applies in phase 1. Encryption is not used over amateur bands (unchanged).
 
 ## Alternatives
 
@@ -313,7 +313,7 @@ See section 8. Privacy: the ledger is public to MMN members; it stores public ke
 - **Transparency log + k-of-n signatures** (Tessera/Sigsum witnesses): tamper-evident and light; rules enforced outside the log.
 - **Alfis** (blockchain DNS used in the Yggdrasil community, AGPL-3.0): one maintainer, first-come squatting, no dispute process; useful for interoperability only.
 - **Handshake, ENS on public Ethereum, Namecoin**: need a token and money; Handshake is in decline (2026).
-- **Own TLD like `.mmn`**: nicer but may be delegated by ICANN to someone else later.
+- **Own TLD like `.mm`**: nicer but may be delegated by ICANN to someone else later.
 
 ## Unresolved questions
 
@@ -322,4 +322,4 @@ See section 8. Privacy: the ledger is public to MMN members; it stores public ke
 3. Admission of managers: open with Anchor vouching and quotas (proposed), open with quotas only, or council approval.
 4. Who are the first 4 validator operators and the first council?
 5. HSM model for the root: Nitrokey (open firmware) or YubiHSM 2.
-6. Should names be transferable or tradable? (Proposed: transferable by owner, never sold by MMN.)
+6. Should names be transferable or tradable? (Proposed: transferable by owner, never sold by MishMesh.)

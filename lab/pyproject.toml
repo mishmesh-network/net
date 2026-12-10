@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mmnlab"
+name = "mmlab"
 version = "0.0.1"
 description = "MishMesh Network emulation lab: virtual radios, nodes and islands for CI"
 license = "GPL-3.0-or-later"
@@ -14,7 +14,7 @@ dependencies = []
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["mmnlab"]
+packages = ["mmlab"]
 
 [tool.ruff]
 line-length = 110

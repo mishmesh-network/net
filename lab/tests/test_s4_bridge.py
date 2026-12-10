@@ -9,8 +9,8 @@ everything: Yggdrasil, which finds a1 -> b1 across both islands by itself
 gets 40 ms latency and 2 % loss.
 """
 
-from mmnlab import lab
-from mmnlab.roles import Role
+from mmlab import lab
+from mmlab.roles import Role
 
 
 def test_islands_talk_through_bridges(lab_ready: None) -> None:
@@ -20,7 +20,7 @@ def test_islands_talk_through_bridges(lab_ready: None) -> None:
         bb = lb.node("bridgeB", Role.BRIDGE, island="B")
         b1 = lb.node("b1", Role.AP, island="B")
 
-        islands = ((a1, "mmn-a", 2412), (ba, "mmn-a", 2412), (bb, "mmn-b", 2462), (b1, "mmn-b", 2462))
+        islands = ((a1, "mm-a", 2412), (ba, "mm-a", 2412), (bb, "mm-b", 2462), (b1, "mm-b", 2462))
         for n, mesh_id, freq in islands:
             n.mesh("mesh0", mesh_id, freq=freq)
             n.batman("mesh0")

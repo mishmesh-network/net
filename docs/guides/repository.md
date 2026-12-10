@@ -8,8 +8,8 @@
 | Directory | What is there now | Status |
 |---|---|---|
 | `docs/` | architecture, [core model](../architecture/core-model.md), [deployment scenarios](../architecture/deployment-scenarios.md), ADRs, guides; published with MkDocs | design |
-| `spec/` | block manifest schema (`mmn-block/1`) and example blocks | draft |
-| `agent/` | `mmn-agent` in Go: vocabulary and function derivation (`internal/model`), leaf/mesh decision (`internal/role`); the binary only prints its version | skeleton |
+| `spec/` | block manifest schema (`mm-block/1`) and example blocks | draft |
+| `agent/` | `mm-agent` in Go: vocabulary and function derivation (`internal/model`), leaf/mesh decision (`internal/role`); the binary only prints its version | skeleton |
 | `drivers/` | Python package for stock router drivers: the target router settings (`RouterPlan`) with validation | skeleton |
 | `image/` | plan for the Box Pro (Raspberry Pi) image | planned, separate workstream |
 | `openwrt-feed/` | plan for Box Lite and native OpenWrt nodes | planned |
@@ -21,7 +21,7 @@
 ## How to use it today
 
 - **Read**: start with the [core model](../architecture/core-model.md) and the [scenarios](../architecture/deployment-scenarios.md).
-- **Build and test the agent**: `cd agent && go test ./... && go build ./cmd/mmn-agent`.
+- **Build and test the agent**: `cd agent && go test ./... && go build ./cmd/mm-agent`.
 - **Test the drivers package**: `cd drivers && pip install -e ".[dev]" && pytest`.
 - **Write a block**: copy a manifest from `spec/blocks/` and validate it against `spec/block-manifest.schema.json`.
 - **Discuss**: [GitHub Discussions](https://github.com/mishmesh-network/net/discussions), [chat](https://chat.mishmesh.network).

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Function rules from docs/architecture/core-model.md (no root needed)."""
 
-from mmnlab.roles import Role, can
+from mmlab.roles import Role, can
 
 
 def test_spot_is_ap_only() -> None:

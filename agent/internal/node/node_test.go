@@ -31,7 +31,7 @@ func fakeRoot(t *testing.T) (*Node, *system.Recorder, string) {
 	t.Helper()
 	root := t.TempDir()
 	for f, c := range map[string]string{
-		"boot/firmware/mmn.conf":            "# test\nmode = lan\nwifi_country =\n",
+		"boot/firmware/mm.conf":             "# test\nmode = lan\nwifi_country =\n",
 		"sys/class/net/eth0/type":           "1\n",
 		"sys/class/net/eth0/device/x":       "",
 		"sys/class/net/wlan0/type":          "1\n",
@@ -66,14 +66,14 @@ func TestBootLANAndProvision(t *testing.T) {
 	if !strings.Contains(notes, "provisioning applied") {
 		t.Errorf("notes %q", notes)
 	}
-	if !rec.Has("hostnamectl set-hostname mmn-") || !rec.Has("raspi-config nonint do_wifi_country PL") || !rec.Has("systemctl disable --now zerotier-one") {
+	if !rec.Has("hostnamectl set-hostname mm-") || !rec.Has("raspi-config nonint do_wifi_country PL") || !rec.Has("systemctl disable --now zerotier-one") {
 		t.Errorf("calls %v", rec.Calls)
 	}
 	s := n.Snapshot()
 	if s.Router == nil || s.Router.BindMAC != "aa:bb:cc:dd:ee:ff" || !s.Router.HasPassword || s.Boots != 1 {
 		t.Fatalf("state %+v", s)
 	}
-	b, _ := os.ReadFile(filepath.Join(root, "var/lib/mmn/state.json"))
+	b, _ := os.ReadFile(filepath.Join(root, "var/lib/mm/state.json"))
 	if strings.Contains(string(b), "changeme123") {
 		t.Fatal("router password leaked into state.json")
 	}
@@ -84,7 +84,7 @@ func TestBootLANAndProvision(t *testing.T) {
 
 func TestBootZeroTier(t *testing.T) {
 	n, rec, root := fakeRoot(t)
-	_ = os.WriteFile(filepath.Join(root, "boot/firmware/mmn.conf"), []byte("mode = zerotier\nzerotier_network = 8056c2e21c000001\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(root, "boot/firmware/mm.conf"), []byte("mode = zerotier\nzerotier_network = 8056c2e21c000001\n"), 0o644)
 	if _, err := n.Boot(context.Background(), nil); err != nil {
 		t.Fatal(err)
 	}
@@ -128,18 +128,18 @@ func TestSettingsAndAP(t *testing.T) {
 	if err := n.SaveSettings(ctx, Settings{Mode: config.ModeLAN, WiFiCountry: "de"}); err != nil {
 		t.Fatal(err)
 	}
-	b, _ := os.ReadFile(filepath.Join(root, "boot/firmware/mmn.conf"))
+	b, _ := os.ReadFile(filepath.Join(root, "boot/firmware/mm.conf"))
 	if !strings.Contains(string(b), "wifi_country = DE") || !strings.Contains(string(b), "# test") {
-		t.Errorf("mmn.conf:\n%s", b)
+		t.Errorf("mm.conf:\n%s", b)
 	}
 	ap, err := n.SetAP(ctx, true)
-	if err != nil || !ap.Enabled || ap.Iface != "wlan0" || !strings.HasPrefix(ap.SSID, "MMN-") {
+	if err != nil || !ap.Enabled || ap.Iface != "wlan0" || !strings.HasPrefix(ap.SSID, "MM-") {
 		t.Fatalf("ap %+v %v", ap, err)
 	}
-	if !rec.Has("nmcli connection add type wifi ifname wlan0 con-name mmn-ap") {
+	if !rec.Has("nmcli connection add type wifi ifname wlan0 con-name mm-ap") {
 		t.Errorf("calls %v", rec.Calls)
 	}
-	if _, err := n.JoinWiFi(ctx, "MMN-ABCD", "secretkey1"); err == nil {
+	if _, err := n.JoinWiFi(ctx, "MM-ABCD", "secretkey1"); err == nil {
 		t.Fatal("manager on the only radio, used by the AP, must fail")
 	}
 	if err := n.SaveSettings(ctx, Settings{Mode: config.ModeZeroTier, ZeroTierNetwork: "nope"}); err == nil {
@@ -175,12 +175,12 @@ func TestConfPanelHashTakenOnce(t *testing.T) {
 	n, _, root := fakeRoot(t)
 	ctx := context.Background()
 	const h = "pbkdf2-sha256$10000$MDEyMzQ1Njc4OWFiY2RlZg$TI2grtvV1HW5nz2rBY4tctlrmOj5bZs0dw9j8NHpRRc"
-	_ = os.WriteFile(filepath.Join(root, "boot/firmware/mmn.conf"), []byte("panel_password_hash = "+h+"\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(root, "boot/firmware/mm.conf"), []byte("panel_password_hash = "+h+"\n"), 0o644)
 	if _, err := n.Boot(ctx, nil); err != nil {
 		t.Fatal(err)
 	}
 	if !n.CheckPassword("correct horse") {
-		t.Fatal("hash from mmn.conf not applied")
+		t.Fatal("hash from mm.conf not applied")
 	}
 	if err := n.ChangePassword("a new long password"); err != nil {
 		t.Fatal(err)

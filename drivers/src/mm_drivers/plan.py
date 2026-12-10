@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The settings the MMN Box applies to a stock router."""
+"""The settings the MishMesh Box applies to a stock router."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ _ALLOWED_24GHZ = (1, 6, 11)
 
 @dataclass(frozen=True)
 class RouterPlan:
-    """Target configuration for a stock router used as an MMN access point.
+    """Target configuration for a stock router used as a MishMesh access point.
 
     The plan never contains the user's current admin password; that stays in
     the Box's local credential store and is never logged.
@@ -29,8 +29,8 @@ class RouterPlan:
     new_admin_password: str = field(default_factory=lambda: secrets.token_urlsafe(18), repr=False)
 
     def __post_init__(self) -> None:
-        if not self.ssid.startswith("MMN-"):
-            raise ValueError("SSID must start with 'MMN-'")
+        if not self.ssid.startswith("MM-"):
+            raise ValueError("SSID must start with 'MM-'")
         if not 8 <= len(self.wifi_key) <= 63:
             raise ValueError("WPA key must be 8 to 63 characters")
         if self.channel_24ghz not in _ALLOWED_24GHZ:

@@ -6,13 +6,13 @@
   "include-component-in-tag": false,
   "packages": {
     ".": {
-      "package-name": "mmn",
+      "package-name": "mm",
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         "VERSION",
         "agent/internal/version/version.go",
         "drivers/pyproject.toml",
-        "drivers/src/mmn_drivers/__init__.py"
+        "drivers/src/mm_drivers/__init__.py"
       ]
     }
   }

@@ -15,10 +15,10 @@ MishMesh Network is developed with the help of AI coding assistants. We say so o
 The Reticulum Network Stack is distributed under the Reticulum License, which is not an OSI open-source licence and forbids, among other things, using it to create AI training datasets. Its author has also asked that AI tools are not used to produce implementations derived from it. We respect that.
 
 - This repository **does not contain, vendor, fork or re-implement** Reticulum (RNS), LXMF or other code from that project.
-- Reticulum is used only as an **unmodified external dependency**, installed from its official distribution, as an **optional** package on the MMN Box.
+- Reticulum is used only as an **unmodified external dependency**, installed from its official distribution, as an **optional** package on the MishMesh Box.
 - The `rns/` directory holds **configuration and documentation only**.
-- Code in MMN that talks to Reticulum (for example configuration generators, bridges) is written and reviewed by humans, uses only Reticulum's public interfaces and documentation, and is clearly marked `area: rns` for extra review.
-- Do not paste Reticulum source code into AI tools while working on MMN.
+- Code in MishMesh that talks to Reticulum (for example configuration generators, bridges) is written and reviewed by humans, uses only Reticulum's public interfaces and documentation, and is clearly marked `area: rns` for extra review.
+- Do not paste Reticulum source code into AI tools while working on MishMesh.
 
 ## Data and privacy
 
