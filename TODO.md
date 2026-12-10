@@ -23,7 +23,7 @@ Short-term checklist for maintainers. Long-term plans live in [ROADMAP.md](ROADM
 
 ## Code
 
-- [ ] `mmn-agent`: config, logging, neighbour scan, role selection, health (W3)
+- [ ] `mm-agent`: config, logging, neighbour scan, role selection, health (W3)
 - [ ] Driver framework with recorded-UI tests, first 5 drivers (W2)
 - [ ] Box Pro image pipeline (W1)
 - [ ] Example `rns/` config for Boxes and Anchors (W5, human-written)

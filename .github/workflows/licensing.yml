@@ -23,7 +23,7 @@ jobs:
               missing=1
             fi
           done < <(git ls-files '*.go' '*.py' '*.sh' '*.mjs' '*.js' '*.css' '*.html' \
-                     'image/rootfs/usr/libexec/mmn/*' | grep -v '/vendor/' | grep -v '^docs/')
+                     'image/rootfs/usr/libexec/mm/*' | grep -v '/vendor/' | grep -v '^docs/')
           exit $missing
 
   dco:

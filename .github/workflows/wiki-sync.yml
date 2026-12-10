@@ -23,7 +23,7 @@ jobs:
           git clone "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.wiki.git" wiki-repo
           rsync -a --delete --exclude .git wiki/ wiki-repo/
           cd wiki-repo
-          git config user.name "mmn-bot"
+          git config user.name "mm-bot"
           git config user.email "noreply@mishmesh.network"
           git add -A
           git diff --cached --quiet || git commit -m "docs(wiki): sync from main"

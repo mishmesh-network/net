@@ -36,7 +36,7 @@ var webFS embed.FS
 var page = template.Must(template.ParseFS(webFS, "web/page.html"))
 
 const (
-	sessionCookie = "mmn_session"
+	sessionCookie = "mm_session"
 	sessionTTL    = 12 * time.Hour
 	maxFailures   = 5
 	lockout       = time.Minute

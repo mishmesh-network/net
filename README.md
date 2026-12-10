@@ -1,13 +1,13 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mmn-logo-dark.svg">
-  <img alt="MishMesh Network" src=".github/assets/mmn-logo-light.svg" width="460">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mishmesh-logo-dark.svg">
+  <img alt="MishMesh Network" src=".github/assets/mishmesh-logo-light.svg" width="460">
 </picture>
 
 ### Every router can be a bridge
 
-**MishMesh Network (MMN)** turns the millions of unused 2.4 GHz and 5 GHz WiFi routers in our drawers into an open, community-owned mesh network that keeps working when the internet and mobile networks do not.
+**MishMesh Network** turns the millions of unused 2.4 GHz and 5 GHz WiFi routers in our drawers into an open, community-owned mesh network that keeps working when the internet and mobile networks do not.
 
 <sub>Formerly MishMash Mesh (mishmashmesh.net); renamed to MishMesh Network on 2026-12-02.</sub>
 
@@ -34,33 +34,33 @@
 ---
 
 > [!IMPORTANT]
-> MMN is in the **design phase (pre-alpha)**. There is no installable release yet. This repository holds the architecture, decisions and the skeleton of the core. The best way to help today is to read the [architecture overview](docs/architecture/overview.md), join the [discussions](https://github.com/mishmesh-network/net/discussions) and tell us which router you have in your drawer.
+> MishMesh is in the **design phase (pre-alpha)**. There is no installable release yet. This repository holds the architecture, decisions and the skeleton of the core. The best way to help today is to read the [architecture overview](docs/architecture/overview.md), join the [discussions](https://github.com/mishmesh-network/net/discussions) and tell us which router you have in your drawer.
 
 ## Why
 
 When a flood, a blackout, a war or a simple outage takes down the internet and the cell towers, we lose contact with family, with help and with each other in an instant. At the same time, hundreds of millions of perfectly working WiFi routers sit unused after every ISP upgrade.
 
-MMN connects the two: **connectivity as a commons, built from hardware people already own.**
+MishMesh connects the two: **connectivity as a commons, built from hardware people already own.**
 
-## What MMN is (and is not)
+## What MishMesh is (and is not)
 
-| MMN **is** | MMN **is not** |
+| MishMesh **is** | MishMesh **is not** |
 |---|---|
 | An **integration layer** over proven open protocols: an **IP core** ([batman-adv](https://www.open-mesh.org) over 802.11s, [Yggdrasil](https://yggdrasil-network.github.io), WireGuard) plus an optional [Reticulum](https://reticulum.network) resilience layer | Yet another network stack invented from scratch, or a fork of one |
-| A **small MMN Box** (Box Lite on OpenWrt, or Box Pro on a Raspberry Pi class computer) that turns a stock, unflashable router into a mesh access point | A firmware you must flash onto every router |
+| A **small MishMesh Box** (Box Lite on OpenWrt, or Box Pro on a Raspberry Pi class computer) that turns a stock, unflashable router into a mesh access point | A firmware you must flash onto every router |
 | A network of **islands** (flat, building, village, town) that work fully **offline**, joined by bridges when possible | A promise of a global internet replacement at fibre speeds |
 | **Gateways** to Meshtastic, MeshCore, amateur radio, CB, SMS and messengers | A way around radio regulations |
 | **Open**: code, protocols, documentation and the node map | A token sale |
 
 ## How it works
 
-<p align="center"><img src="docs/assets/diagrams/layers.svg" alt="MMN layers: IP as the core, Reticulum as the resilience layer" width="760"></p>
+<p align="center"><img src="docs/assets/diagrams/layers.svg" alt="MishMesh layers: IP as the core, Reticulum as the resilience layer" width="760"></p>
 
 ```mermaid
 flowchart LR
-  subgraph Home["One home: an MMN node"]
-    R["Unused stock router<br/>(access point only)<br/>SSID: MMN-xxxx"]
-    B["MMN Box<br/>mmn-agent, Yggdrasil<br/>+ 5 GHz mesh radio"]
+  subgraph Home["One home: a MishMesh node"]
+    R["Unused stock router<br/>(access point only)<br/>SSID: MM-xxxx"]
+    B["MishMesh Box<br/>mm-agent, Yggdrasil<br/>+ 5 GHz mesh radio"]
     R <-- Ethernet --> B
   end
   P["Phone / laptop<br/>plain TCP/UDP"] -. WiFi .-> R
@@ -78,8 +78,8 @@ flowchart LR
 ```
 
 1. Take an unused, working router. It does **not** need internet and does **not** need to be flashed.
-2. Plug in an **MMN Box** running the MMN OS image. It configures the router through its own web interface and keeps the router password **locally**.
-3. The router broadcasts an `MMN-xxxx` hotspot; the Box links to neighbouring Boxes with its own 5 GHz radio (802.11s + batman-adv). Phones get normal IPv4/IPv6, so every app with TCP or UDP works unchanged.
+2. Plug in an **MishMesh Box** running the MishMesh OS image. It configures the router through its own web interface and keeps the router password **locally**.
+3. The router broadcasts an `MM-xxxx` hotspot; the Box links to neighbouring Boxes with its own 5 GHz radio (802.11s + batman-adv). Phones get normal IPv4/IPv6, so every app with TCP or UDP works unchanged.
 4. Anyone in range gets a local portal: chat, map, notice board, offline knowledge and gateways.
 5. Islands join into a wider network over **Yggdrasil** (IPv6 address derived from the node key): internet tunnels first, then volunteer-run 5 GHz links. Where only LoRa or radio is available, the optional **Reticulum** layer still carries messages (LXMF), with delay.
 
@@ -92,7 +92,7 @@ Details: [architecture overview](docs/architecture/overview.md) · [node roles](
 ```text
 net/
 ├── docs/           Documentation (MkDocs): whitepaper, architecture, ADRs, RFCs, guides
-├── agent/          mmn-agent in Go: role, channels, power, health, map, points
+├── agent/          mm-agent in Go: role, channels, power, health, map, points
 ├── drivers/        Router web-UI drivers (Python + Playwright), tested against recorded UIs
 ├── image/          Box Pro system image (Debian/Armbian, A/B signed updates)
 ├── openwrt-feed/   Packages for Box Lite and native OpenWrt nodes
@@ -140,13 +140,13 @@ Our allies and the projects we build on are listed in [ALLIES.md](ALLIES.md).
 
 ## Related projects
 
-MMN builds on and aims to be compatible with open projects such as Reticulum, Meshtastic®, MeshCore, Yggdrasil, OpenWrt, LibreMesh, B.A.T.M.A.N. advanced, WireGuard® and Matrix. MMN is an independent community project and is not affiliated with or endorsed by them. The full list with licences and trademark notices is in [docs/related-projects.md](docs/related-projects.md).
+MishMesh builds on and aims to be compatible with open projects such as Reticulum, Meshtastic®, MeshCore, Yggdrasil, OpenWrt, LibreMesh, B.A.T.M.A.N. advanced, WireGuard® and Matrix. MishMesh is an independent community project and is not affiliated with or endorsed by them. The full list with licences and trademark notices is in [docs/related-projects.md](docs/related-projects.md).
 
 Meshtastic® is a registered trademark of Meshtastic LLC. OpenWrt is a registered trademark of Software Freedom Conservancy. "WireGuard" and the "WireGuard" logo are registered trademarks of Jason A. Donenfeld. Matrix is a trademark of The Matrix.org Foundation. LoRa® is a trademark of Semtech Corporation. Raspberry Pi is a trademark of Raspberry Pi Ltd.
 
 ## Support the project
 
-MMN is community-funded and applies for public open-source grants (for example NLnet / NGI Zero). Donation channels (GitHub Sponsors and others) will be listed in [FUNDING.yml](.github/FUNDING.yml) and shown as the Sponsor button once the accounts are live; until then, write to [info@mishmesh.network](mailto:info@mishmesh.network). Money never buys influence over the protocol; see [GOVERNANCE.md](GOVERNANCE.md).
+MishMesh is community-funded and applies for public open-source grants (for example NLnet / NGI Zero). Donation channels (GitHub Sponsors and others) will be listed in [FUNDING.yml](.github/FUNDING.yml) and shown as the Sponsor button once the accounts are live; until then, write to [info@mishmesh.network](mailto:info@mishmesh.network). Money never buys influence over the protocol; see [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Security
 

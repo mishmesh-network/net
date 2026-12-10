@@ -82,9 +82,9 @@ Added 2026-12-08 after the founder's follow-up questions. This section replaces 
 | Username (since 2023, replaced `name#1234`) | `darek` | yes, globally | Discord's central database (lowercase, 2 to 32 characters) |
 | Display name and per-server nickname | `Darek (Wroclaw)` | no | nobody; free text shown next to the username |
 
-Discord has one central registry, so uniqueness is trivial there. MMN has no central server and islands can be cut off for months, so we cannot copy the username layer as it is. We copy the idea of three layers instead:
+Discord has one central registry, so uniqueness is trivial there. MishMesh has no central server and islands can be cut off for months, so we cannot copy the username layer as it is. We copy the idea of three layers instead:
 
-| Discord | MMN |
+| Discord | MishMesh |
 |---|---|
 | Snowflake | the node's or person's public key (always unique, no registry needed) |
 | short readable form of the ID | **technical code** derived from the key, for example `9yka` |
@@ -106,7 +106,7 @@ The founder's proposal fits the model directly: every node and every person with
 - The owner of the key behind `9yka` decides about names under it. Nothing needs the ledger, it works offline, and two islands cannot produce the same `alice.9yka` unless they already share the code `9yka` (see below).
 - DNS is case-insensitive: `WhiteBarber.9yka` is stored as `whitebarber.9yka`; the app and the panel keep the original case for display.
 - The name field appears **first** in the Box setup wizard and in the captive portal of a guest network, with a live preview (`whitebarber.9yka.mm.internal`) and a check against names already under that code.
-- Certificates: when the node is online at least once, it receives a short-lived certificate for `*.9yka.mm.internal` from the island or global issuing CA (ACME). A node that was never online serves its names over HTTP or with a self-signed certificate pinned by key in the MMN app, and gets a real certificate the first time it reaches an Anchor.
+- Certificates: when the node is online at least once, it receives a short-lived certificate for `*.9yka.mm.internal` from the island or global issuing CA (ACME). A node that was never online serves its names over HTTP or with a self-signed certificate pinned by key in the MishMesh app, and gets a real certificate the first time it reaches an Anchor.
 - The upper layers stay optional: island names (`bakery.krk.mm.internal`, managed by the island's Anchor) and flat names (`darek.mm.internal`, in the ledger with quotas) from the naming model above.
 
 ### Why the earlier example had a hyphen (`n-7f3a`)
@@ -149,9 +149,9 @@ The founder's `digit + 3 letters` works with this rule, but at ten thousand node
 | AREDN | callsign-based name | `CALL-NAME.local.mesh` | by licence convention | none | local password | yes |
 | Guifi.net | web database record | name from database | yes (central) | website | owner, config from database | allocation no |
 | dn42 | Git registry objects | maintainer, AS | yes | Git with review | – | registry no |
-| **MMN (proposal)** | key in secure element | technical + personal + island names | yes, ledger + validators | MM root (Besu QBFT) | only the owner's key | yes, with island delegations |
+| **MishMesh (proposal)** | key in secure element | technical + personal + island names | yes, ledger + validators | MM root (Besu QBFT) | only the owner's key | yes, with island delegations |
 
-Meshtastic, MeshCore and Reticulum have no unique names at all, which is exactly why they work offline. MMN wants unique names and offline operation, so it combines both: keys and island names locally, global names through the ledger.
+Meshtastic, MeshCore and Reticulum have no unique names at all, which is exactly why they work offline. MishMesh wants unique names and offline operation, so it combines both: keys and island names locally, global names through the ledger.
 
 ### Names and addresses on LoRa and in key-derived systems
 
@@ -172,7 +172,7 @@ Projects that **derive names from keys and need no connection or registry**:
 |---|---|---|---|---|
 | Yggdrasil | IPv6 from the Ed25519 key (`200::/7`, `/64` per node in `300::/8`) | 39 characters | `200:6f2a:91c4:7d1e:22b0:93a4:5c61:e8f0` | DNS or Meshname on top |
 | cjdns (Hyperboria) | IPv6 `fc00::/8` from a double SHA-512 of the key; key as `….k` | 39 characters | `fc4b:7d1e:22b0:93a4:5c61:e8f0:aa12:3c09` | DNS on top |
-| Meshname | base32 of a Yggdrasil/cjdns address + `.meshname` | 26 + suffix | `aiag6rg2ugb5s7qhbqycqrscuu.meshname` | each node runs its own authoritative DNS for its subdomains, like `alice.9yka` in MMN |
+| Meshname | base32 of a Yggdrasil/cjdns address + `.meshname` | 26 + suffix | `aiag6rg2ugb5s7qhbqycqrscuu.meshname` | each node runs its own authoritative DNS for its subdomains, like `alice.9yka` in MishMesh |
 | Tor onion services v3 | base32 of the Ed25519 key + checksum + version | 56 + `.onion` | `duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion` (real) | bookmarks; vanity prefixes ground with tools such as mkp224o |
 | I2P | base32 of a hash of the destination | 52 + `.b32.i2p` | 52 base32 characters + `.b32.i2p` | local address books, optional registrars for short `.i2p` names |
 | Lokinet | z-base32 of the key | 52 + `.loki` | 52 characters + `.loki` | ONS names bought on the Oxen/Session chain |
@@ -181,20 +181,20 @@ Projects that **derive names from keys and need no connection or registry**:
 | Nostr | `npub1` + bech32 of the key | 63 | `npub1…` (63 characters) | NIP-05: `alice@example.com` checked against a web domain |
 | Briar | no visible identifier | – | – | contacts are added face to face or by link, names are local |
 
-The pattern is the same everywhere and has a name, **Zooko's triangle**: a name can be at most two of *secure*, *decentralised* and *human-friendly*. Key-derived names are secure and decentralised but long; free display names are friendly and decentralised but not secure; registries are secure and friendly but need someone to agree. MMN uses all three corners on purpose: the key and its code (`9yka`) are secure and decentralised, owner names under the code (`alice.9yka`) stay secure because only the key owner can create them, and flat or island names (`darek`, `bakery.krk`) are friendly and secured by the ledger or the island's Anchor. The short code also follows the LoRa lesson: short and convenient for people, with the full key always behind it.
+The pattern is the same everywhere and has a name, **Zooko's triangle**: a name can be at most two of *secure*, *decentralised* and *human-friendly*. Key-derived names are secure and decentralised but long; free display names are friendly and decentralised but not secure; registries are secure and friendly but need someone to agree. MishMesh uses all three corners on purpose: the key and its code (`9yka`) are secure and decentralised, owner names under the code (`alice.9yka`) stay secure because only the key owner can create them, and flat or island names (`darek`, `bakery.krk`) are friendly and secured by the ledger or the island's Anchor. The short code also follows the LoRa lesson: short and convenient for people, with the full key always behind it.
 
-On a LoRa link MMN does not invent its own addressing: a bridge uses the native identifiers of each protocol (Meshtastic node number, MeshCore key prefix, Reticulum hash) and maps them to MMN keys and names in the Box.
+On a LoRa link MishMesh does not invent its own addressing: a bridge uses the native identifiers of each protocol (Meshtastic node number, MeshCore key prefix, Reticulum hash) and maps them to MishMesh keys and names in the Box.
 
-## Internet domains in MMN
+## Internet domains in MishMesh
 
-Anyone who holds an internet (ICANN) domain could register it inside MMN if they run a node and serve the content there.
+Anyone who holds an internet (ICANN) domain could register it inside MishMesh if they run a node and serve the content there.
 
 1. The holder of `bakery-example.pl` publishes `_mmroot.bakery-example.pl TXT <owner key>`.
 2. Several Anchors with internet access check the record **independently** (multi-perspective, like Let's Encrypt). With **DNSSEC** the proof is a signed chain from the DNS root that validators can check even offline, as ENS does for DNS name import.
-3. The ledger records **`bakery-example.pl.mm.internal`** in a separate branch: a first label under `mm.internal` that equals an ICANN top-level domain is reserved for imported domains and never collides with MMN names or island codes.
-4. **Node and mirror required.** MMN clients have no internet, so a redirect to the internet site does not work. The service must exist inside MMN: a static mirror refreshed when the node has internet, an offline version of a shop, or the full service on the node.
+3. The ledger records **`bakery-example.pl.mm.internal`** in a separate branch: a first label under `mm.internal` that equals an ICANN top-level domain is reserved for imported domains and never collides with MishMesh names or island codes.
+4. **Node and mirror required.** MishMesh clients have no internet, so a redirect to the internet site does not work. The service must exist inside MishMesh: a static mirror refreshed when the node has internet, an offline version of a shop, or the full service on the node.
 5. The name lapses when the internet domain lapses (checked yearly) or the node is gone for more than 90 days.
-6. Optional **sunrise**: priority to the matching flat name (`bakery-example.mm.internal`), as ICANN gives trademark holders priority, so that nobody squats a known brand inside MMN.
+6. Optional **sunrise**: priority to the matching flat name (`bakery-example.mm.internal`), as ICANN gives trademark holders priority, so that nobody squats a known brand inside MishMesh.
 
 This is a voluntary bridge, not a dependency: the network works without it.
 
@@ -221,15 +221,15 @@ Proposal under discussion: `alice.009yka.internal`, `darek.internal`, `example.c
 | | `*.mm.internal` (current) | bare `*.internal` |
 |---|---|---|
 | Typing | 3 characters longer | shorter |
-| Other private networks | they use `corp.internal`, `home.internal` etc.; MMN owns only the `mm` branch | MMN claims the **whole** `.internal`, which ICANN reserved for every private network |
-| Real clashes today | none known | Google Cloud VMs resolve `metadata.google.internal` and `<vm>.<zone>.c.<project>.internal`; AWS uses `ec2.internal` and `<region>.compute.internal`. `google.internal` and `ec2.internal` registered in MMN would break or hijack those for anyone who uses both |
-| Laptop with a company VPN | only `mm.internal` goes to the Box | every `.internal` name must go to the Box, which breaks company names, or to the company, which breaks MMN |
-| MM Root CA name constraint | `.mm.internal`: a stolen MMN key cannot touch anyone else's `.internal` names | `.internal`: our CA could issue certificates for every company's internal names, so no administrator would allow it on a work laptop |
+| Other private networks | they use `corp.internal`, `home.internal` etc.; MishMesh owns only the `mm` branch | MishMesh claims the **whole** `.internal`, which ICANN reserved for every private network |
+| Real clashes today | none known | Google Cloud VMs resolve `metadata.google.internal` and `<vm>.<zone>.c.<project>.internal`; AWS uses `ec2.internal` and `<region>.compute.internal`. `google.internal` and `ec2.internal` registered in MishMesh would break or hijack those for anyone who uses both |
+| Laptop with a company VPN | only `mm.internal` goes to the Box | every `.internal` name must go to the Box, which breaks company names, or to the company, which breaks MishMesh |
+| MM Root CA name constraint | `.mm.internal`: a stolen MishMesh key cannot touch anyone else's `.internal` names | `.internal`: our CA could issue certificates for every company's internal names, so no administrator would allow it on a work laptop |
 | Imported ICANN domains | `example.com.mm.internal`, `example.mm.mm.internal` (Myanmar's `.mm` is just another TLD label in the branch) | `example.com.internal`; every TLD string (`com`, `pl`, `mm`...) must be reserved as a first label |
 
-**Opinion:** the idea is coherent (technical code + unlimited prefixes + optional unique name) and it does solve the family and company problem, but that part works equally well under `mm.internal`. Dropping the `mm` label gains three characters and costs safety: it collides with large real users of `.internal` and turns our root CA into one nobody should install. Recommendation: keep one MMN label under `.internal` (`mm`, or another short label if the brand changes), and keep everything else from the proposal. Myanmar's `.mm` never conflicts, because `.internal` is never delegated in the public DNS and imported Myanmar domains simply become `<name>.mm.mm.internal`.
+**Opinion:** the idea is coherent (technical code + unlimited prefixes + optional unique name) and it does solve the family and company problem, but that part works equally well under `mm.internal`. Dropping the `mm` label gains three characters and costs safety: it collides with large real users of `.internal` and turns our root CA into one nobody should install. Recommendation: keep one MishMesh label under `.internal` (`mm`, or another short label if the brand changes), and keep everything else from the proposal. Myanmar's `.mm` never conflicts, because `.internal` is never delegated in the public DNS and imported Myanmar domains simply become `<name>.mm.mm.internal`.
 
-**Who "owns" a name under `.internal`?** Nobody. ICANN only promised never to put `.internal` in the public DNS; there is no registry, no registration and no priority. Google using `google.internal` and AWS using `ec2.internal` gives them no right to those names, and anyone may use `ec2.internal` in their own network. In the same way, MMN declaring `mm.internal` its own gives no legal right: AWS could use `mm.internal` inside its networks and would not need to ask. There are no legal restrictions on a device that is connected to two such networks. (Trademark law is a separate matter: a label such as `ec2` or `google` used to offer services can infringe a mark whatever the domain, see the section on brands.)
+**Who "owns" a name under `.internal`?** Nobody. ICANN only promised never to put `.internal` in the public DNS; there is no registry, no registration and no priority. Google using `google.internal` and AWS using `ec2.internal` gives them no right to those names, and anyone may use `ec2.internal` in their own network. In the same way, MishMesh declaring `mm.internal` its own gives no legal right: AWS could use `mm.internal` inside its networks and would not need to ask. There are no legal restrictions on a device that is connected to two such networks. (Trademark law is a separate matter: a label such as `ec2` or `google` used to offer services can infringe a mark whatever the domain, see the section on brands.)
 
 The only real consequence is technical: a device sends each name to one resolver, so whichever network answers wins. That is why the label choice is about the **probability** of meeting someone else's name, not about rights:
 
@@ -265,9 +265,9 @@ This is the same model as the documents describe, with clearer wording. Unique o
 **Law (not legal advice; a trademark attorney should review the policy before launch):**
 
 - `.internal` is outside ICANN's dispute rules (UDRP), so no ICANN procedure applies. Normal law still applies inside a private network.
-- Trademark law (EU Regulation 2017/1001 art. 9, Polish Industrial Property Law art. 296) forbids using a sign identical or similar to a mark **in the course of trade**. A shop called `mercedes` selling car parts in MMN is infringement; a private hobby page probably is not, but a famous mark also protects against free-riding and harm to reputation.
+- Trademark law (EU Regulation 2017/1001 art. 9, Polish Industrial Property Law art. 296) forbids using a sign identical or similar to a mark **in the course of trade**. A shop called `mercedes` selling car parts in MishMesh is infringement; a private hobby page probably is not, but a famous mark also protects against free-riding and harm to reputation.
 - Using a brand name to look like the brand (phishing, fake shops) is fraud and unfair competition (Polish Act on Combating Unfair Competition art. 5 and 10) regardless of the domain.
-- MMN as the registry operator is an intermediary: it is not liable for a user's name until it is notified, but it must then act (EU Digital Services Act notice-and-action). We need a notice address and a takedown and dispute procedure.
+- MishMesh as the registry operator is an intermediary: it is not liable for a user's name until it is notified, but it must then act (EU Digital Services Act notice-and-action). We need a notice address and a takedown and dispute procedure.
 - Technically, `google` and `amazon` clash with real `.internal` names (see above).
 
 **Proposal:** reserve brand and other sensitive names from the start, then release them only with proof.
@@ -353,9 +353,9 @@ Recommendation: keep **Anchor** unless the brand work suggests otherwise.
 
 ### Is a second network really likely?
 
-The founder's scenario: MMN is used when there is no Internet, or when someone does not want to send data over the Internet, so most devices are on one network at a time. That is a fair point and it lowers the collision risk described above. Two cases remain:
+The founder's scenario: MishMesh is used when there is no Internet, or when someone does not want to send data over the Internet, so most devices are on one network at a time. That is a fair point and it lowers the collision risk described above. Two cases remain:
 
-- **Phones keep mobile data on.** When a Wi-Fi network has no Internet, Android and iOS mark it "no Internet" and send most traffic, including DNS, over mobile data. MMN names then go to the mobile operator's resolver and fail, whatever top-level name we choose. The fix is the same for every option: the MMN app runs as a local VPN or sets a per-network resolver so MMN names always go to the Box.
+- **Phones keep mobile data on.** When a Wi-Fi network has no Internet, Android and iOS mark it "no Internet" and send most traffic, including DNS, over mobile data. MishMesh names then go to the mobile operator's resolver and fail, whatever top-level name we choose. The fix is the same for every option: the MishMesh app runs as a local VPN or sets a per-network resolver so MishMesh names always go to the Box.
 - **Work laptops** keep a company VPN or a company resolver. This is where a shared suffix such as `.internal` collides.
 
 ### How many networks use `.internal`?
@@ -366,13 +366,13 @@ There is no public count. ICANN chose `.internal` in 2024 because it was already
 
 The MM Root CA carries a name constraint, and browsers refuse any certificate outside it, even if our key is stolen. The constraint can only be as narrow as our namespace:
 
-| Our namespace | Constraint | What a stolen or misused MMN CA key could sign |
+| Our namespace | Constraint | What a stolen or misused MishMesh CA key could sign |
 |---|---|---|
-| `*.mm.internal` | permitted `.mm.internal` | only MMN names |
+| `*.mm.internal` | permitted `.mm.internal` | only MishMesh names |
 | bare `*.internal` | permitted `.internal`, excluded known labels (`google.internal`, `ec2.internal`, `compute.internal`, `corp.internal`...) | every other company's internal names; an exclusion list can never be complete |
-| own top-level name such as `*.mishmesh` | permitted `.mishmesh` | only MMN names |
+| own top-level name such as `*.mishmesh` | permitted `.mishmesh` | only MishMesh names |
 
-Further protections for any option: the root key stays offline in an HSM with multi-person ceremonies, every certificate goes to a public transparency log (anyone can see a certificate for a name that is not in the registry), and the root is installed by the MMN app with a clear warning.
+Further protections for any option: the root key stays offline in an HSM with multi-person ceremonies, every certificate goes to a public transparency log (anyone can see a certificate for a name that is not in the registry), and the root is installed by the MishMesh app with a clear warning.
 
 ### Own top-level name (`*.mesh`, `*.mishmesh`) compared
 
@@ -382,13 +382,13 @@ Tor's `.onion` is the model the founder has in mind. `.onion` was reserved throu
 |---|---|---|---|---|---|---|
 | `*.mm.internal` (current) | `alice.mm.internal` | `alice.009yka.mm.internal` | no, `.internal` is reserved forever | low | yes | long |
 | bare `*.internal` | `alice.internal` | `alice.009yka.internal` | no | high (companies, Google Cloud, AWS) | only partly | medium |
-| `*.mesh` | `alice.mesh` | `alice.009yka.mesh` | **yes**: `.mesh` has applications in the 2026 round; once delegated, `alice.mesh` outside MMN belongs to the buyer, public CAs can issue for it, and users can be sent to the real `.mesh` by mistake | medium (home "mesh" Wi-Fi, NYC Mesh) | yes | short; may need `alice.mesh/` because browsers treat unknown endings as a search |
+| `*.mesh` | `alice.mesh` | `alice.009yka.mesh` | **yes**: `.mesh` has applications in the 2026 round; once delegated, `alice.mesh` outside MishMesh belongs to the buyer, public CAs can issue for it, and users can be sent to the real `.mesh` by mistake | medium (home "mesh" Wi-Fi, NYC Mesh) | yes | short; may need `alice.mesh/` because browsers treat unknown endings as a search |
 | `*.mishmesh` or `*.meshternal` | `alice.mishmesh` | `alice.009yka.mishmesh` | in theory yes, in practice unlikely (someone would have to pay about USD 227,000 for our brand, and a trademark helps object) | very low | yes | short; same browser caveat |
 | `*.meshtor` | `alice.meshtor` | `alice.009yka.meshtor` | as above | very low | yes | short; "tor" suggests the Tor Project and could cause a trademark complaint |
 | `*.mesh.alt` | `alice.mesh.alt` | `alice.009yka.mesh.alt` | no, reserved by RFC 9476 | low | yes | medium; `.alt` is meant for non-DNS systems, and we do serve DNS, so this stretches its purpose |
 | `*.mm` | – | – | already Myanmar's country domain | – | – | ruled out |
 
-**Can `.internal` be our top-level name inside MMN?** Yes: inside the network the Box answers for whatever we choose, and nobody can forbid it. The question is only which option causes the fewest surprises.
+**Can `.internal` be our top-level name inside MishMesh?** Yes: inside the network the Box answers for whatever we choose, and nobody can forbid it. The question is only which option causes the fewest surprises.
 
 **Recommendation:** two options are defensible. `*.mm.internal` (or `*.mishmesh.internal`) is the safest because ICANN guarantees `.internal` will never be sold. `*.mishmesh` is shorter and feels like Tor's `.onion`, with a small risk that is reduced further by registering MISHMESH as a trademark. Avoid `*.mesh` (it is likely to be sold), bare `*.internal` (collides with companies and clouds and our CA cannot be properly limited) and `*.meshtor` (Tor trademark). The SSID can carry the brand independently of the DNS name.
 
@@ -417,14 +417,14 @@ Anyone can broadcast any network name, so the SSID alone proves nothing. Hiding 
 |---|---|---|---|
 | Wi-Fi, open network | Enhanced Open (OWE, RFC 8110) | passive eavesdropping; it does **not** prove which access point you joined | Android 10+, iOS, Windows, Linux |
 | Wi-Fi, printed password | WPA3 **SAE-PK**: the password is derived from the access point's public key, so knowing it does not let anyone build a matching fake network | evil twins with the same SSID and password | hostapd and wpa_supplicant support it; phone support varies and must be tested |
-| Wi-Fi, with the MMN app | WPA2/WPA3-Enterprise with EAP-TLS or Passpoint (Hotspot 2.0), the way **eduroam** and **OpenRoaming** work: one network name everywhere, and the phone checks the access point's certificate against the MM Root CA before connecting | fake Spots completely, as long as the profile is installed | all modern phones and laptops; profile installed by the MMN app |
+| Wi-Fi, with the MishMesh app | WPA2/WPA3-Enterprise with EAP-TLS or Passpoint (Hotspot 2.0), the way **eduroam** and **OpenRoaming** work: one network name everywhere, and the phone checks the access point's certificate against the MM Root CA before connecting | fake Spots completely, as long as the profile is installed | all modern phones and laptops; profile installed by the MishMesh app |
 | Wi-Fi management | Protected Management Frames (802.11w, required in WPA3) and beacon protection | knocking users off the real Spot so they jump to the fake one | WPA3 devices |
-| Above Wi-Fi | every MMN service uses TLS with the MM Root CA, and Yggdrasil encrypts end to end | reading or changing traffic even through a fake Spot; the worst a fake Spot can do is block access or show a fake welcome page | all |
+| Above Wi-Fi | every MishMesh service uses TLS with the MM Root CA, and Yggdrasil encrypts end to end | reading or changing traffic even through a fake Spot; the worst a fake Spot can do is block access or show a fake welcome page | all |
 | Box to Box | 802.11s with SAE, WireGuard and Yggdrasil keys from the registry | a fake node joining the mesh | built in |
-| Detection | Boxes scan for networks that use the MMN name but whose access point key is not in the registry, report them on the map and warn nearby users | long-lived fake Spots | built in |
-| People | the MMN app shows the verified node name and a green mark; the welcome page never asks for passwords | phishing through a fake welcome page | built in |
+| Detection | Boxes scan for networks that use the MishMesh name but whose access point key is not in the registry, report them on the map and warn nearby users | long-lived fake Spots | built in |
+| People | the MishMesh app shows the verified node name and a green mark; the welcome page never asks for passwords | phishing through a fake welcome page | built in |
 
-**Proposal:** offer three levels at the same time. Level 0, any phone without the app: an open network with OWE and a welcome page, plus TLS everywhere above it. Level 1: SAE-PK with a password printed on the Spot sticker, where devices support it. Level 2, recommended: the MMN app installs a Passpoint/EAP-TLS profile, so phones join only real Spots, as with eduroam. Box-to-Box links are always key-authenticated.
+**Proposal:** offer three levels at the same time. Level 0, any phone without the app: an open network with OWE and a welcome page, plus TLS everywhere above it. Level 1: SAE-PK with a password printed on the Spot sticker, where devices support it. Level 2, recommended: the MishMesh app installs a Passpoint/EAP-TLS profile, so phones join only real Spots, as with eduroam. Box-to-Box links are always key-authenticated.
 
 ## Open questions for the founder
 

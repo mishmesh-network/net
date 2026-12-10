@@ -47,6 +47,6 @@ http.createServer(async (req, res) => {
   } catch {
     res.writeHead(500).end();
   }
-}).listen(PORT, () => console.log(`mmn-flasher listening on :${PORT}`)); // no request logging by design
+}).listen(PORT, () => console.log(`mm-flasher listening on :${PORT}`)); // no request logging by design
 
 setInterval(() => sweep(env).catch(() => {}), 10 * 60 * 1000).unref();

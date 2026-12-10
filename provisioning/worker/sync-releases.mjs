@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Copies the web-generator parts of the latest MMN OS releases from GitHub
+// Copies the web-generator parts of the latest MishMesh OS releases from GitHub
 // into $DATA_DIR/images/ and writes images/index.json for the flasher.
 // Browsers cannot read GitHub release assets directly (no CORS), so the
 // self-hosted flasher serves its own copy.
@@ -23,13 +23,13 @@ const PRE = (process.env.INCLUDE_PRERELEASES ?? '1') !== '0';
 const DATA = path.resolve(process.env.DATA_DIR || '.data');
 const DIR = path.join(DATA, 'images');
 const API = process.env.GITHUB_API || 'https://api.github.com';
-const NAME_RE = /^(mmn-os-([0-9][0-9A-Za-z.+-]*?)-([a-z][a-z0-9-]*))\.parts\.json$/;
+const NAME_RE = /^(mmn?-os-([0-9][0-9A-Za-z.+-]*?)-([a-z][a-z0-9-]*))\.parts\.json$/;
 const SAFE_FILE = /^[A-Za-z0-9._+-]+$/;
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 function headers(extra = {}) {
-  const h = { 'user-agent': 'mmn-flasher-sync', accept: 'application/vnd.github+json', ...extra };
+  const h = { 'user-agent': 'mm-flasher-sync', accept: 'application/vnd.github+json', ...extra };
   if (process.env.GITHUB_TOKEN) h.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   return h;
 }
@@ -102,13 +102,13 @@ export async function syncOnce() {
       });
     }
   }
-  const index = { format: 'mmn-image-index/1', generated: new Date().toISOString(), source: `https://github.com/${REPO}/releases`, images: entries };
+  const index = { format: 'mm-image-index/1', generated: new Date().toISOString(), source: `https://github.com/${REPO}/releases`, images: entries };
   const tmp = path.join(DIR, 'index.json.tmp');
   await writeFile(tmp, JSON.stringify(index, null, 2) + '\n', { mode: 0o644 });
   await rename(tmp, path.join(DIR, 'index.json'));
   // Remove parts of releases that dropped out of the window.
   for (const f of await readdir(DIR)) {
-    if (!keepFiles.has(f) && /^mmn-os-.*\.(img\.gz|parts\.json)(\.part)?$/.test(f)) {
+    if (!keepFiles.has(f) && /^mmn?-os-.*\.(img\.gz|parts\.json)(\.part)?$/.test(f)) {
       await rm(path.join(DIR, f), { force: true });
       log(`removed ${f}`);
     }

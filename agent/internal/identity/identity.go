@@ -28,12 +28,12 @@ type Identity struct {
 
 var enc = base32.StdEncoding.WithPadding(base32.NoPadding)
 
-// ID is the stable node ID, e.g. "mmn-k3vq7x2a9d" (lower-case base32 of
+// ID is the stable node ID, e.g. "mm-k3vq7x2a9d" (lower-case base32 of
 // the SHA-256 of the public key, 10 characters).
-func (i Identity) ID() string { return "mmn-" + i.Suffix(10) }
+func (i Identity) ID() string { return "mm-" + i.Suffix(10) }
 
 // Suffix returns the first n characters of the ID body; Suffix(4) is used
-// for hostnames and SSIDs (mmn-k3vq, MMN-K3VQ).
+// for hostnames and SSIDs (mm-k3vq, MM-K3VQ).
 func (i Identity) Suffix(n int) string {
 	sum := sha256.Sum256(i.Public)
 	s := strings.ToLower(enc.EncodeToString(sum[:]))

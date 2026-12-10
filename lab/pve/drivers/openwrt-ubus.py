@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """router-apply driver for OpenWrt routers (LuCI ubus JSON-RPC), lab version.
 
-Installed in the lab VM as /usr/libexec/mmn/router-apply. mmn-agent runs it with
-MMN_ROUTER_IP, MMN_ROUTER_USER, MMN_ROUTER_PASSWORD, MMN_SSID, MMN_WIFI_KEY in the
-environment (agent/internal/node, runDriver). It applies the MMN plan
-(drivers/src/mmn_drivers/plan.py): every radio on, AP mode bridged to LAN, SSID
-MMN-xxxx with WPA2-PSK, 2.4 GHz channel 6, WPS off, DHCP off, WAN off. Remote
+Installed in the lab VM as /usr/libexec/mm/router-apply. mm-agent runs it with
+MM_ROUTER_IP, MM_ROUTER_USER, MM_ROUTER_PASSWORD, MM_SSID, MM_WIFI_KEY in the
+environment (agent/internal/node, runDriver). It applies the MishMesh plan
+(drivers/src/mm_drivers/plan.py): every radio on, AP mode bridged to LAN, SSID
+MM-xxxx with WPA2-PSK, 2.4 GHz channel 6, WPS off, DHCP off, WAN off. Remote
 administration stays off (OpenWrt's WAN zone rejects input by default; checked).
-Not done here yet: replacing the admin password (MMN_KEEP_PASSWORD=0 to enable later).
+Not done here yet: replacing the admin password (MM_KEEP_PASSWORD=0 to enable later).
 Standard library only; no secret is printed.
 """
 
@@ -19,11 +19,11 @@ import time
 import urllib.request
 
 IP, USER, PW = (
-    os.environ["MMN_ROUTER_IP"],
-    os.environ.get("MMN_ROUTER_USER") or "root",
-    os.environ["MMN_ROUTER_PASSWORD"],
+    os.environ["MM_ROUTER_IP"],
+    os.environ.get("MM_ROUTER_USER") or "root",
+    os.environ["MM_ROUTER_PASSWORD"],
 )
-SSID, KEY = os.environ["MMN_SSID"], os.environ["MMN_WIFI_KEY"]
+SSID, KEY = os.environ["MM_SSID"], os.environ["MM_WIFI_KEY"]
 URL = f"http://{IP}/ubus"
 NULL = "0" * 32
 _id = 0
@@ -68,7 +68,7 @@ def main() -> int:
                 "section": r,
                 "values": {
                     "disabled": "0",
-                    "country": os.environ.get("MMN_WIFI_COUNTRY", "PL"),
+                    "country": os.environ.get("MM_WIFI_COUNTRY", "PL"),
                     **({"channel": "6"} if band == "2g" else {}),
                 },
             },
@@ -131,13 +131,13 @@ def main() -> int:
     ssids = sorted({i.get("config", {}).get("ssid") for s in st.values() for i in s.get("interfaces", [])})
     print(f"verify: radios up {up}, SSIDs {ssids}")
     if not all(up.values()) or SSID not in ssids:
-        print("FAIL: WiFi not up with the MMN SSID")
+        print("FAIL: WiFi not up with the MishMesh SSID")
         return 3
-    print("OK: router is an MMN Spot (AP only)")
+    print("OK: router is a MishMesh Spot (AP only)")
     return 0
 
 
-class _Tee:  # mmn-agent 0.0.2 keeps the driver output out of its status and logs, so keep a copy
+class _Tee:  # mm-agent 0.0.2 keeps the driver output out of its status and logs, so keep a copy
     def __init__(self, path):
         self.f = open(path, "a")  # noqa: SIM115 - kept open for the whole run
         self.f.write(f"--- {time.strftime('%Y-%m-%dT%H:%M:%S')}\n")
@@ -153,7 +153,7 @@ class _Tee:  # mmn-agent 0.0.2 keeps the driver output out of its status and log
 
 if __name__ == "__main__":
     try:  # noqa: SIM105
-        sys.stdout = _Tee(os.environ.get("MMN_DRIVER_LOG", "/var/log/mmn-router-apply.log"))
+        sys.stdout = _Tee(os.environ.get("MM_DRIVER_LOG", "/var/log/mmn-router-apply.log"))
     except OSError:
         pass
     try:

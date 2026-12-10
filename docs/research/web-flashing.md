@@ -1,6 +1,6 @@
 # Flashing devices from a web page
 
-Research note, 2026-12-04. Input for the MMN web flasher ([provisioning](../architecture/provisioning.md)).
+Research note, 2026-12-04. Input for the MishMesh web flasher ([provisioning](../architecture/provisioning.md)).
 
 ## How grid.radio/opengd77 does it
 
@@ -18,9 +18,9 @@ Other design points worth copying:
 - **Installable page** (service worker), so it works offline after the first visit.
 - **Clear device-mode instructions** per model and a "force" option when the bootloader handshake differs.
 - **Browsers:** Chrome, Edge, Opera, Brave on desktop. The page states that Firefox and Safari do not support WebUSB (they also lack Web Serial and WebHID). On Windows, MK22 and STM32 radios need the WinUSB driver (Zadig); the serial DM-32 does not. On Linux: udev rules, stop ModemManager, unbind `cdc_acm`.
-- **Licence caveat:** OpenGD77 firmware forbids commercial use; irrelevant for MMN but a reminder to check each firmware licence before mirroring.
+- **Licence caveat:** OpenGD77 firmware forbids commercial use; irrelevant for MishMesh but a reminder to check each firmware licence before mirroring.
 
-## What MMN can flash from a browser
+## What MishMesh can flash from a browser
 
 | Target | Possible from a page? | How | Our status |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Other design points worth copying:
 | RP2040, nRF52840 with UF2 bootloader (RAK4631, Pico) | **Yes** | Board in bootloader mode appears as a USB drive with `INFO_UF2.TXT`; the page copies the `.uf2` file (File System Access API). RP2040 also offers the PICOBOOT vendor interface over WebUSB | Done (copy method; to be tested on hardware) |
 | nRF52 without UF2 (serial DFU) | Yes, more work | Web Serial + Nordic serial DFU (SLIP) | Later |
 | DMR radios (OpenGD77 family) | Yes | As above; link to grid.radio rather than duplicate | Link only |
-| Stock routers | **No** | Router firmware upload needs the router's own web UI or TFTP recovery; MMN does not flash stock routers by design ([ADR 0002](../adr/0002-stock-router-as-access-point.md)) | Not planned |
+| Stock routers | **No** | Router firmware upload needs the router's own web UI or TFTP recovery; MishMesh does not flash stock routers by design ([ADR 0002](../adr/0002-stock-router-as-access-point.md)) | Not planned |
 | OpenWrt routers | Not directly | `sysupgrade` through LuCI; a page cannot reach a LAN device without CORS | Not planned |
 
 ## Browser support summary

@@ -43,7 +43,7 @@ def extract_info(xz: pathlib.Path, raw: pathlib.Path) -> tuple[int, str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True, type=pathlib.Path)
-    ap.add_argument("--name", required=True, help="e.g. mmn-os-0.1.0-rpi-arm64")
+    ap.add_argument("--name", required=True, help="e.g. mm-os-0.1.0-rpi-arm64")
     ap.add_argument("--version", required=True)
     ap.add_argument("--board", required=True)
     ap.add_argument("--url-base", required=True)
@@ -56,9 +56,9 @@ def main() -> None:
     date = dt.datetime.fromtimestamp(epoch, dt.timezone.utc) if epoch else dt.datetime.now(dt.timezone.utc)
     entry = {
         "name": f"MishMesh Network OS {a.version}",
-        "description": "Community mesh node: plug next to any router, open http://mmn.local and follow the steps.",
+        "description": "Community mesh node: plug next to any router, open http://mm.local and follow the steps.",
         "url": f"{a.url_base}/{xz.name}",
-        "icon": "https://raw.githubusercontent.com/mishmesh-network/net/main/.github/assets/mmn-mark.svg",
+        "icon": "https://raw.githubusercontent.com/mishmesh-network/net/main/.github/assets/mishmesh-mark.svg",
         "website": "https://mishmesh.network",
         "release_date": date.strftime("%Y-%m-%d"),
         "extract_size": extract_size,

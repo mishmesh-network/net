@@ -1,6 +1,6 @@
 name: Lab bench
 
-# Deploys the MMN OS release to the always-on Proxmox labs (docs/guides/test-environments.md)
+# Deploys the MishMesh OS release to the always-on Proxmox labs (docs/guides/test-environments.md)
 # and reports the smoke test and T0 unit tests here. Replaces the labs' hourly timer.
 # - after every successful Release workflow on main (most runs end "up to date");
 # - by hand (Actions -> Lab bench -> Run workflow), optionally with a tag and force.

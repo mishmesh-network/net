@@ -16,7 +16,7 @@ import { buildImage } from '../../web/js/image.js';
 import { isUf2 } from '../../web/js/flasher.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const tool = path.resolve(here, '../../tools/mmn_image.py');
+const tool = path.resolve(here, '../../tools/mm_image.py');
 
 test('sha256 matches node:crypto for many sizes and chunkings', () => {
   for (const n of [0, 1, 55, 56, 63, 64, 65, 119, 120, 1000, 100000]) {
@@ -46,7 +46,7 @@ test('JS slot == Python slot layout', () => {
   const slot = encodeSlot(p);
   assert.equal(slot.length, SLOT_SIZE);
   assert.deepEqual(decodeSlot(slot), p);
-  const dir = mkdtempSync(path.join(tmpdir(), 'mmn-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'mm-'));
   writeFileSync(path.join(dir, 'p.json'), JSON.stringify(p));
   execFileSync('python3', [tool, 'slot', path.join(dir, 'p.json'), path.join(dir, 'p.slot')]);
   const py = readFileSync(path.join(dir, 'p.slot'));
@@ -54,7 +54,7 @@ test('JS slot == Python slot layout', () => {
 });
 
 test('buildImage in the "browser" equals python split + original image', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'mmn-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'mm-'));
   const img = Buffer.alloc(6 * 1024 * 1024);
   img.writeUInt8(0x0c, 446 + 4);
   img.writeUInt32LE(8192, 446 + 8);

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Package model holds the MMN core vocabulary: capabilities a device reports,
+// Package model holds the MishMesh core vocabulary: capabilities a device reports,
 // the functions derived from them, and the element names used on the map.
 //
 // See docs/architecture/core-model.md. Element names (Spot, Box, Node,
@@ -30,7 +30,7 @@ const (
 // Function is what an element does. One device may perform several.
 type Function string
 
-// Functions of MMN elements.
+// Functions of MishMesh elements.
 const (
 	Client  Function = "client"
 	AP      Function = "ap"
@@ -42,7 +42,7 @@ const (
 // Element is the name of a part of the network.
 type Element string
 
-// Elements of MMN.
+// Elements of MishMesh.
 const (
 	ElementClient Element = "Client"
 	ElementSpot   Element = "Spot"

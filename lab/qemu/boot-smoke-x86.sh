@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Boot an x86-amd64 MMN OS image in QEMU, under BIOS (SeaBIOS) and UEFI (OVMF), and check it.
+# Boot an x86-amd64 MishMesh OS image in QEMU, under BIOS (SeaBIOS) and UEFI (OVMF), and check it.
 #
 # Usage: boot-smoke-x86.sh IMAGE(.img|.img.xz) [--firmware bios|uefi|both] [--slot PAYLOAD.json]
 #        [--timeout SECONDS] [--workdir DIR]
-#   --slot   write PAYLOAD into the provisioning slot (provisioning/tools/mmn_image.py), then check
+#   --slot   write PAYLOAD into the provisioning slot (provisioning/tools/mm_image.py), then check
 #            that the agent consumed and erased it and that the disk still boots afterwards
 #            (the slot at 1 MiB sits right before the moved BIOS boot partition)
 # Each firmware: boot -> GET /healthz == ok and /api/status JSON -> power off -> boot again -> /healthz.
@@ -60,7 +60,7 @@ for fw in bios uefi; do
   DISK="$WORKDIR/disk-$fw.img"
   case "$IMAGE" in *.xz) xz -dc "$IMAGE" > "$DISK" ;; *) cp --reflink=auto "$IMAGE" "$DISK" ;; esac
   if [ -n "$SLOT" ]; then
-    python3 "$HERE/../../provisioning/tools/mmn_image.py" slot "$SLOT" "$WORKDIR/slot.bin"
+    python3 "$HERE/../../provisioning/tools/mm_image.py" slot "$SLOT" "$WORKDIR/slot.bin"
     dd if="$WORKDIR/slot.bin" of="$DISK" bs=64K seek=16 conv=notrunc status=none
     slot_used "$DISK" || { log "slot not written"; exit 1; }
   fi

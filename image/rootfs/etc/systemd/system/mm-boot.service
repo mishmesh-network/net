@@ -3,11 +3,11 @@ Description=MishMesh Network: apply settings and provisioning
 Documentation=https://github.com/mishmesh-network/net/tree/main/image
 After=local-fs.target NetworkManager.service systemd-hostnamed.service
 Wants=NetworkManager.service
-Before=mmn-panel.service
+Before=mm-panel.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/mmn-agent boot
+ExecStart=/usr/bin/mm-agent boot
 RemainAfterExit=yes
 
 [Install]

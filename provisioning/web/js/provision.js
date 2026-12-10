@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Provisioning payload (schema provisioning/schema/provision.v1.json) and the
-// 64 KiB slot that carries it inside an MMN image. Runs in browsers and Node 20+.
+// 64 KiB slot that carries it inside a MishMesh image. Runs in browsers and Node 20+.
 
 export const SLOT_OFFSET = 1024 * 1024;
 export const SLOT_SIZE = 64 * 1024;

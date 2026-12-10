@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Publish "mm.local" for this node's current IPv4 address, so a user with one
+# node can always open http://mm.local. Every node is also reachable as
+# http://<hostname>.local (e.g. mm-k3vq.local). If two nodes publish
+# mm.local, Avahi keeps the first one and this service retries.
+set -eu
+while :; do
+	ip=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
+	if [ -n "$ip" ]; then
+		exec avahi-publish-address -R mm.local "$ip"
+	fi
+	sleep 5
+done

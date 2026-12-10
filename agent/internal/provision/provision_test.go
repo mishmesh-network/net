@@ -86,8 +86,8 @@ func TestSlotRoundTripAndClear(t *testing.T) {
 }
 
 func TestPythonSlotIsReadable(t *testing.T) {
-	// provisioning/tools/mmn_image.py writes the same layout; this fixture
-	// is produced by `mmn_image.py slot router.json router.slot` in CI.
+	// provisioning/tools/mm_image.py writes the same layout; this fixture
+	// is produced by `mm_image.py slot router.json router.slot` in CI.
 	b, err := os.ReadFile(filepath.Join(fixtures, "router.slot"))
 	if errors.Is(err, os.ErrNotExist) {
 		t.Skip("router.slot not generated")

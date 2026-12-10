@@ -19,7 +19,7 @@ What it shows:
 5. With the Anchor gone (island offline), names and HTTPS keep working.
 
 The ledger itself (Besu QBFT) comes in stage 3; here the validator seals are
-Ed25519 signatures made by mmnlab.mmroot.
+Ed25519 signatures made by mmlab.mmroot.
 """
 
 from __future__ import annotations
@@ -32,8 +32,8 @@ from pathlib import Path
 
 import pytest
 
-from mmnlab import lab, mmroot, wait_until
-from mmnlab.roles import Role
+from mmlab import lab, mmroot, wait_until
+from mmlab.roles import Role
 
 LAB = Path(__file__).resolve().parents[1]
 CURL = "curl --noproxy '*'"  # never through a proxy from the host environment
@@ -76,7 +76,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
         self.end_headers()
-        self.wfile.write(b"MMN shop")
+        self.wfile.write(b"MishMesh shop")
 s = S(("{addr}", 443), H)
 c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 c.load_cert_chain("{chain}", "{key}")
@@ -94,7 +94,7 @@ def names_lab_ready() -> None:
         missing.append("IPv6 in the kernel")
     if missing:
         msg = "scenario 8 needs: " + ", ".join(missing)
-        if os.environ.get("MMNLAB_REQUIRE") == "1":
+        if os.environ.get("MMLAB_REQUIRE") == "1":
             pytest.fail(msg)
         pytest.skip(msg)
 
@@ -206,7 +206,7 @@ def test_names_and_certificates_in_an_island(names_lab_ready: None, tmp_path: Pa
             )
             return r.stdout + r.stderr
 
-        wait_until("https shop", lambda: "MMN shop" in fetch(), timeout=20)
+        wait_until("https shop", lambda: "MishMesh shop" in fetch(), timeout=20)
 
         # -- bad exports are refused, old data stays -------------------------------
         bad = tmp_path / "bad"
@@ -243,4 +243,4 @@ def test_names_and_certificates_in_an_island(names_lab_ready: None, tmp_path: Pa
         lb.remove(anchor)
         assert box.sh(f"{CURL} -sf --max-time 3 {export_url}", check=False).returncode != 0
         assert dig("shop.krk.mm.internal") == SHOP
-        assert "MMN shop" in fetch()
+        assert "MishMesh shop" in fetch()

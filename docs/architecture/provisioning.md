@@ -5,13 +5,13 @@ Role names follow the current working set (client, AP, manager, island, bridge);
 
 ## Goal
 
-A tester with **any router** and a Raspberry Pi should go from "nothing" to a working MMN Box with as few steps as possible:
+A tester with **any router** and a Raspberry Pi should go from "nothing" to a working MishMesh Box with as few steps as possible:
 
 1. Open the flasher page, type the router address, user and password.
 2. Download a personal image (or write a settings file onto a card).
 3. Flash the card with Raspberry Pi Imager, plug the Box into the router with a cable, power on.
 
-The Box logs in to the router, turns it into an MMN access point and **changes the router admin password to a random one** that it keeps encrypted on the device.
+The Box logs in to the router, turns it into a MishMesh access point and **changes the router admin password to a random one** that it keeps encrypted on the device.
 
 ## Key decision: the router password never reaches our servers
 
@@ -27,7 +27,7 @@ The founder's proposal was: the user types router credentials on our website, th
 
 ### How a personal image is built without recompression
 
-Every MMN image reserves a **64 KiB provisioning slot at byte offset 1 MiB**, in the gap before the first partition (the Raspberry Pi image starts partition 1 at 8 MiB). The release pipeline publishes the image in three parts:
+Every MishMesh image reserves a **64 KiB provisioning slot at byte offset 1 MiB**, in the gap before the first partition (the Raspberry Pi image starts partition 1 at 8 MiB). The release pipeline publishes the image in three parts:
 
 ```text
 <name>.head.img.gz   bytes 0 .. 1 MiB            (gzip)
@@ -43,7 +43,7 @@ personal.img.gz = head.img.gz + gzip(slot with payload) + tail.img.gz
 
 It streams the parts straight to disk (File System Access API in Chromium, a Blob elsewhere) and checks the SHA-256 of each part on the fly. CPU cost: compressing 64 KiB. This is verified in CI by `provisioning/tests` (including libarchive) and `provisioning/worker/test`.
 
-Slot format: magic `MMNPROV1`, u32 little-endian length, UTF-8 JSON ([schema `provision.v1.json`](https://github.com/mishmesh-network/net/blob/main/provisioning/schema/provision.v1.json)), zero padding. The same JSON can instead be copied to `/boot/firmware/mmn/provision.json`. On first boot `mmn-agent` reads the slot, then the file ([`agent/internal/provision`](https://github.com/mishmesh-network/net/tree/main/agent/internal/provision)), applies the settings and erases both.
+Slot format: magic `MMNPROV1`, u32 little-endian length, UTF-8 JSON ([schema `provision.v1.json`](https://github.com/mishmesh-network/net/blob/main/provisioning/schema/provision.v1.json)), zero padding. The same JSON can instead be copied to `/boot/firmware/mm/provision.json`. On first boot `mm-agent` reads the slot, then the file ([`agent/internal/provision`](https://github.com/mishmesh-network/net/tree/main/agent/internal/provision)), applies the settings and erases both.
 
 ## Delivery modes
 
@@ -52,10 +52,10 @@ Slot format: magic `MMNPROV1`, u32 little-endian length, UTF-8 JSON ([schema `pr
 | **A. Personal image** (default) | "Download my image", flash with Imager or Etcher | Any modern browser | Only in the downloaded file until first boot |
 | **B. Settings onto a flashed card** | Flash the generic image, then "Write settings to a flashed SD card" (or copy `provision.json` by hand) | Chrome, Edge or Opera for the direct write; any browser for the file | Same as A |
 | **C. 1-hour link** | "Create a link", open it on another device (or send it to a helper), then A or B | Any browser; our drop API | Server stores only AES-256-GCM ciphertext; the key is in the URL fragment, which browsers never send to the server |
-| **D. Local panel** | Generic image, Box on the router by cable, open `http://mmn-setup.local` from a computer in the same network, type the router login there | No internet | Only on the local network |
+| **D. Local panel** | Generic image, Box on the router by cable, open `http://mm-setup.local` from a computer in the same network, type the router login there | No internet | Only on the local network |
 | **E. Remote panel over ZeroTier** | Generic image with a ZeroTier network id (from the page), Box joins, an operator types the router login remotely | Internet at the Box; a ZeroTier controller | The controller operator can reach every Box in that network; opt-in only |
 
-Modes D and E are implemented in the Box image (`mmn-agent boot` and the local panel); the flasher page only writes their settings (`mode`, `zerotier_network`, `panel.password_hash`).
+Modes D and E are implemented in the Box image (`mm-agent boot` and the local panel); the flasher page only writes their settings (`mode`, `zerotier_network`, `panel.password_hash`).
 
 ## Binding to one router
 
@@ -80,7 +80,7 @@ The payload is not encrypted inside the image: a key stored in the same image, o
 | Threat | Mitigation |
 |---|---|
 | Our server or CDN is compromised and serves malicious JS that exfiltrates passwords | CSP `connect-src 'self'`, no third-party scripts (esptool-js is vendored), no build step so the served files can be compared with the repository; long term: signed releases of the page |
-| Tampered image parts | SHA-256 per part from `parts.json`, checked while streaming; `parts.json` will be signed with the MMN release key (with the image pipeline) |
+| Tampered image parts | SHA-256 per part from `parts.json`, checked while streaming; `parts.json` will be signed with the MishMesh release key (with the image pipeline) |
 | Lost or shared SD card before first boot | Expiry, MAC binding, then rotation; tell the user to flash right away |
 | Someone else's Box on my router | Needs the router password, which only the owner has |
 | Link sent over an insecure channel | Page warns; one-time use; 1 h default TTL |
@@ -94,12 +94,12 @@ The payload is not encrypted inside the image: a key stored in the same image, o
 
 ## Scenarios
 
-How a person can join MMN, from simplest to most advanced. "Image" means the MMN OS image for a Raspberry Pi class computer (Box).
+How a person can join MishMesh, from simplest to most advanced. "Image" means the MishMesh OS image for a Raspberry Pi class computer (Box).
 
 | # | Hardware | Role(s) | Setup path | Internet needed | Status |
 |---|---|---|---|---|---|
 | 1 | Any stock router + Raspberry Pi by Ethernet | AP (router), Box drives it | Mode A or B with router login | Only to download | Prototype |
-| 2 | Stock router + Pi, user prefers not to type the password on a website | AP | Mode D: local panel `mmn-setup.local` | No | Image work |
+| 2 | Stock router + Pi, user prefers not to type the password on a website | AP | Mode D: local panel `mm-setup.local` | No | Image work |
 | 3 | Pi far away, helper configures | AP | Mode E (ZeroTier) or mode C link | Yes | Image work / prototype |
 | 4 | Pi with one WiFi card that supports AP and mesh (e.g. MT7612U) | AP + manager | Mode A/B, no router section (mode `lan`) | Only to download | Planned |
 | 5 | Pi with two or more radios or Ethernet ports | Bridge between islands | Mode A/B, roles `bridge` | No | Planned |

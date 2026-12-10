@@ -11,7 +11,7 @@ export async function createDrop(payload, { ttl = 3600, api = '/api/drop', fetch
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const pt = new TextEncoder().encode(JSON.stringify(payload));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('mmn-drop-v1') }, key, pt));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('mm-drop-v1') }, key, pt));
   const r = await fetchImpl(api, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -38,7 +38,7 @@ export async function openDrop({ id, key }, { api = '/api/drop', fetchImpl = fet
   let pt;
   try {
     pt = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: fromB64url(body.iv), additionalData: new TextEncoder().encode('mmn-drop-v1') },
+      { name: 'AES-GCM', iv: fromB64url(body.iv), additionalData: new TextEncoder().encode('mm-drop-v1') },
       k,
       fromB64url(body.ct),
     );
