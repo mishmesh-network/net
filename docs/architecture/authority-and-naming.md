@@ -339,14 +339,14 @@ Recommendation: keep **Anchor** unless the brand work suggests otherwise.
 | 1 | One owner per device | answered: yes, with ownership transfer |
 | 2 | Registration as a separate permission | **decided 2026-12-11: yes** |
 | 3 | Own key for a client | **decided 2026-12-11: yes** |
-| 4 | One flat name per person + subdomains | 2026-12-11: start with 1, earn more automatically up to 5 (recommended, see below) |
+| 4 | One flat name per person + subdomains | **decided 2026-12-11: 1 own name, more earned automatically up to 5** |
 | 5 | Two Wi-Fi cards as standard | answered: no; second link only for manager or bridge |
 | 6 | Maximum guest Boxes per Spot | **decided 2026-12-11: 3** |
 | 7 | Who approves the first delegation of an island | **decided 2026-12-11: the nearest Anchor** |
 | 8 | Priority for ICANN domain owners | answered: yes, after DNS proof from several places |
-| 9 | Mirror required for imported domains | 2026-12-11: founder leans no; recommended: not required |
-| 10 | First council | 2026-12-11: automation-first design recommended, see below |
-| 11 | Technical code format | 2026-12-11: recommended `009yka`, words only for reading aloud |
+| 9 | Mirror required for imported domains | **decided 2026-12-11: not required** |
+| 10 | First council | **decided 2026-12-11: automation-first design below; names of the 4 Anchor operators still open** |
+| 11 | Technical code format | **decided 2026-12-11: `009yka`; words only for reading aloud** |
 | 12 | `mm.internal` or another ending | **decided 2026-12-10: `*.mm.internal`** |
 
 ## Founder's follow-up, 2026-12-10: our own top-level name and fake Spots
@@ -428,7 +428,7 @@ Anyone can broadcast any network name, so the SSID alone proves nothing. Hiding 
 
 ## Founder's answers, 2026-12-11
 
-Decided: **2** registration is a separate node permission; **3** every participant holds their own key; **6** at most **3** guest Boxes per Spot; **7** the first delegation of an island is approved by the **nearest Anchor**. Questions 4, 9, 10 and 11 asked for a recommendation; they follow.
+Decided (all recommendations below accepted by the founder on 2026-12-11): **2** registration is a separate node permission; **3** every participant holds their own key; **6** at most **3** guest Boxes per Spot; **7** the first delegation of an island is approved by the **nearest Anchor**. Questions 4, 9, 10 and 11 asked for a recommendation; they follow.
 
 ### Node identity: the long unique identifier
 
