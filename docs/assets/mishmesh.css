@@ -1,2 +1,27 @@
 :root { --md-primary-fg-color: #0B1F33; --md-accent-fg-color: #0FA3A3; }
 [data-md-color-scheme="slate"] { --md-primary-fg-color: #0B1F33; --md-default-bg-color: #0a1724; }
+
+/* MishMesh Network site bar (overrides/main.html): logo + links to the project website. */
+.mm-sitebar { background: #07131f; color: #dbe5ee; font-size: .7rem; border-bottom: 1px solid rgba(148, 178, 204, .18); }
+.mm-sitebar__inner { display: flex; align-items: center; gap: 1rem; height: 2.4rem; padding: 0 .8rem; }
+.mm-sitebar a { color: inherit; text-decoration: none; }
+.mm-sitebar a:focus-visible { outline: 2px solid #5fd0cf; outline-offset: 2px; border-radius: 6px; }
+.mm-sitebar__brand { display: inline-flex; align-items: center; gap: .5rem; padding: .2rem .4rem; margin-left: -.4rem; border-radius: .4rem; }
+.mm-sitebar__brand:hover { background: rgba(148, 178, 204, .1); }
+.mm-sitebar__brand img { display: block; width: 1.3rem; height: 1.3rem; }
+.mm-sitebar__name { font-weight: 700; font-size: .8rem; color: #f1f5f9; white-space: nowrap; letter-spacing: -.01em; }
+.mm-sitebar__name span { color: #5fd0cf; }
+.mm-sitebar__links { display: flex; gap: .2rem; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.mm-sitebar__links a { display: block; padding: .3rem .6rem; border-radius: 999px; color: #8ea3b7; white-space: nowrap; }
+.mm-sitebar__links a:hover { color: #f1f5f9; background: rgba(148, 178, 204, .1); }
+.mm-sitebar__links a[aria-current] { color: #f1f5f9; background: rgba(15, 163, 163, .22); }
+.mm-sitebar__home a { color: #f1f5f9; border: 1px solid rgba(148, 178, 204, .28); }
+.mm-sitebar__home a::before { content: "← "; }
+@media screen and (max-width: 44.9375em) {
+  .mm-sitebar__wide { display: none; }
+}
+@media screen and (max-width: 22em) {
+  .mm-sitebar__name { display: none; }
+}
+/* Header logo: the navy tile version stays visible on the navy header in both schemes. */
+.md-header__button.md-logo img { height: 1.6rem; border-radius: .3rem; }
