@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from [Conventional Commits](https://www.conventionalcommits.org) by release-please.
 
+## [0.0.5](https://github.com/mishmesh-network/net/compare/v0.0.4...v0.0.5) (2026-12-10)
+
+
+### Features
+
+* **ci:** runner watchdog alarms on jobs stuck waiting for a runner and heals lab runners ([9b9a336](https://github.com/mishmesh-network/net/commit/9b9a33667369ee15e7d24c5e52f4bcadb48d60e9))
+* **ci:** runner watchdog for jobs stuck waiting for a runner ([a0676cd](https://github.com/mishmesh-network/net/commit/a0676cd51caf1c56d95067cb61dbac1ceb8ca30a))
+* **image:** MM OS for more platforms (generic arm64, Orange Pi, Banana Pi, Luckfox) ([de0c755](https://github.com/mishmesh-network/net/commit/de0c75579afc0b8b0453a19c6da800ce61e7b4c1))
+* **image:** MM OS for more platforms (generic arm64, Orange Pi, Banana Pi, Luckfox) ([1dd6089](https://github.com/mishmesh-network/net/commit/1dd60894b9649b07dfb9916f588bcb7e7fd30af2))
+
+
+### Bug Fixes
+
+* **lab:** arm64 boot smoke does not need the x86 OVMF firmware ([a7b2ce2](https://github.com/mishmesh-network/net/commit/a7b2ce27cd778eff1112027b1a84c81f18c3c3e2))
+* **lab:** boot the arm64 VM without the iPXE option ROM ([edeb610](https://github.com/mishmesh-network/net/commit/edeb61035d6bb54a96fd21a645e94c8536730961))
+
 ## [0.0.4](https://github.com/mishmesh-network/net/compare/v0.0.3...v0.0.4) (2026-12-10)
 
 
