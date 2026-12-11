@@ -1,0 +1,25 @@
+{#- SPDX-FileCopyrightText: 2026 MishMesh Network contributors
+    SPDX-License-Identifier: CC-BY-SA-4.0 -#}
+{#- MishMesh Network site bar above the Material header: logo and links back to the project
+    website and its other sites. Shared pattern with mishmesh.network (see website
+    docs/NAVIGATION.md). Keep the order: Website, Docs, Map, How it connects. -#}
+{% extends "base.html" %}
+
+{% block header %}
+  <nav class="mm-sitebar" aria-label="MishMesh Network">
+    <div class="mm-sitebar__inner md-grid">
+      <a class="mm-sitebar__brand" href="https://mishmesh.network/" title="MishMesh Network: project website">
+        <img src="{{ 'assets/mishmesh-logo.svg' | url }}" alt="" width="26" height="26">
+        <span class="mm-sitebar__name">Mish<span>Mesh</span> Network</span>
+      </a>
+      <ul class="mm-sitebar__links">
+        <li class="mm-sitebar__home"><a href="https://mishmesh.network/">Website</a></li>
+        <li><a href="{{ nav.homepage.url | url }}" aria-current="true">Docs</a></li>
+        <li class="mm-sitebar__wide"><a href="https://map.mishmesh.network/">Map</a></li>
+        <li class="mm-sitebar__wide"><a href="https://mishmesh.network/connect/">How it connects</a></li>
+        <li class="mm-sitebar__wide"><a href="https://discord.gg/HUt8JbKnfG" rel="noopener">Discord</a></li>
+      </ul>
+    </div>
+  </nav>
+  {{ super() }}
+{% endblock %}
