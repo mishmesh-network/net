@@ -337,16 +337,16 @@ Recommendation: keep **Anchor** unless the brand work suggests otherwise.
 | # | Question | Status |
 |---|---|---|
 | 1 | One owner per device | answered: yes, with ownership transfer |
-| 2 | Registration as a separate permission | partly: registration rights are earned by running nodes and activity; confirm it is a separate permission |
-| 3 | Own key for a client | partly: names must be transferable between identities, which needs own keys; confirm |
-| 4 | One flat name per person + subdomains | partly: technical code + unlimited prefixes for all, unique own name earned; how many own names per participant? |
+| 2 | Registration as a separate permission | **decided 2026-12-11: yes** |
+| 3 | Own key for a client | **decided 2026-12-11: yes** |
+| 4 | One flat name per person + subdomains | 2026-12-11: start with 1, earn more automatically up to 5 (recommended, see below) |
 | 5 | Two Wi-Fi cards as standard | answered: no; second link only for manager or bridge |
-| 6 | Maximum guest Boxes per Spot | open |
-| 7 | Who approves the first delegation of an island | open (meaning of delegation explained above) |
+| 6 | Maximum guest Boxes per Spot | **decided 2026-12-11: 3** |
+| 7 | Who approves the first delegation of an island | **decided 2026-12-11: the nearest Anchor** |
 | 8 | Priority for ICANN domain owners | answered: yes, after DNS proof from several places |
-| 9 | Mirror required for imported domains | open |
-| 10 | First council | open |
-| 11 | Technical code format | partly: 3 digits + 3 letters or word codes proposed; to be chosen |
+| 9 | Mirror required for imported domains | 2026-12-11: founder leans no; recommended: not required |
+| 10 | First council | 2026-12-11: automation-first design recommended, see below |
+| 11 | Technical code format | 2026-12-11: recommended `009yka`, words only for reading aloud |
 | 12 | `mm.internal` or another ending | **decided 2026-12-10: `*.mm.internal`** |
 
 ## Founder's follow-up, 2026-12-10: our own top-level name and fake Spots
@@ -425,6 +425,99 @@ Anyone can broadcast any network name, so the SSID alone proves nothing. Hiding 
 | People | the MishMesh app shows the verified node name and a green mark; the welcome page never asks for passwords | phishing through a fake welcome page | built in |
 
 **Proposal:** offer three levels at the same time. Level 0, any phone without the app: an open network with OWE and a welcome page, plus TLS everywhere above it. Level 1: SAE-PK with a password printed on the Spot sticker, where devices support it. Level 2, recommended: the MishMesh app installs a Passpoint/EAP-TLS profile, so phones join only real Spots, as with eduroam. Box-to-Box links are always key-authenticated.
+
+## Founder's answers, 2026-12-11
+
+Decided: **2** registration is a separate node permission; **3** every participant holds their own key; **6** at most **3** guest Boxes per Spot; **7** the first delegation of an island is approved by the **nearest Anchor**. Questions 4, 9, 10 and 11 asked for a recommendation; they follow.
+
+### Node identity: the long unique identifier
+
+Yes, every node has a long, unique, permanent identifier, and every participant has one too. It is **not** a hardware hash. It is the node's public key:
+
+| Layer | What it is | Example | Where it is described |
+|---|---|---|---|
+| Node key | Ed25519 key pair created on first boot; the private half never leaves the device (TPM, ATECC608B or Android Keystore where available) | 32 bytes | RFC 0003, "Self-certifying first" |
+| Node ID | the public key written out in full (base32, 52 characters); this is the long unique identifier | `ftjjrj7g...` | RFC 0003, ledger record `node` |
+| Yggdrasil address | IPv6 address derived from the same key | `200:...` | RFC 0003, addresses |
+| Technical code | a short form of the hash of the same key, extended automatically on a clash | `009yka` | this document, "Technical codes" |
+| Person key | the participant's own key in the app or on a hardware key (answer 3); owns names and nodes | 32 bytes | this document, "Authority" |
+
+Hardware identity (TPM endorsement key, Android Key Attestation) is used only as **proof** that a device is real and unique (see "Device identity"), not as the identifier, because hardware IDs leak privacy, change when hardware is replaced, and cannot be moved to a new device. A key can be moved, so a node and its names survive a hardware swap.
+
+### 4. Own names: start with 1, earn more
+
+Recommendation: everyone starts with **1** unique own name; more slots are **earned automatically** from what the ledger can already measure, up to a cap.
+
+| Earned by (measured automatically) | Extra slots |
+|---|---|
+| A node of yours forwarding traffic for 90 days (liveness attestations from neighbours) | +1 |
+| Each further node of yours, live for 90 days, in a different place (other hexagon) | +1 |
+| Running an Anchor or an island's registrar for 180 days | +2 |
+| Vouching for new nodes that stay live for 90 days (5 such nodes) | +1 |
+| **Cap per participant** | **5** |
+
+Slots shrink the same way: when nodes stop forwarding, the extra names freeze and later expire (liveness rule of 2026-12-09); the first name is kept longest. Technical names (`alice.009yka.mm.internal`) and subdomains of your own names stay unlimited. The rule lives in the `MMRegistrar` contract, so nobody has to approve it by hand. Precedent: Stack Overflow privileges by reputation; ENS has no limit but charges per name, which we do not want.
+
+### 9. Mirror for imported internet domains: not required
+
+Recommendation: **not required**. To import `shop.example.com` the owner needs the DNS proof from several places and one live node. A mirror (the service running inside MishMesh) is optional and shown as a badge. Without one, the Box answers the name with a short local page: "this site is on the internet and is not available inside MishMesh; owner: ...". Users are not confused, and owners are not forced to host anything.
+
+### 10. The council: how others do it, and how to automate it
+
+| Project | Who decides | Emergency power |
+|---|---|---|
+| Tor | 9 directory authorities run by trusted people; the network consensus is computed by an algorithm every hour | operators can drop bad relays by vote |
+| ENS (names on Ethereum) | token holders vote (DAO); rules run in contracts | Security Council 4 of 8 that can only cancel a proposal, with an end date |
+| Arbitrum | DAO votes, contract upgrades with a delay | Security Council 12 members, 9 of 12 can act at once; half elected every 6 months |
+| Handshake, Namecoin | nobody: only code and miners | none; changes need a fork |
+| dn42 | registry maintainers merge Git pull requests by written rules | maintainers |
+| Freifunk | each local community and its association | local |
+| Debian | elected leader + Technical Committee under a written constitution | committee overrides by 2/3 or 3/1 votes |
+
+Lesson: the networks that work keep **day-to-day decisions in code** and give people only a small, slow and visible role; a council with unlimited power is a single point of failure, and a network with no council cannot react to an attack.
+
+**What runs automatically (contracts and Box software, no people):**
+
+- name registration, quotas and earned slots (answer 4), clash rule, expiry by liveness, transfers;
+- import of internet domains after the multi-place DNS proof;
+- island delegation approved by the nearest Anchor (answer 7) and checked by the contract;
+- reputation and vouching limits; penalties when vouched nodes turn out fake;
+- issuing certificates by island CAs within name constraints;
+- validator health: a validator that misses blocks is flagged automatically.
+
+**What the council does (only these, all on the ledger, all public):**
+
+| Power | Limit |
+|---|---|
+| Emergency freeze of a name, registrar or island CA (attack, stolen key, illegal content order) | 3 of 5 signatures; expires by itself after 14 days unless confirmed by the normal procedure |
+| Rule changes (quotas, cap, reserved list) | 3 of 5, then a public 14-day delay before it takes effect; any 3 Anchors can object and push it to a vote of node operators |
+| Adding or removing validators | proposal by the council, executed by QBFT vote of the validators |
+| Brand and name disputes | written procedure (complaint, evidence, decision, appeal) |
+| Root CA ceremonies | k of n keys held by different people, in public |
+
+The council cannot configure anyone's device, cannot take a name outside the dispute procedure, and cannot act secretly.
+
+**Composition:** start with **5**: the founder plus 4 operators of the first Anchors in different places. After the first year, 2 seats are elected each year by node operators (one vote per participant with a live node, so no one buys votes), 2-year terms. The founder's seat becomes elected after 2 years (sunset clause, as ENS did with its Security Council). If the council cannot reach quorum for 30 days, a caretaker rule lets the Anchors fill seats (lesson from AFRINIC).
+
+### 11. Technical code format and the word list
+
+Recommendation: keep **3 digits + 3 letters** (`009yka`) as the one technical code. Words are only an optional way to **read the same code aloud** in the app, not a second code.
+
+| | `009yka` (digits + letters) | `bluepanda009` (words + digits) |
+|---|---|---|
+| Combinations | 1,000 × 26³ ≈ 17.6 million, extended on a clash | 2,048 × 2,048 × 1,000 ≈ 4.2 billion |
+| Length on LoRa and in a name | 6 characters | 10 to 16 characters |
+| Language | neutral | English words; Polish, Ukrainian and Russian users must spell them |
+| Needs a dictionary | no | yes, frozen forever, because codes are derived from it |
+| Risk of rude or brand-like combinations | low; a simple filter removes the few bad three-letter groups | real ("deadbaby", brand names); must be filtered |
+
+**If words are used**, the list:
+
+- lives in the specification, `spec/naming/wordlist-v1.txt` (Apache-2.0), with its SHA-256 recorded on the ledger and built into every Box image; once published it never changes (a new version gets a new name and old codes keep the old list);
+- has 2,048 words (11 bits each, as BIP-39);
+- criteria: 3 to 7 letters, ASCII only, the first 4 letters unique, no homophones or near-duplicates, no rude words in English, Polish, Ukrainian or Russian, no brand names or trademarks, no numbers or names of people, easy to spell for non-native speakers; start from a public list (EFF short word list, BIP-39 English) and filter it.
+
+In the app, `009yka` can be shown as "zero zero nine yankee kilo alpha" (NATO alphabet), which needs no new list at all.
 
 ## Open questions for the founder
 
