@@ -13,7 +13,7 @@ Element names confirmed by the founder on 2026-12-04. The words client, ap, mana
 | **Bridge** | Link between islands: WireGuard over internet, 5 GHz PtP, LoRa via Reticulum |
 | **Island** | Area with one batman-adv mesh (building, estate, village); works fully offline |
 | **Region** | Islands joined over Yggdrasil |
-| **Phone Gate / Spot / Box** | An unused smartphone as a radio controller, a local hotspot or a Box replacement; see [old phones](../guides/old-phones.md) |
+| **Phone Gate / Spot / Box** | An unused smartphone as a radio controller, a local hotspot or a Box replacement; see [any unused phone](../guides/old-phones.md) |
 | **Core** | MishMesh registry, map and update signing (mishmesh.network + copies on Anchors); the network works without it |
 
 ```mermaid

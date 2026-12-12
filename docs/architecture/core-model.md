@@ -46,7 +46,7 @@ Rules (kept as invariants in code):
 - A Box with two or more link-capable interfaces may perform the bridge function.
 - Every node has exactly one Box. A Box may control several Spots.
 
-Attributes that are not elements: *leaf* (a node that serves clients but does not forward mesh traffic, used in dense areas), *portable* (phone or battery node). Unused phones appear as Phone Gate, Phone Spot and Phone Box ([old phones](../guides/old-phones.md)).
+Attributes that are not elements: *leaf* (a node that serves clients but does not forward mesh traffic, used in dense areas), *portable* (phone or battery node). Unused phones appear as Phone Gate, Phone Spot and Phone Box ([any unused phone](../guides/old-phones.md)).
 
 ## 2. Capabilities decide functions
 

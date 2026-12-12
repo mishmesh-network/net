@@ -1,6 +1,6 @@
 site_name: MishMesh Network documentation
 site_url: https://docs.mishmesh.network/
-site_description: Open community mesh network from unused WiFi routers.
+site_description: A private, people-owned mesh network from unused WiFi routers. No company in control, no tracking, free to use.
 repo_url: https://github.com/mishmesh-network/net
 repo_name: mishmesh-network/net
 edit_uri: edit/main/docs/
@@ -52,7 +52,7 @@ nav:
       - Hardware: guides/hardware.md
       - Hardware platforms for MM OS: guides/platforms.md
       - Router drivers: guides/router-drivers.md
-      - Old phones: guides/old-phones.md
+      - Any unused phone: guides/old-phones.md
       - Testing and emulators: guides/testing.md
       - Test environments (Proxmox): guides/test-environments.md
       - Release checklist: guides/releasing.md
@@ -64,6 +64,7 @@ nav:
   - Community:
       - Translations: community/translations.md
       - Brand: community/brand.md
+      - How we describe MishMesh: community/messaging.md
   - Related projects: related-projects.md
   - FAQ: faq.md
   - Glossary: glossary.md

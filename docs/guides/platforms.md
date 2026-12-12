@@ -1,6 +1,6 @@
 # Hardware platforms for MM OS
 
-**MM OS** (MishMesh OS in running text, files `mm-os-*`) is the system. A **Box** is the device that runs it next to a router, whatever the hardware: a Raspberry Pi, an old laptop, a thin client, a cheap single-board computer (SBC) or a virtual machine. This page says which hardware can be a Box, which roles it can take, and how far each MM OS image is tested.
+**MM OS** (MishMesh OS in running text, files `mm-os-*`) is the system. A **Box** is the device that runs it next to a router, whatever the hardware: a Raspberry Pi, any spare laptop, a thin client, a cheap single-board computer (SBC) or a virtual machine. This page says which hardware can be a Box, which roles it can take, and how far each MM OS image is tested.
 
 ## Status of the images
 
@@ -18,7 +18,7 @@ A board moves from untested to tested after a successful run on real hardware is
 | Board file | Hardware | Arch | Base | Status | Boot test |
 |---|---|---|---|---|---|
 | `rpi-arm64` | Raspberry Pi 3, 4, 5, Zero 2 W, CM3/4/5 | arm64 | Raspberry Pi OS Lite (trixie) | tested | QEMU raspi3b |
-| `x86-amd64` | any 64-bit PC: desktop, old laptop, thin client, mini PC; Proxmox, QEMU/KVM, VirtualBox, VMware, Hyper-V | amd64 | Debian 13 generic cloud | tested | QEMU q35, BIOS and UEFI |
+| `x86-amd64` | any 64-bit PC: desktop, any spare laptop, thin client, mini PC; Proxmox, QEMU/KVM, VirtualBox, VMware, Hyper-V | amd64 | Debian 13 generic cloud | tested | QEMU q35, BIOS and UEFI |
 | `generic-arm64` | 64-bit ARM with UEFI: QEMU virt, Proxmox/UTM/Parallels on ARM, arm64 servers, boards with EDK2 or U-Boot EFI | arm64 | Debian 13 generic cloud (arm64) | tested | QEMU virt, UEFI (AAVMF) |
 | `orangepi-zero3` | Orange Pi Zero 3 (Allwinner H618, 1 to 4 GB) | arm64 | Armbian community build, trixie | untested | none (chroot checks) |
 | `orangepi-zero2w` | Orange Pi Zero 2W (H618, 1 to 4 GB, no Ethernet on the board) | arm64 | Armbian community build, trixie | untested | none (chroot checks) |
@@ -41,7 +41,7 @@ Roles are described in [node roles](../architecture/node-roles.md); functions (`
 | Hardware | Typical price (2026, used or new) | Box (manager next to a Spot) | Own WiFi AP / mesh (ap, 802.11s) | Anchor / Gate (several radios, LoRa, many clients) | Notes |
 |---|---|---|---|---|---|
 | Old PC or mini PC (x86-64, 2 GB+) | 0 to 60 USD | yes | with a USB adapter on mt76 (MT7612U, MT7921AU) | yes, best value for an Anchor | 10 to 30 W; pick fanless or low-power models |
-| Old laptop (x86-64, 2010 or newer) | 0 | yes | built-in Intel WiFi rarely does 802.11s; Atheros ath9k/ath10k does; or a USB adapter | yes | the battery works as a UPS; close the lid and set "lid switch ignore" |
+| Any spare laptop (x86-64, 2010 or newer) | 0 | yes | built-in Intel WiFi rarely does 802.11s; Atheros ath9k/ath10k does; or a USB adapter | yes | the battery works as a UPS; close the lid and set "lid switch ignore" |
 | Thin client: Dell Wyse 3040 (Atom x5-Z8350, 2 GB, 8/16 GB eMMC) | 15 to 30 USD | yes | USB adapter only | light Gate | about 3 W, UEFI 64-bit; write the image to a USB stick or the eMMC |
 | Thin client: Dell Wyse 5070, HP t620/t630/t640, Fujitsu Futro S740 | 20 to 60 USD | yes | USB or M.2/mini-PCIe card (ath10k, mt7921) | yes | M.2 SATA, 4 to 8 GB RAM; the best low-power Anchor |
 | 32-bit only PCs (Wyse Cx0, Atom N2xx, Pentium 4) | 0 | no | | | Debian 13 has no 32-bit PC installer or kernel; not supported |
@@ -54,7 +54,7 @@ Roles are described in [node roles](../architecture/node-roles.md); functions (`
 | Luckfox Pico / Pico Mini (64 MB) | 7 to 10 USD | no | | | too little memory for Debian; could only run a future MM agent on Buildroot |
 | Other SBCs with Armbian or DietPi (Radxa, NanoPi, Rock, Orange Pi 3/5, Banana Pi M5) | 20 to 120 USD | yes, as a new board file | depends on the WiFi chip | yes (RK3566/RK3588) | add `image/boards/<board>.env` with `BOARD_HOOK=armbian` |
 | OpenWrt router or travel router (GL.iNet MT3000, BPI-R3/R4) | 25 to 120 USD | Box Lite / native node (OpenWrt feed, not MM OS) | yes | yes (BPI-R4) | see [openwrt-feed](https://github.com/mishmesh-network/net/tree/main/openwrt-feed) |
-| Old Android phone | 0 | Phone Box leaf | Phone Spot | Phone Gate | see [old phones](old-phones.md) |
+| Any unused Android phone | 0 | Phone Box leaf | Phone Spot | Phone Gate | see [any unused phone](old-phones.md) |
 
 Rule of thumb: a Box needs a 64-bit (or ARMv7) CPU, **512 MB RAM** (1 GB recommended), 4 GB of storage, and Ethernet or a WiFi chip that the kernel supports in AP mode. Mesh (802.11s) needs an mt76, ath9k, ath10k or ath11k chip; most Realtek and Broadcom chips cannot do it.
 

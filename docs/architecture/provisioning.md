@@ -104,7 +104,7 @@ How a person can join MishMesh, from simplest to most advanced. "Image" means th
 | 4 | Pi with one WiFi card that supports AP and mesh (e.g. MT7612U) | AP + manager | Mode A/B, no router section (mode `lan`) | Only to download | Planned |
 | 5 | Pi with two or more radios or Ethernet ports | Bridge between islands | Mode A/B, roles `bridge` | No | Planned |
 | 6 | Pi + Bluetooth + MeshCore or Meshtastic LoRa board | Gateway (radio to IP) | Flash the LoRa board on the "LoRa" tab, then mode A/B with role `gateway` | No | Flasher prototype |
-| 7 | Old Android phone | Manager of a LoRa device, or hotspot AP | Phone app (see [old phones](../guides/old-phones.md)) | No | Planned |
+| 7 | Any unused Android phone | Manager of a LoRa device, or hotspot AP | Phone app (see [any unused phone](../guides/old-phones.md)) | No | Planned |
 | 8 | Router that runs OpenWrt | Native node (no Box) | OpenWrt package feed; router firmware is not flashed from the browser | Only to download | Planned |
 | 9 | Pi Zero 2 W or Compute Module without a card reader | Box | USB boot (rpiboot) from a desktop tool; see [web flashing research](../research/web-flashing.md) | Only to download | Research |
 | 10 | Lab / CI | Any | Emulated Box (QEMU) boots the image with a test payload | No | CI work |
