@@ -10,7 +10,7 @@ Indicative prices, 2026.
 | Identity | ATECC608B module (I²C) or TPM 2.0 | 3 to 10 USD |
 | Anchor | Box Pro + outdoor 5 GHz (NanoStation, MikroTik SXT, TP-Link CPE) + RNode LoRa (LilyGO T-Beam, Heltec V3/V4) | 200 to 500 USD |
 | 5 to 15 km bridge | pair of 5 GHz directional antennas (LiteBeam, MikroTik LHG, CPE610) | 100 to 300 USD per pair |
-| Phone (Gate, Spot, Box leaf) | an unused Android smartphone, 2017 or newer; see [old phones](old-phones.md) | 0 |
+| Phone (Gate, Spot, Box leaf) | an unused Android smartphone, 2017 or newer; see [any unused phone](old-phones.md) | 0 |
 | Target | own MishMesh Box on an OpenWrt SoC, two radios, secure element, BOM about 25 to 35 USD in volume | to be designed |
 
 Which computers can be a Box, which roles each can take and how far each MM OS image is tested: [Hardware platforms for MM OS](platforms.md). Microcontrollers (Raspberry Pi Pico, ESP32, nRF52) do not run MM OS; they are LoRa radio nodes next to a Box.

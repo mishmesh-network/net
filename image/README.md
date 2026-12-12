@@ -5,7 +5,7 @@
 | Board | Hardware | Status |
 |---|---|---|
 | `rpi-arm64` | Raspberry Pi 3, 4, 5, Zero 2 W, CM3/4/5 (64-bit) | tested (QEMU raspi3b) |
-| `x86-amd64` | x86-64 PCs, old laptops, thin clients, virtual machines (see [x86-64 and virtual machines](#x86-64-and-virtual-machines)) | tested (QEMU, BIOS and UEFI) |
+| `x86-amd64` | x86-64 PCs, any spare laptops, thin clients, virtual machines (see [x86-64 and virtual machines](#x86-64-and-virtual-machines)) | tested (QEMU, BIOS and UEFI) |
 | `generic-arm64` | 64-bit ARM with UEFI: QEMU virt, Proxmox/UTM on ARM, arm64 servers, EDK2 boards | tested (QEMU virt, UEFI) |
 | `orangepi-zero3`, `orangepi-zero2w`, `bananapi-m4zero` | Allwinner H618 boards, Armbian base | untested (built, chroot checks only) |
 | `luckfox-pico-max` | Rockchip RV1106, 256 MB, 32-bit ARM, Armbian base | experimental |

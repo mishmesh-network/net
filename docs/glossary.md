@@ -19,7 +19,7 @@ Naming rules (decided 2026-12-10): **MishMesh** in text, **MM** (`mm`) in techno
 |---|---|---|
 | Client | Phone, laptop or other end device; function `client` | Meshtastic CLIENT, MeshCore Companion |
 | Spot | The user's stock router, access point only, never manager | none directly; Freifunk flashes the router instead |
-| Box | The device next to the router that runs MishMesh software, on any hardware (Raspberry Pi, x86 PC, old laptop, thin client, SBC, VM): Box Pro runs MM OS, Box Lite runs OpenWrt with the MishMesh feed; function `manager`. "Box" is the device, never the system | Freifunk Gluon node, LibreMesh node |
+| Box | The device next to the router that runs MishMesh software, on any hardware (Raspberry Pi, x86 PC, any spare laptop, thin client, SBC, VM): Box Pro runs MM OS, Box Lite runs OpenWrt with the MishMesh feed; function `manager`. "Box" is the device, never the system | Freifunk Gluon node, LibreMesh node |
 | Node | Spot + Box (or a native OpenWrt node) with an identity | node (Meshtastic, MeshCore, Freifunk, NYC Mesh) |
 | Anchor | Well-placed node with extra radios, LoRa and links to other Islands; first neighbour, island CA, MM root validator | NYC Mesh hub/supernode, Meshtastic ROUTER, MeshCore repeater, Reticulum transport node |
 | Gate | Node with gateways (Meshtastic, MeshCore, SMS, APRS) | Meshtastic MQTT gateway, APRS iGate |
