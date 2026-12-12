@@ -4,7 +4,7 @@ Draft 0.1 · 2026-11-28 · Text licensed CC BY-SA 4.0
 
 ## 1. Problem
 
-Communication depends on a small number of operators, cables and power supplies. Floods, blackouts, wars, censorship and simple outages cut people off exactly when they need each other most. Existing community meshes prove that people-owned networks work, but they either need flashable hardware (Freifunk, LibreMesh), a licence (AREDN), or offer only a few bytes per second (LoRa meshes).
+The internet and mobile networks are reliable and well built; MishMesh does not assume they will fail. The problem is ownership and privacy: almost all communication passes through a small number of companies that log it, analyse it, set the rules and charge for it. People have no share in the network they use every day. Existing community meshes prove that people-owned networks work, but they either need flashable hardware (Freifunk, LibreMesh), a licence (AREDN), or offer only a few bytes per second (LoRa meshes).
 
 ## 2. Opportunity
 
@@ -16,13 +16,14 @@ Pair each unused stock router with a small **MishMesh Box** (a Linux microcomput
 
 ## 4. Design principles
 
-1. **Offline first.** Every function works inside an island without the internet.
-2. **Integrate, do not reinvent.** batman-adv, Yggdrasil, WireGuard, OpenWrt, Reticulum, Meshtastic and others are building blocks, used unmodified.
-3. **Identity is a key.** Nodes and users are identified by public keys, not by accounts on a server.
-4. **Credentials stay local.** Router passwords never leave the Box.
-5. **Honesty about physics.** Fast locally, slower globally; we publish real measurements.
-6. **Legal by design.** Each gateway respects the rules of its band and country.
-7. **Community before token.** Recognition and useful services first; any financial incentive only after real traffic and legal review.
+1. **Private and people-owned.** Traffic between nodes is encrypted, nothing is logged that is not needed, no company controls the network and talking inside it costs nothing.
+2. **Offline first.** Every function works inside an island without the internet, which also makes the network useful in emergencies.
+3. **Integrate, do not reinvent.** batman-adv, Yggdrasil, WireGuard, OpenWrt, Reticulum, Meshtastic and others are building blocks, used unmodified.
+4. **Identity is a key.** Nodes and users are identified by public keys, not by accounts on a server.
+5. **Credentials stay local.** Router passwords never leave the Box.
+6. **Honesty about physics.** Fast locally, slower globally; we publish real measurements.
+7. **Legal by design.** Each gateway respects the rules of its band and country.
+8. **Community before token.** Recognition and useful services first; any financial incentive only after real traffic and legal review.
 
 ## 5. Architecture in one picture
 
@@ -47,7 +48,7 @@ See [node roles](architecture/node-roles.md) for the full hierarchy.
 
 ## 7. Motivation of node operators
 
-People run Meshtastic nodes for independence, technical fun, local community and visible impact, not for money. MishMesh carries this over: a live map and stats ("your node relayed 1,240 messages this week"), badges and local leaderboards, a one-step installer, real usefulness in a crisis, and later **contribution points** from signed proofs of relay, redeemable for network services. See [ADR 0003](adr/0003-points-before-token.md).
+People run Meshtastic nodes for independence, technical fun, local community and visible impact, not for money. MishMesh carries this over: a live map and stats ("your node relayed 1,240 messages this week"), badges and local leaderboards, a one-step installer, everyday private messaging with neighbours, usefulness in an emergency, and later **contribution points** from signed proofs of relay, redeemable for network services. See [ADR 0003](adr/0003-points-before-token.md).
 
 ## 8. Roadmap
 
