@@ -1,5 +1,7 @@
 # Set up a node with the MishMesh OS image
 
+Comfortable with Linux? The [quick start](quick-start.md) covers nodes, islands and bridges in two pages.
+
 !!! note "Status"
     Pre-alpha (December 2026). The image boots, names itself, serves the panel and stores router logins. Automatic router configuration needs a driver for your router model; until then the panel shows the few manual steps.
 
