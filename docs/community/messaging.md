@@ -1,0 +1,47 @@
+# How we describe MishMesh
+
+This page is the reference for every text about MishMesh Network: README files, the website, presentations, videos, recruitment and funding texts. Use it so that all of them say the same thing, in the same order, and promise only what the design delivers.
+
+## The core message
+
+> MishMesh Network is an open mesh network built from routers people already own. It belongs to the people who run it: private by design, with no company in control, no tracking and no subscription. It also works without the internet, which helps in emergencies.
+
+Short version (one line): **A private, people-owned network. No company in control, no tracking, free to use.**
+
+## The order of reasons
+
+1. **Privacy.** Traffic between nodes is encrypted. No central server stores messages or builds profiles. We collect nothing we do not need.
+2. **No company in control.** No operator, no shareholders, no terms of service that change overnight, no single switch.
+3. **Free to use.** No subscription, no SIM card, no bill for talking inside the network. People use hardware they already have.
+4. **Shared ownership.** Neighbours build the network together and own it together. Those who run nodes decide how it grows.
+5. **Also offline.** Islands work without the internet, so the same network helps in a blackout, a disaster or a dead zone. This is a useful extra, not the main reason.
+
+## What we do not say
+
+- We do **not** say that the internet or mobile networks will fail. They are reliable today and well built, and MishMesh does not depend on them failing. Avoid opening with floods, blackouts, wars or "when the network goes dark".
+- We do **not** promise anonymity. MishMesh is not Tor. Neighbouring nodes can see that traffic passes through them, and the node map shows approximate locations of nodes that opt in.
+- We do **not** say "free internet". Talking inside the network is free; MishMesh is not an internet provider and does not share an internet exit.
+- We do **not** say "fully encrypted everywhere". Amateur-radio gateways must stay unencrypted by law, and SMS or messenger gateways leave the MishMesh network.
+- We do **not** say "nobody can ever read your messages". Say what is true: links between Boxes are encrypted end to end, content is not logged, and end-to-end encrypted apps (for example LXMF/Sideband) protect content even from the Boxes in between.
+
+## Facts the claims rest on
+
+| Claim | Basis |
+|---|---|
+| Encrypted between nodes | Yggdrasil encrypts end to end between Boxes; WireGuard on bridges; WPA2/WPA3 on access networks ([security](../architecture/security.md)) |
+| No central server, no company | Identity is a key on the node; certificates are signed by Anchors, not a central server; islands work with no internet ([overview](../architecture/overview.md)) |
+| No tracking | No logs of user content; only aggregated metrics; registry holds public keys and a 300 to 500 m area only |
+| Free to use | No subscription or SIM; only the cost of your own hardware and electricity (about 100 to 150 PLN a year per node) |
+| Shared ownership | Open code, open protocols, open node map; operators decide how the network grows; contribution points, no token sale |
+
+## Wording bank
+
+| Instead of | Say |
+|---|---|
+| "keeps working when the internet fails" | "belongs to the people who run it, and also works without the internet" |
+| "for blackouts and disasters" | "for everyday private communication; useful in emergencies too" |
+| "Resilience over convenience" | "Owned by its people" |
+| "Safety for your family" | "Privacy for your family" |
+| "Censorship: no switch to turn off" | "No company in control" |
+
+Polish versions of these texts live in the founder's working documents (Google Drive, PL).

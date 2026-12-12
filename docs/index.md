@@ -1,6 +1,6 @@
 # MishMesh Network documentation
 
-MishMesh Network is an open community network built from unused WiFi routers, small Linux computers and existing open mesh protocols. It works **offline first**: every island of nodes is useful on its own, and islands join together when links exist.
+MishMesh Network is an open community network built from unused WiFi routers, small Linux computers and existing open mesh protocols. It belongs to the people who run it: **private by design, with no company in control, no tracking and no subscription** ([how we describe MishMesh](community/messaging.md)). It works **offline first**: every island of nodes is useful on its own, and islands join together when links exist.
 
 !!! warning "Pre-alpha"
     The project is in the design phase. These pages describe the intended design and are updated as decisions are made.

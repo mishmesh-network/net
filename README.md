@@ -7,7 +7,7 @@
 
 ### Every router can be a bridge
 
-**MishMesh Network** turns the millions of unused 2.4 GHz and 5 GHz WiFi routers in our drawers into an open, community-owned mesh network that keeps working when the internet and mobile networks do not.
+**MishMesh Network** turns the millions of unused 2.4 GHz and 5 GHz WiFi routers in our drawers into an open mesh network that belongs to the people who run it: **private by design, with no company in control, no tracking and no subscription.** It also works without the internet.
 
 <sub>Formerly MishMash Mesh (mishmashmesh.net); renamed to MishMesh Network on 2026-12-02.</sub>
 
@@ -38,9 +38,17 @@
 
 ## Why
 
-When a flood, a blackout, a war or a simple outage takes down the internet and the cell towers, we lose contact with family, with help and with each other in an instant. At the same time, hundreds of millions of perfectly working WiFi routers sit unused after every ISP upgrade.
+The internet and mobile networks are reliable today, and MishMesh does not assume they will fail. The problem is who owns them: almost every message we send passes through companies that log it, analyse it and bill us for it. At the same time, hundreds of millions of perfectly working WiFi routers sit unused after every ISP upgrade.
 
 MishMesh connects the two: **connectivity as a commons, built from hardware people already own.**
+
+- **Private.** Traffic between nodes is encrypted, no central server stores messages or builds profiles, and no user content is logged.
+- **No company in control.** No operator, no shareholders, no terms of service that change overnight.
+- **Free to use.** No subscription, no SIM card, no bill for talking inside the network.
+- **Owned together.** Neighbours build it and decide how it grows.
+- **Also offline.** Islands work without the internet, so the same network helps in a blackout or a disaster. A useful extra, not the main reason.
+
+MishMesh is not an anonymity network and not an internet provider; see [how we describe MishMesh](docs/community/messaging.md) for what we do and do not promise.
 
 ## What MishMesh is (and is not)
 
