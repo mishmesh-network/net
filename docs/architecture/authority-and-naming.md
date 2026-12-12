@@ -309,9 +309,9 @@ GitHub or Google accounts are not used as proof, as the founder said: they are c
 
 The Spot is an ordinary router, so it keeps working. Guest Boxes keep their links and tunnels to each other, and phones keep using the Wi-Fi. What stops is any change of the Spot's settings. After 30 days without the owner Box, ownership can be claimed by whoever proves physical control of the router (its admin password or a reset followed by setup) and has a local vouch. The previous owner can also transfer the Spot in advance.
 
-### Minimal setup: computer + old router
+### Minimal setup: computer + any router
 
-Agreed. A **Spot** is "old router + any device running MMbox" (old laptop, Raspberry Pi, Linux box, Android phone) connected by cable or Wi-Fi, or "computer with its own Wi-Fi card". One radio is enough. A second link is only needed for the **manager / bridge** function (a second card, a card with several interfaces on one channel, a cable, or a tunnel over an existing Internet link). Android limits: without root it cannot load batman-adv, so on Android MMbox runs Yggdrasil as a VPN service and joins as a lighter node.
+Agreed. A **Spot** is "any unused router + any device running MMbox" (any spare laptop, Raspberry Pi, Linux box, Android phone) connected by cable or Wi-Fi, or "computer with its own Wi-Fi card". One radio is enough. A second link is only needed for the **manager / bridge** function (a second card, a card with several interfaces on one channel, a cable, or a tunnel over an existing Internet link). Android limits: without root it cannot load batman-adv, so on Android MMbox runs Yggdrasil as a VPN service and joins as a lighter node.
 
 ### What "delegation" means
 

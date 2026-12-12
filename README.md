@@ -7,7 +7,7 @@
 
 ### Every router can be a bridge
 
-**MishMesh Network** turns the millions of unused 2.4 GHz and 5 GHz WiFi routers in our drawers into an open mesh network that belongs to the people who run it: **private by design, with no company in control, no tracking and no subscription.** It also works without the internet.
+**MishMesh Network** turns any unused 2.4 GHz or 5 GHz WiFi router (millions of them sit in drawers) into an open mesh network that belongs to the people who run it: **private by design, with no company in control, no tracking and no subscription.** It also works without the internet.
 
 <sub>Formerly MishMash Mesh (mishmashmesh.net); renamed to MishMesh Network on 2026-12-02.</sub>
 

@@ -16,6 +16,14 @@ Short version (one line): **A private, people-owned network. No company in contr
 4. **Shared ownership.** Neighbours build the network together and own it together. Those who run nodes decide how it grows.
 5. **Also offline.** Islands work without the internet, so the same network helps in a blackout, a disaster or a dead zone. This is a useful extra, not the main reason.
 
+## Any, not old
+
+In main descriptions say **any** unused router, phone or computer, not "old". Hardware does not have to be old: a spare, replaced or brand-new device works the same way. Helper text may add that "any" also includes old devices from a drawer. Stay honest: any device is the principle, not a promise; it still has to meet the requirements (see [hardware](../guides/hardware.md) and the supported models lists).
+
+- Say: "any unused router", "any spare phone", "any computer next to the router".
+- Avoid as the main term: "old router", "old phone", "second life for old devices".
+- Proper names (Phone Gate, Spot, Box) stay; their descriptions say "any".
+
 ## What we do not say
 
 - We do **not** say that the internet or mobile networks will fail. They are reliable today and well built, and MishMesh does not depend on them failing. Avoid opening with floods, blackouts, wars or "when the network goes dark".

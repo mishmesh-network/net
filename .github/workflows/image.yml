@@ -47,7 +47,7 @@ jobs:
             goarch: arm64
             runner: ubuntu-24.04-arm
             status: tested
-          # PCs, old laptops, thin clients and virtual machines (Proxmox, QEMU/KVM, VirtualBox,
+          # PCs, any spare laptops, thin clients and virtual machines (Proxmox, QEMU/KVM, VirtualBox,
           # VMware, Hyper-V). Boot-tested under BIOS and UEFI.
           - board: x86-amd64
             goarch: amd64

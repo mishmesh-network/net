@@ -4,7 +4,7 @@ labels: ["type: hardware-report"]
 body:
   - type: input
     id: box
-    attributes: { label: MishMesh Box hardware, placeholder: "Orange Pi Zero 3, Raspberry Pi 4, old laptop, ..." }
+    attributes: { label: MishMesh Box hardware, placeholder: "Orange Pi Zero 3, Raspberry Pi 4, any spare laptop, ..." }
     validations: { required: true }
   - type: input
     id: radio
