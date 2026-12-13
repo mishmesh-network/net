@@ -55,6 +55,8 @@ nav:
       - Hardware platforms for MM OS: guides/platforms.md
       - Router drivers: guides/router-drivers.md
       - Any unused phone: guides/old-phones.md
+      - Bridge to amateur radio (DMR): guides/dmr-bridge.md
+      - Most do krótkofalarstwa (PL): pl/guides/dmr-bridge.md
       - Testing and emulators: guides/testing.md
       - Test environments (Proxmox): guides/test-environments.md
       - Release checklist: guides/releasing.md
