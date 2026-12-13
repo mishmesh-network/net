@@ -12,6 +12,7 @@ Po polsku: [[Strona główna|PL-Strona-glowna]].
 - [[Router Compatibility]]
 - [[Local Groups]]
 - [[Field Tests]]
+- [[DMR Bridge]]
 - [[FAQ]]
 
 ## Links

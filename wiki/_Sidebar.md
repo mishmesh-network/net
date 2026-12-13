@@ -5,6 +5,7 @@
 - [[Router Compatibility]]
 - [[Local Groups]]
 - [[Field Tests]]
+- [[DMR Bridge]]
 - [[FAQ]]
 
 ### Po polsku
@@ -14,6 +15,7 @@
 - [[Zgodność routerów|PL-Zgodnosc-routerow]]
 - [[Lokalne grupy|PL-Lokalne-grupy]]
 - [[Testy w terenie|PL-Testy-w-terenie]]
+- [[Most DMR|PL-Most-DMR]]
 - [[FAQ|PL-FAQ]]
 
 [Docs](https://github.com/mishmesh-network/net/tree/main/docs) · [Discord](https://discord.gg/HUt8JbKnfG)
