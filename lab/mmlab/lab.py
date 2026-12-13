@@ -17,6 +17,7 @@ import contextlib
 import itertools
 import json
 import os
+import re
 import shlex
 import shutil
 import signal
@@ -241,6 +242,19 @@ class Node:
                 else []
             ),
         )
+        if multicast:
+            # Yggdrasil binds its multicast listener to the link-local address once, at start-up;
+            # while that address is still tentative (IPv6 DAD) the bind fails with "cannot assign
+            # requested address" and multicast peering never comes up (S4 flaked on that).
+            links = json.loads(self.out("ip -j link show"))
+            for ifname in [link["ifname"] for link in links if re.search(multicast, link["ifname"])]:
+                wait_until(
+                    f"{self.name} {ifname} link-local address",
+                    lambda i=ifname: self.sh(
+                        f"ip -6 addr show dev {i} scope link -tentative", check=False
+                    ).stdout.strip(),
+                    timeout=20,
+                )
         path = self.dir / "yggdrasil.conf"
         path.write_text(json.dumps(conf))
         path.chmod(0o600)
