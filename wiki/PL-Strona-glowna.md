@@ -12,6 +12,7 @@ English version: [[Home]].
 - [[Zgodność routerów|PL-Zgodnosc-routerow]]
 - [[Lokalne grupy|PL-Lokalne-grupy]]
 - [[Testy w terenie|PL-Testy-w-terenie]]
+- [[Mosty|PL-Mosty]]
 - [[Most DMR|PL-Most-DMR]]
 - [[FAQ|PL-FAQ]]
 
