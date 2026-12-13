@@ -35,7 +35,7 @@ channel) until it is fixed; the lab keeps the previous release on rollback.
 
 Every MishMesh OS release is announced in the Discord channel **#welcome** of the
 mishmesh.network server: a short English part, a short Polish part, and links to
-the GitHub release notes and [CHANGELOG.md](../../CHANGELOG.md).
+the GitHub release notes and [CHANGELOG.md](https://github.com/mishmesh-network/net/blob/main/CHANGELOG.md).
 
 This is automatic. The **Release** workflow calls **Announce release**
 (`.github/workflows/announce-release.yml`) after the OS images are attached; if
