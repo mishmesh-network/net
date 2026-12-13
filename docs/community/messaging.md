@@ -24,6 +24,14 @@ In main descriptions say **any** unused router, phone or computer, not "old". Ha
 - Avoid as the main term: "old router", "old phone", "second life for old devices".
 - Proper names (Phone Gate, Spot, Box) stay; their descriptions say "any".
 
+## Open to every open protocol
+
+MishMesh is **open to every communication protocol that is open source and still developed**, on LoRa or any other medium. Anyone who wants a bridge to another network can build one: a gateway is a pluggable block, and the core never has to change for a new network. The project documents and ships bridges only to networks that are open source (OSI licence, or an open protocol with an open implementation), active in the last 12 months and legal to bridge. Comparison and current candidates: [open mesh and LoRa projects](../research/open-mesh-projects.md).
+
+- Say: "bridges to Meshtastic, MeshCore, Reticulum and other open networks", "open to every open protocol".
+- Avoid: lists that suggest only Meshtastic and MeshCore matter, or promises of bridges to closed networks.
+- Be honest about Reticulum: the protocol is public, the reference software is not OSI open source; MishMesh uses it only as an optional external dependency and prefers the open implementations (microReticulum, Reticulum-rs).
+
 ## What we do not say
 
 - We do **not** say that the internet or mobile networks will fail. They are reliable today and well built, and MishMesh does not depend on them failing. Avoid opening with floods, blackouts, wars or "when the network goes dark".
@@ -51,5 +59,6 @@ In main descriptions say **any** unused router, phone or computer, not "old". Ha
 | "Resilience over convenience" | "Owned by its people" |
 | "Safety for your family" | "Privacy for your family" |
 | "Censorship: no switch to turn off" | "No company in control" |
+| "Bridges to Meshtastic and MeshCore" | "Bridges to Meshtastic, MeshCore, Reticulum and other open networks" |
 
 Polish versions of these texts live in the founder's working documents (Google Drive, PL).
