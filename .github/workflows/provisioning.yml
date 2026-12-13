@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with: { go-version-file: agent/go.mod }
       - run: python3 provisioning/tools/mm_image.py slot provisioning/tests/fixtures/router.json provisioning/tests/fixtures/router.slot
       - run: go test ./internal/provision/...
