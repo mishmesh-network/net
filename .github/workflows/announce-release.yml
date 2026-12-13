@@ -1,0 +1,58 @@
+name: Announce release
+
+# Posts a short English + Polish announcement of a MishMesh OS release to the
+# Discord #welcome channel, with links to the release notes and CHANGELOG.md.
+# - called by the Release workflow after the OS images are attached;
+# - a release published by hand (not by release-please) also triggers it;
+# - workflow_dispatch re-announces an existing tag, optionally with a Polish
+#   summary written by a person.
+# Needs the repository secret DISCORD_RELEASES_WEBHOOK (see
+# docs/guides/releasing.md#announce-the-release). Without it the job only warns.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to announce, e.g. v0.0.7
+        required: true
+      pl:
+        description: Optional Polish summary (replaces the automatic one)
+        required: false
+        default: ""
+      dry_run:
+        description: Only print the post in the log
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      DISCORD_RELEASES_WEBHOOK:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: announce-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  discord:
+    if: ${{ github.event_name != 'release' || !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Post to Discord #welcome
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          PL: ${{ inputs.pl }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 -I .github/scripts/announce_release.py --tag "$TAG" --pl "$PL" $DRY_RUN
