@@ -177,3 +177,7 @@ Count **bytes**, not characters, for LoRa: Polish letters take 2 bytes, emoji 4.
 | Data protection | queue and logs minimal | phone numbers are personal data (GDPR) |
 
 Amateur radio is different (call sign, no encryption, licensed senders only): see the [DMR bridge](dmr-bridge.md).
+
+## Gateways for other networks
+
+The same pipeline fits any network. MishMesh accepts gateway blocks for every protocol that is open source and still developed (rule and candidates: [open mesh and LoRa projects](../research/open-mesh-projects.md)). A new block needs only a manifest in `spec/blocks/`, its own program (`run.exec`, any language) and an entry in the [gateways table](https://github.com/mishmesh-network/net/blob/main/services/gateways/README.md); the agent and the core stay unchanged. Say in the block's documentation what it carries, its size limit and where end-to-end encryption ends.

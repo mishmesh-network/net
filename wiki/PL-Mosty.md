@@ -16,6 +16,8 @@ Poradniki (każdy ma część dla wszystkich i część krok po kroku dla osób 
 - [Most SMS](https://docs.mishmesh.network/pl/guides/sms-bridge/)
 - [Budowa bramki wiadomości (technicznie)](https://docs.mishmesh.network/pl/guides/gateway-implementation/)
 
+**Otwarci na każdą otwartą sieć:** MishMesh przyjmuje most do każdego protokołu, który jest open source i wciąż rozwijany; bramka to wtyczkowy blok. Kandydaci (Reticulum przez microReticulum/Reticulum-rs, LoRa APRS, MeshCom, LoRaWAN, Bitchat, Briar, Delta Chat, Freifunk i inne), z licencjami i datami ostatnich wydań: [Otwarte projekty mesh i LoRa](https://docs.mishmesh.network/pl/research/open-mesh-projects/).
+
 Krótkofalowcy z licencją: zob. [[Most DMR|PL-Most-DMR]]. Przetestowałeś most? Wpisz wynik w [[Testy w terenie|PL-Testy-w-terenie]].
 
 In English: [[Bridges]].

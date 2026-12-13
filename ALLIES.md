@@ -32,10 +32,15 @@ MishMesh does not reinvent what already works. These are the projects we build o
 |---|---|---|
 | Meshtastic | LoRa mesh messaging, gateway target | [meshtastic.org](https://meshtastic.org) |
 | MeshCore | LoRa mesh with repeaters, gateway target | [repo](https://github.com/meshcore-dev/MeshCore) |
-| RNode | LoRa hardware for Reticulum | [docs](https://unsigned.io/rnode/) |
+| RNode, microReticulum, Reticulum-rs | LoRa firmware for Reticulum; open (Apache-2.0, MIT) Reticulum stacks | [RNode](https://unsigned.io/rnode/) · [microReticulum](https://github.com/attermann/microReticulum) · [Reticulum-rs](https://github.com/BeechatNetworkSystemsLtd/Reticulum-rs) |
+| LoRa APRS (CA2RXU), MeshCom | Amateur-radio LoRa networks, gateway candidates (licensed operators) | [LoRa APRS iGate](https://github.com/richonguzman/LoRa_APRS_iGate) · [MeshCom](https://github.com/icssw-org/MeshCom-Firmware) |
+| LoRaMesher, Meshpoint, LunarCore | LoRa mesh library; Pi concentrator base station; multi-protocol ESP32 firmware | [LoRaMesher](https://github.com/LoRaMesher/LoRaMesher) · [Meshpoint](https://github.com/KMX415/meshpoint) · [LunarCore](https://github.com/STCisGOOD/LunarCore) |
+| ChirpStack, The Things Stack | LoRaWAN servers for sensors | [ChirpStack](https://www.chirpstack.io) · [The Things Stack](https://github.com/TheThingsNetwork/lorawan-stack) |
 | Direwolf | Software TNC, APRS and packet radio | [repo](https://github.com/wb2osz/direwolf) |
 | DVSwitch, AllStarLink | Digital voice and radio-over-IP | [DVSwitch](https://dvswitch.org) · [AllStarLink](https://www.allstarlink.org) |
-| Winlink, JS8Call | HF messaging without internet | [Winlink](https://winlink.org) · [JS8Call](http://js8call.com) |
+| Winlink (open client Pat), JS8Call | HF messaging without internet | [Pat](https://getpat.io) · [JS8Call](http://js8call.com) |
+
+Full comparison with licences and activity: [docs/research/open-mesh-projects.md](docs/research/open-mesh-projects.md).
 
 ## Services and apps
 
@@ -44,6 +49,8 @@ MishMesh does not reinvent what already works. These are the projects we build o
 | Matrix and bridges | Federated chat, bridges to messengers | [matrix.org](https://matrix.org) · [mautrix](https://github.com/mautrix) |
 | Kiwix | Offline Wikipedia and knowledge | [kiwix.org](https://kiwix.org) |
 | Briar | Offline messenger over WiFi and Bluetooth | [briarproject.org](https://briarproject.org) |
+| Bitchat, qaul, Berty | Phone-to-phone messengers over Bluetooth and Wi-Fi | [Bitchat](https://github.com/permissionlesstech/bitchat) · [qaul](https://qaul.net) · [Berty](https://berty.tech) |
+| Delta Chat | Encrypted chat over any mail server | [delta.chat](https://delta.chat) |
 | Gammu | SMS gateway with GSM modems | [wammu.eu](https://wammu.eu/gammu/) |
 
 ## Funding and support organisations

@@ -80,6 +80,8 @@ run ends "up to date" within seconds. `mmn-lab-update.sh` then does:
    `agent/`, pytest in `drivers/` and `provisioning/`) in an unprivileged Debian LXC
    (env 1, CT 24112). The result goes to `history.log`, `vm/<vmid>/t0.txt` and
    `t0/<tag>.log`; a failure is recorded but does not roll the VM back.
+   When the lab is already up to date but T0 has not passed for that release, the
+   next run re-runs T0 only, so a fix to the lab scripts clears a stale failure.
 7. Keep 2 releases and 2 snapshots.
 
 `LAB_CHANNEL=stable` (default) follows GitHub's "latest" release; `test` takes the

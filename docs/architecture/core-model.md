@@ -3,7 +3,7 @@
 !!! note "Status"
     Draft v0.1 (2026-12-04), see [ADR 0006](../adr/0006-capability-based-functions-and-blocks.md). The element names (Spot, Box, Node, Anchor, Gate, Bridge, Island, Region) were confirmed by the founder on 2026-12-04; client, AP, manager, bridge and gateway name the **functions** these elements perform. This page is the reference for the Raspberry Pi image, the image generator and flasher, and the test lab.
 
-MishMesh Network is not one radio technology. It is the **medium that ties other technologies together**: WiFi, Ethernet, 5 GHz point-to-point links, internet tunnels, Bluetooth, LoRa (MeshCore, Meshtastic, Reticulum), amateur and PMR radio, SMS. The core defines four things, and nothing else:
+MishMesh Network is not one radio technology. It is the **medium that ties other technologies together**: WiFi, Ethernet, 5 GHz point-to-point links, internet tunnels, Bluetooth, LoRa (MeshCore, Meshtastic, Reticulum, LoRa APRS, MeshCom and other open LoRa projects), amateur and PMR radio, SMS. The core defines four things, and nothing else:
 
 1. a small **vocabulary of elements and functions** that every device, document and line of code uses;
 2. a **connection model**: which links may exist between which elements;

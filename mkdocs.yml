@@ -73,6 +73,8 @@ nav:
       - Release checklist: guides/releasing.md
   - Research:
       - Flashing from a web page: research/web-flashing.md
+      - Open mesh and LoRa projects: research/open-mesh-projects.md
+      - Projekty mesh i LoRa (PL): pl/research/open-mesh-projects.md
   - Workstreams: workstreams.md
   - Decisions (ADR): adr/README.md
   - Proposals (RFC): rfcs/README.md

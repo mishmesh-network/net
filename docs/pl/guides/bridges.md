@@ -16,6 +16,9 @@ Ta strona to mapa. Każdy kierunek ma osobny poradnik: prostą część dla wszy
 | [Most SMS](sms-bridge.md) | użytkownicy MishMesh ↔ dowolny telefon komórkowy | dowolny nieużywany telefon z Androidem i kartą SIM albo modem SIMCom A7670E | narzędzia na telefon i modem today, bramka MishMesh planned |
 | [Budowa bramki (technicznie)](gateway-implementation.md) | programiści i opiekunowie węzłów | | projekt planowanych bloków bramek |
 | [Most DMR](dmr-bridge.md) | licencjonowani krótkofalowcy | brak (APRS-IS) albo hotspot MMDVM | partial |
+| [Inne otwarte sieci](../research/open-mesh-projects.md) | użytkownicy Reticulum, LoRa APRS, MeshCom, LoRaWAN, Bitchat, Briar, Delta Chat i innych | zależy od sieci | kandydaci, blok mostu mile widziany |
+
+Meshtastic i MeshCore to dopiero początek. MishMesh jest **otwarta na każdy protokół komunikacji, który jest open source i wciąż rozwijany**: bramka to wtyczkowy blok, więc każdy może dodać most do innej sieci bez zmian w trzonie. Kandydaci, ich licencje i aktywność: [porównanie otwartych projektów mesh i LoRa](../research/open-mesh-projects.md).
 
 ## Jak idzie wiadomość przez most
 

@@ -16,6 +16,9 @@ This page is the map. Each direction has its own guide with a plain part for eve
 | [SMS bridge](sms-bridge.md) | MishMesh users ↔ any mobile phone | any unused Android phone with a SIM, or a SIMCom A7670E modem | phone and modem tools today, MishMesh Gate planned |
 | [Building a gateway (technical)](gateway-implementation.md) | developers and node operators | | design for the planned gateway blocks |
 | [DMR bridge](dmr-bridge.md) | licensed radio amateurs | none (APRS-IS) or an MMDVM hotspot | partial |
+| [Other open networks](../research/open-mesh-projects.md) | users of Reticulum, LoRa APRS, MeshCom, LoRaWAN, Bitchat, Briar, Delta Chat and others | depends on the network | candidates, a bridge block is welcome |
+
+Meshtastic and MeshCore are only the start. MishMesh is **open to every communication protocol that is open source and still developed**: a gateway is a pluggable block, so anyone can add a bridge to another network without changing the core. See the [comparison of open mesh and LoRa projects](../research/open-mesh-projects.md) for candidates, their licences and activity.
 
 ## How a bridged message travels
 
