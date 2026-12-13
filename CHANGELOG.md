@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from [Conventional Commits](https://www.conventionalcommits.org) by release-please.
 
+## [0.0.6](https://github.com/mishmesh-network/net/compare/v0.0.5...v0.0.6) (2026-12-13)
+
+
+### Bug Fixes
+
+* **assets:** restore mmn-mark.svg; docs(wiki): Polish pages and sync guide ([a30ae75](https://github.com/mishmesh-network/net/commit/a30ae756f550f54e4ef94bbf45656b433f99ab70))
+
 ## [0.0.5](https://github.com/mishmesh-network/net/compare/v0.0.4...v0.0.5) (2026-12-10)
 
 
