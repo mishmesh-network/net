@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from [Conventional Commits](https://www.conventionalcommits.org) by release-please.
 
+## [0.0.7](https://github.com/mishmesh-network/net/compare/v0.0.6...v0.0.7) (2026-12-13)
+
+
+### Bug Fixes
+
+* **lab:** Lab bench T0 on pve241 (no HOME) and S4 Yggdrasil flake ([ef8ca0b](https://github.com/mishmesh-network/net/commit/ef8ca0baa6a9fa54ae275c97c52abb88c0f7f655))
+* **lab:** T0 under mmn-lab-ci.service had no HOME, so go test failed ([a59c7d4](https://github.com/mishmesh-network/net/commit/a59c7d49d3836e2efa5d811c59bd35198d9348bd))
+* **lab:** wait for a non-tentative link-local address before starting Yggdrasil multicast ([39ff5e4](https://github.com/mishmesh-network/net/commit/39ff5e415761c7a38392ebb7157912deab97ee98))
+
 ## [0.0.6](https://github.com/mishmesh-network/net/compare/v0.0.5...v0.0.6) (2026-12-13)
 
 
