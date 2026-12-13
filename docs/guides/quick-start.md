@@ -1,5 +1,7 @@
 # Quick start for technical users
 
+*English · [Polski](../pl/guides/quick-start.md)*
+
 !!! note "Status"
     Pre-alpha, December 2026 (MM OS v0.0.5). Labels used below: **today** = works with released software; **partial** = works, but with manual steps or lab-tested only; **planned** = designed, not implemented. Nothing here is a promise that every device works: check [Hardware platforms for MM OS](platforms.md) and [Hardware](hardware.md) first.
 

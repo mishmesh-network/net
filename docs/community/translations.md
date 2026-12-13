@@ -2,6 +2,8 @@
 
 The repository is English only. Translations live on the website [mishmesh.network](https://mishmesh.network) and later in the portal.
 
+Exception (decided 2026-12-13): selected guides have a Polish version under `docs/pl/`, mirroring the English path (for example `docs/pl/guides/quick-start.md`). The English page is authoritative; change it first and update the translation in the same pull request.
+
 | Language | Code | Status |
 |---|---|---|
 | English | en | primary |

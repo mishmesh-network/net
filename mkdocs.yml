@@ -48,6 +48,7 @@ nav:
       - Provisioning and web flasher: architecture/provisioning.md
   - Guides:
       - Quick start (technical): guides/quick-start.md
+      - Szybki start (PL): pl/guides/quick-start.md
       - Set up a node: guides/install-node.md
       - This repository: guides/repository.md
       - Hardware: guides/hardware.md
