@@ -7,4 +7,13 @@
 - [[Field Tests]]
 - [[FAQ]]
 
+### Po polsku
+
+- [[Strona główna|PL-Strona-glowna]]
+- [[Pierwsze kroki|PL-Pierwsze-kroki]]
+- [[Zgodność routerów|PL-Zgodnosc-routerow]]
+- [[Lokalne grupy|PL-Lokalne-grupy]]
+- [[Testy w terenie|PL-Testy-w-terenie]]
+- [[FAQ|PL-FAQ]]
+
 [Docs](https://github.com/mishmesh-network/net/tree/main/docs) · [Discord](https://discord.gg/HUt8JbKnfG)
