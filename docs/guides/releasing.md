@@ -25,40 +25,56 @@ attaches the MishMesh OS images (`image.yml`). Use this list every time.
       the new version with the smoke test and T0 passed.
 - [ ] The web flasher lists the new image (`flash.mishmesh.network`).
 - [ ] Within the next hour no `ci-watchdog` issue was opened.
-- [ ] The release is announced in Discord **#welcome** in English and Polish with a
-      link to the changelog (see [Announce the release](#announce-the-release)).
+- [ ] The release is announced on Discord, in English in **#welcome** and in Polish
+      in **#polski**, each with a link to the changelog (see [Announce the release](#announce-the-release)).
 
 If a step fails, do not publish the release further (no announcement, no stable
 channel) until it is fixed; the lab keeps the previous release on rollback.
 
 ## Announce the release
 
-Every MishMesh OS release is announced in the Discord channel **#welcome** of the
-mishmesh.network server: a short English part, a short Polish part, and links to
-the GitHub release notes and [CHANGELOG.md](https://github.com/mishmesh-network/net/blob/main/CHANGELOG.md).
+Every MishMesh OS release is announced on the mishmesh.network Discord server.
+The server keeps **one language per channel**: the main channels are English only,
+and each other language has its own channel. So there is one post per language:
+
+| Language | Channel | Webhook secret |
+|---|---|---|
+| English | **#welcome** | `DISCORD_RELEASES_WEBHOOK` |
+| Polish | **#polski** | `DISCORD_RELEASES_WEBHOOK_PL` |
+
+Each post links the GitHub release notes and
+[CHANGELOG.md](https://github.com/mishmesh-network/net/blob/main/CHANGELOG.md).
 
 This is automatic. The **Release** workflow calls **Announce release**
 (`.github/workflows/announce-release.yml`) after the OS images are attached; if
 the image build fails there is no announcement. A release published by hand also
 triggers it. The script `.github/scripts/announce_release.py` turns the release
-notes into the post (at most 8 items, Discord's 2000-character limit) and sends it
-through a Discord webhook with mentions disabled, so it can never ping `@everyone`.
+notes into the English post (at most 8 items, Discord's 2000-character limit) and
+a short Polish post (the number of changes per kind, or a summary written by a
+person). Posts go through Discord webhooks with mentions disabled, so they can
+never ping `@everyone`.
 
 To check or repeat an announcement: Actions → **Announce release** → *Run workflow*,
 give the tag (e.g. `v0.0.7`), optionally a Polish summary written by a person, and
-tick *dry run* to only print the post in the log.
+tick *dry run* to only print the posts in the log.
+
+To add a language (e.g. French in **#francais**): add it to `LANGUAGES` in the
+script (title, section names, texts), create its webhook and the secret
+`DISCORD_RELEASES_WEBHOOK_FR`, and pass that secret in both workflows.
 
 ### One-time setup (server and repository admins)
 
-1. In Discord: **#welcome** → *Edit Channel* → *Integrations* → *Webhooks* →
-   *New Webhook*. Name it `MishMesh releases`, keep the channel **#welcome**,
-   *Copy Webhook URL*. A webhook can post even though **#welcome** is read-only
-   for `@everyone`; you need the *Manage Webhooks* permission to create it.
+For each channel in the table:
+
+1. In Discord: the channel → *Edit Channel* → *Integrations* → *Webhooks* →
+   *New Webhook*. Name it `MishMesh releases`, keep the channel, *Copy Webhook URL*.
+   A webhook can post even in a read-only channel such as **#welcome**; you need the
+   *Manage Webhooks* permission to create it.
 2. In GitHub: `mishmesh-network/net` → *Settings* → *Secrets and variables* →
-   *Actions* → *New repository secret*. Name `DISCORD_RELEASES_WEBHOOK`, value =
+   *Actions* → *New repository secret*. Use the secret name from the table, value =
    the webhook URL. Never paste the URL anywhere else; anyone who has it can post.
 3. Test: run **Announce release** by hand with the latest tag and *dry run* ticked,
    then without it.
 
-If the secret is missing the workflow only warns and the release is not announced:
-post it by hand in the same format.
+If a secret is missing the workflow only warns and that language is not announced:
+post it by hand in the same format, in that language's channel only.
