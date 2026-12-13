@@ -22,7 +22,8 @@ run)
   TAG="${2:?tag}"; mkdir -p "$LAB_DIR/t0"; OUT="$LAB_DIR/t0/$TAG.log"
   pct status "$CT" | grep -q running || pct start "$CT"
   rc=0
-  pct exec "$CT" -- bash -c "set -e; rm -rf /root/net; git clone -q --depth 1 -b '$TAG' https://github.com/${LAB_REPO}.git /root/net; cd /root/net
+  # pct exec passes no HOME when run from a systemd unit (mmn-lab-ci.service); go test then has no build cache
+  pct exec "$CT" -- env HOME=/root bash -c "set -e; rm -rf /root/net; git clone -q --depth 1 -b '$TAG' https://github.com/${LAB_REPO}.git /root/net; cd /root/net
     echo '== agent: go test'; (cd agent && go test ./...)
     echo '== drivers: pytest'; /opt/venv/bin/pip install -q -e 'drivers[dev]' && (cd drivers && /opt/venv/bin/pytest -q)
     echo '== provisioning: pytest'; /opt/venv/bin/pip install -q pytest && /opt/venv/bin/python -m pytest -q provisioning/tests" > "$OUT" 2>&1 || rc=$?
