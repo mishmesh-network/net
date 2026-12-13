@@ -57,6 +57,17 @@ nav:
       - Any unused phone: guides/old-phones.md
       - Bridge to amateur radio (DMR): guides/dmr-bridge.md
       - Most do krótkofalarstwa (PL): pl/guides/dmr-bridge.md
+      - Bridges to Meshtastic, MeshCore, SMS: guides/bridges.md
+      - Meshtastic bridge: guides/meshtastic-bridge.md
+      - MeshCore bridge: guides/meshcore-bridge.md
+      - SMS bridge: guides/sms-bridge.md
+      - Building a gateway (technical): guides/gateway-implementation.md
+      - Mosty (PL):
+          - Mapa mostów: pl/guides/bridges.md
+          - Most do Meshtastic: pl/guides/meshtastic-bridge.md
+          - Most do MeshCore: pl/guides/meshcore-bridge.md
+          - Most SMS: pl/guides/sms-bridge.md
+          - Budowa bramki (technicznie): pl/guides/gateway-implementation.md
       - Testing and emulators: guides/testing.md
       - Test environments (Proxmox): guides/test-environments.md
       - Release checklist: guides/releasing.md

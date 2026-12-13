@@ -9,3 +9,5 @@ Gateways connect MishMesh to other systems. They are optional services on a **Ga
 - **SMS and internet uplinks**: operator terms and liability for public access apply.
 
 Practical design for messages to DMR radios (BrandMeister, APRS, MMDVM hotspots) and the licence rules in Poland: [Bridge to amateur radio over DMR](../guides/dmr-bridge.md).
+
+Messages to and from Meshtastic, MeshCore and SMS (cheapest hardware, step-by-step setup, address mapping, limits, legal notes): [Bridges](../guides/bridges.md) and [Building a message gateway](../guides/gateway-implementation.md).
