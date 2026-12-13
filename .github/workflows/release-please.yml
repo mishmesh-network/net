@@ -44,3 +44,4 @@ jobs:
       tag: ${{ needs.release-please.outputs.tag_name }}
     secrets:
       DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+      DISCORD_RELEASES_WEBHOOK_PL: ${{ secrets.DISCORD_RELEASES_WEBHOOK_PL }}
