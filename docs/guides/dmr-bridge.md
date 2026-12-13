@@ -27,7 +27,7 @@ Path A is the most practical: the recipient keeps their normal DMR setup, the Ga
 2. **Sender**: a licensed amateur with a MishMesh identity linked to their call sign (see §4).
 3. **Gate**: logs in to APRS-IS with the sender's call sign and passcode and sends one APRS message:
 
-    ```
+    ```text
     SP6XYZ>APRS,TCPIP*::SP6ABC-7 :Hello from MishMesh{01
     ```
 
@@ -54,7 +54,7 @@ Conclusion: the DM-32UV is a good **end device** (it receives the SMS) but not a
 
 ## 3. Gateway architecture in MishMesh
 
-```
+```text
 MishMesh user ──(chat/LXMF over MM)──► Gate (Box)
                                         ├─ identity check: MM key ↔ call sign ↔ DMR ID
                                         ├─ policy: licensed sender? plain text? rate limit
