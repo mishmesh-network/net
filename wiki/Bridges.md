@@ -16,6 +16,8 @@ Guides (each has a part for everyone and a step-by-step part for technical users
 - [SMS bridge](https://docs.mishmesh.network/guides/sms-bridge/)
 - [Building a message gateway (technical)](https://docs.mishmesh.network/guides/gateway-implementation/)
 
+**Open to every open network:** MishMesh accepts a bridge to any protocol that is open source and still developed; a gateway is a pluggable block. Candidates (Reticulum through microReticulum/Reticulum-rs, LoRa APRS, MeshCom, LoRaWAN, Bitchat, Briar, Delta Chat, Freifunk and more), with licences and last releases: [Open mesh and LoRa projects](https://docs.mishmesh.network/research/open-mesh-projects/).
+
 Licensed radio amateurs: see [[DMR Bridge]]. Tested a bridge? Add your result to [[Field Tests]].
 
 Po polsku: [[Mosty|PL-Mosty]].

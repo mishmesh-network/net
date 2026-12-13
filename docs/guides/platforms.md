@@ -65,7 +65,7 @@ Microcontrollers (Raspberry Pi Pico and Pico 2 with RP2040/RP2350, ESP32, nRF52)
 | Board | Role in MishMesh | Firmware |
 |---|---|---|
 | Raspberry Pi Pico / Pico W / Pico 2 + SX1262 LoRa module (Waveshare Pico-LoRa-SX1262, RAK11310) | LoRa node, connected to a Box over USB serial (capability `serial-radio`), or a standalone repeater | Meshtastic (supported on RP2040 with the Waveshare module), MeshCore |
-| ESP32-S3 / nRF52840 LoRa boards (Heltec V3/V4, LilyGO T-Beam, RAK4631) | LoRa node or RNode for Reticulum on an Anchor | Meshtastic, MeshCore, RNode |
+| ESP32-S3 / nRF52840 LoRa boards (Heltec V3/V4, LilyGO T-Beam, RAK4631) | LoRa node or RNode for Reticulum on an Anchor | Meshtastic, MeshCore, RNode, LoRa APRS, MeshCom, microReticulum; see [open mesh and LoRa projects](../research/open-mesh-projects.md) |
 | ESP32 (plain) | Improv setup helper, sensor, small serial bridge | own firmware later |
 
 The Box finds such a radio by its USB ID and runs the matching gateway block. Flashing works from the browser over Web Serial (see [provisioning](../architecture/provisioning.md)). A separate MM firmware for microcontrollers is not planned now: the existing LoRa firmwares already cover the radio part.

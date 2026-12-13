@@ -8,7 +8,7 @@ Any unused smartphone (a spare one, a replaced one, often an old one from a draw
 
 | Role | What the phone does | Platform | Root needed |
 |---|---|---|---|
-| **Phone Gate** | Screen, brain and Wi-Fi uplink of a radio with a proper antenna: Meshtastic/MeshCore/RNode LoRa node over BLE or USB, APRS TNC, RTL-SDR (receive only) | Android; iOS for BLE LoRa only | No |
+| **Phone Gate** | Screen, brain and Wi-Fi uplink of a radio with a proper antenna: Meshtastic/MeshCore/RNode (or another open LoRa firmware) node over BLE or USB, APRS TNC, RTL-SDR (receive only) | Android; iOS for BLE LoRa only | No |
 | **Phone Spot** | Local Wi-Fi access point (`LocalOnlyHotspot` or system hotspot) serving the captive page, chat, map and Kiwix | Android 8+ | No |
 | **Phone Box (leaf)** | Replaces the Pi next to a stock router: runs the router driver over Wi-Fi or USB Ethernet, joins Yggdrasil (official Android app), reports to the map; no island mesh | Android | No |
 | **Phone Box (full)** | Full Linux node: batman-adv, Yggdrasil, rnsd, mm-agent | postmarketOS or rooted Android | Yes |
