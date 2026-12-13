@@ -112,7 +112,7 @@ jobs:
           fi
 
       - name: Cache base image
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: image/out/cache
           key: base-${{ matrix.board }}-${{ hashFiles(format('image/boards/{0}.env', matrix.board)) }}
