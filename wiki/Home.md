@@ -4,6 +4,8 @@ Welcome to the community wiki of **MishMesh Network**: an open mesh network buil
 
 The official, reviewed documentation lives in [`docs/`](https://github.com/mishmesh-network/net/tree/main/docs). This wiki is for community knowledge that changes fast: field notes, local groups, router tips and build logs.
 
+Po polsku: [[Strona główna|PL-Strona-glowna]].
+
 ## Pages
 
 - [[Getting Started]]
