@@ -4,4 +4,4 @@
 package version
 
 // Version is the semantic version of the MishMesh agent.
-const Version = "0.0.6" // x-release-please-version
+const Version = "0.0.7" // x-release-please-version
