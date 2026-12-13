@@ -33,7 +33,7 @@ Pair each unused stock router with a small **MishMesh Box** (a Linux microcomput
 - **Island mesh**: 802.11s + batman-adv between Boxes on a dedicated 5 GHz channel.
 - **Global network**: Yggdrasil, IPv6 addresses derived from keys, no central address plan.
 - **Resilience layer**: unmodified Reticulum + LXMF for store-and-forward messages over LoRa and radio when no IP link exists.
-- **Services and gateways**: portal, chat, offline knowledge and maps; Meshtastic, MeshCore, SMS, APRS on Anchors.
+- **Services and gateways**: portal, chat, offline knowledge and maps; Meshtastic, MeshCore, Reticulum, SMS, APRS on Anchors, and gateway blocks for any other open, maintained network ([candidates](research/open-mesh-projects.md)).
 
 See [ADR 0004](adr/0004-ip-core-reticulum-resilience-layer.md) and [Reticulum in MishMesh](architecture/reticulum.md).
 
