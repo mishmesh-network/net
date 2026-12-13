@@ -27,7 +27,7 @@ Najpraktyczniejsza jest ścieżka A: odbiorca zostaje przy swoim zwykłym DMR, b
 2. **Nadawca**: licencjonowany krótkofalowiec z tożsamością MishMesh powiązaną ze znakiem (zob. §4).
 3. **Gate**: loguje się do APRS-IS znakiem i kodem passcode nadawcy i wysyła jedną wiadomość APRS:
 
-    ```
+    ```text
     SP6XYZ>APRS,TCPIP*::SP6ABC-7 :Czesc z MishMesh{01
     ```
 
@@ -54,7 +54,7 @@ Wniosek: DM-32UV jest dobrym **urządzeniem końcowym** (odbiera SMS), ale nie m
 
 ## 3. Architektura bramki w MishMesh
 
-```
+```text
 użytkownik MishMesh ──(czat/LXMF przez MM)──► Gate (Box)
                                               ├─ tożsamość: klucz MM ↔ znak ↔ DMR ID
                                               ├─ zasady: licencjonowany nadawca? otwarty tekst? limit
