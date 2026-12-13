@@ -177,3 +177,7 @@ Dla LoRa licz **bajty**, nie znaki: polska litera to 2 bajty, emoji 4.
 | Ochrona danych | kolejka i logi minimalne | numery telefonów to dane osobowe (RODO) |
 
 Krótkofalarstwo to co innego (znak wywoławczy, bez szyfrowania, nadają tylko licencjonowani): zob. [most DMR](dmr-bridge.md).
+
+## Bramki do innych sieci
+
+Ten sam potok pasuje do każdej sieci. MishMesh przyjmuje bloki bramek dla każdego protokołu, który jest open source i wciąż rozwijany (zasada i kandydaci: [otwarte projekty mesh i LoRa](../research/open-mesh-projects.md)). Nowy blok potrzebuje tylko manifestu w `spec/blocks/`, własnego programu (`run.exec`, dowolny język) i wpisu w [tabeli bramek](https://github.com/mishmesh-network/net/blob/main/services/gateways/README.md); agent i trzon się nie zmieniają. W dokumentacji bloku napisz, co przenosi, jaki ma limit rozmiaru i gdzie kończy się szyfrowanie end-to-end.

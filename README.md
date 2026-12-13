@@ -57,7 +57,7 @@ MishMesh is not an anonymity network and not an internet provider; see [how we d
 | An **integration layer** over proven open protocols: an **IP core** ([batman-adv](https://www.open-mesh.org) over 802.11s, [Yggdrasil](https://yggdrasil-network.github.io), WireGuard) plus an optional [Reticulum](https://reticulum.network) resilience layer | Yet another network stack invented from scratch, or a fork of one |
 | A **small MishMesh Box** (Box Lite on OpenWrt, or Box Pro on a Raspberry Pi class computer) that turns a stock, unflashable router into a mesh access point | A firmware you must flash onto every router |
 | A network of **islands** (flat, building, village, town) that work fully **offline**, joined by bridges when possible | A promise of a global internet replacement at fibre speeds |
-| **Gateways** to Meshtastic, MeshCore, amateur radio, CB, SMS and messengers | A way around radio regulations |
+| **Gateways** to Meshtastic, MeshCore, Reticulum, amateur radio, CB, SMS, messengers and any other open, maintained network ([candidates](docs/research/open-mesh-projects.md)) | A way around radio regulations |
 | **Open**: code, protocols, documentation and the node map | A token sale |
 
 ## How it works
@@ -126,7 +126,7 @@ All videos: [MishMesh Network on YouTube](https://www.youtube.com/@mishmesh.netw
 
 - **Have an unused router?** Open a [router report](https://github.com/mishmesh-network/net/issues/new?template=router_report.yml). We are building the list of the 20 to 30 most common models per country.
 - **Developer (Go, Python, networking, OpenWrt)?** Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AI_POLICY.md](AI_POLICY.md), and pick an issue labelled [`good first issue`](https://github.com/mishmesh-network/net/labels/good%20first%20issue).
-- **Radio amateur, Meshtastic, MeshCore or Reticulum user?** Help design the [gateways](docs/architecture/gateways.md).
+- **Radio amateur, or a user of Meshtastic, MeshCore, Reticulum, LoRa APRS, MeshCom or another open mesh?** Help design the [gateways](docs/architecture/gateways.md).
 - **Translator?** See [docs/community/translations.md](docs/community/translations.md).
 - **Municipality, fire brigade or NGO?** Write to [partners@mishmesh.network](mailto:partners@mishmesh.network).
 
@@ -148,7 +148,7 @@ Our allies and the projects we build on are listed in [ALLIES.md](ALLIES.md).
 
 ## Related projects
 
-MishMesh builds on and aims to be compatible with open projects such as Reticulum, Meshtastic®, MeshCore, Yggdrasil, OpenWrt, LibreMesh, B.A.T.M.A.N. advanced, WireGuard® and Matrix. MishMesh is an independent community project and is not affiliated with or endorsed by them. The full list with licences and trademark notices is in [docs/related-projects.md](docs/related-projects.md).
+MishMesh builds on and aims to be compatible with open projects such as Reticulum, Meshtastic®, MeshCore, Yggdrasil, OpenWrt, LibreMesh, B.A.T.M.A.N. advanced, WireGuard® and Matrix. MishMesh is an independent community project and is not affiliated with or endorsed by them. The full list with licences and trademark notices is in [docs/related-projects.md](docs/related-projects.md). MishMesh is open to every protocol that is open source and still developed; a comparison of LoRa and other mesh projects, with licences and activity, is in [docs/research/open-mesh-projects.md](docs/research/open-mesh-projects.md).
 
 Meshtastic® is a registered trademark of Meshtastic LLC. OpenWrt is a registered trademark of Software Freedom Conservancy. "WireGuard" and the "WireGuard" logo are registered trademarks of Jason A. Donenfeld. Matrix is a trademark of The Matrix.org Foundation. LoRa® is a trademark of Semtech Corporation. Raspberry Pi is a trademark of Raspberry Pi Ltd.
 

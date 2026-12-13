@@ -33,3 +33,14 @@ jobs:
     uses: ./.github/workflows/image.yml
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
+
+  # Announce on Discord only after the images are attached; a failed image
+  # build means no announcement (docs/guides/releasing.md).
+  announce:
+    needs: [release-please, image]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    uses: ./.github/workflows/announce-release.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+    secrets:
+      DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}

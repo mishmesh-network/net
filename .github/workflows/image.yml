@@ -112,7 +112,7 @@ jobs:
           fi
 
       - name: Cache base image
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: image/out/cache
           key: base-${{ matrix.board }}-${{ hashFiles(format('image/boards/{0}.env', matrix.board)) }}
@@ -147,7 +147,7 @@ jobs:
           mv ${{ steps.v.outputs.name }}.* ../../dist/
           cd ../../dist && sha256sum * > SHA256SUMS.${{ matrix.board }} && cat SHA256SUMS.${{ matrix.board }} && ls -la
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mm-os-${{ matrix.board }}
           path: dist/
@@ -178,7 +178,7 @@ jobs:
           LAB_NODE_NAME=arm64-ci python3 lab/pve/mmn-lab-payload.py "$RUNNER_TEMP/payload.json"
           lab/qemu/boot-smoke-x86.sh "$(ls img/*.img.xz | head -n1)" --arch arm64 --slot "$RUNNER_TEMP/payload.json" --workdir "$RUNNER_TEMP/arm64"
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: qemu-console-arm64
           path: ${{ runner.temp }}/arm64/*.log
@@ -203,7 +203,7 @@ jobs:
           LAB_NODE_NAME=x86-ci python3 lab/pve/mmn-lab-payload.py "$RUNNER_TEMP/payload.json"
           lab/qemu/boot-smoke-x86.sh "$(ls img/*.img.xz | head -n1)" --slot "$RUNNER_TEMP/payload.json" --workdir "$RUNNER_TEMP/x86"
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: qemu-console-x86
           path: ${{ runner.temp }}/x86/*.log
@@ -235,7 +235,7 @@ jobs:
           cat SHA256SUMS.* > SHA256SUMS && rm SHA256SUMS.* && cat SHA256SUMS
 
       - name: Attest build provenance (Sigstore)
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/*
 

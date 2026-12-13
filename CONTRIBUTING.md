@@ -10,7 +10,7 @@ By taking part you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 |---|---|
 | Owner of an unused router | Open a [router report](https://github.com/mishmesh-network/net/issues/new?template=router_report.yml) with the model, firmware version and screenshots of the admin UI |
 | Developer (Go, Python, networking, OpenWrt, embedded Linux) | Issues labelled `good first issue` or `help wanted` |
-| Radio amateur, Meshtastic, MeshCore or Reticulum user | Gateway design in [docs/architecture/gateways.md](docs/architecture/gateways.md) |
+| Radio amateur, or user of Meshtastic, MeshCore, Reticulum, LoRa APRS, MeshCom or another open mesh | Gateway design in [docs/architecture/gateways.md](docs/architecture/gateways.md) |
 | Writer or translator | [docs/community/translations.md](docs/community/translations.md) |
 | Designer | Portal UI, enclosures, antenna mounts, diagrams |
 | Field tester | Range tests and node reports in the [wiki](https://github.com/mishmesh-network/net/tree/main/wiki) |
