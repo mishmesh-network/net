@@ -25,7 +25,17 @@ VER="${TAG#v}"; NAME="mm-os-$VER-$LAB_BOARD"; TOOLPY=mm_image.py
 # releases before the MMN -> MM rename (2026-12-10) use mmn-os-* and mmn_image.py
 if ! curl -fsIL -m 30 -o /dev/null "https://github.com/$LAB_REPO/releases/download/$TAG/$NAME.img.xz.sha256"; then NAME="mmn-os-$VER-$LAB_BOARD"; TOOLPY=mmn_image.py; fi
 CUR=$(sed -n 's/^release=//p' "$VMDIR/current/release.txt" 2>/dev/null || true)
-if [ "$CUR" = "$VER" ] && [ "$FORCE" = 0 ]; then log "up to date ($VER)"; exit 0; fi
+run_t0() {  # unit tests of the same tag; a failure is recorded, the VM stays on the release
+  [ -n "${LAB_T0_CTID:-}" ] || return 0
+  local T0; if "$HERE/mmn-lab-t0.sh" run "$TAG" 9>&-; then T0=PASS; else T0=FAIL; fi
+  echo "$(date -u +%FT%TZ) $VER T0 $T0" >> "$LAB_DIR/history.log"; echo "$T0" > "$VMDIR/t0.txt"
+}
+if [ "$CUR" = "$VER" ] && [ "$FORCE" = 0 ]; then
+  log "up to date ($VER)"
+  # retry T0 that did not pass for this release (e.g. a lab fix merged after the deploy)
+  if [ -n "${LAB_T0_CTID:-}" ] && [ "$(cat "$VMDIR/t0.txt" 2>/dev/null)" != PASS ]; then log "T0 not passed for $VER, re-running"; run_t0; fi
+  exit 0
+fi
 log "deploying $VER (current: ${CUR:-none})"
 REL="$LAB_DIR/releases/$TAG"; mkdir -p "$REL"; cd "$REL"
 DL="https://github.com/$LAB_REPO/releases/download/$TAG"
@@ -63,10 +73,7 @@ set_kernel "$VMDIR/current"
 : > "$VMDIR/console.log"; qm start "$LAB_VMID" 9>&-  # the VM must not inherit the lock
 if "$HERE/mmn-lab-smoke.sh" --expect "$VER"; then
   log "OK: $VER running"; echo "$(date -u +%FT%TZ) $VER OK" >> "$LAB_DIR/history.log"
-  if [ -n "${LAB_T0_CTID:-}" ]; then  # unit tests of the same tag; a failure is recorded, the VM stays on the release
-    if "$HERE/mmn-lab-t0.sh" run "$TAG" 9>&-; then T0=PASS; else T0=FAIL; fi
-    echo "$(date -u +%FT%TZ) $VER T0 $T0" >> "$LAB_DIR/history.log"; echo "$T0" > "$VMDIR/t0.txt"
-  fi
+  run_t0
 else
   log "smoke test FAILED, rolling back to ${CUR:-snapshot}"; echo "$(date -u +%FT%TZ) $VER FAILED" >> "$LAB_DIR/history.log"
   cp "$VMDIR/console.log" "$LAB_DIR/failed-$VER-$(date +%Y%m%d%H%M).console.log"
