@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Announce a MishMesh OS release in the Discord #welcome channel (announce-release.yml).
+"""Announce a MishMesh OS release on Discord, one post per language (announce-release.yml).
 
-Reads the GitHub Release of TAG, turns its release-please notes into one short
-English + Polish post with links to the release notes and CHANGELOG.md, and sends it
-to the Discord webhook in DISCORD_RELEASES_WEBHOOK. Mentions are disabled, so the
-post can never ping @everyone or a role.
+The Discord server keeps one language per channel: the main channels (#welcome
+included) are English only, and every other language has its own channel.
+Reads the GitHub Release of TAG and turns its release-please notes into:
+- an English post, sent to the webhook in DISCORD_RELEASES_WEBHOOK (#welcome);
+- a post in each other language in LANGUAGES, sent to the webhook in
+  DISCORD_RELEASES_WEBHOOK_<LANG> (e.g. DISCORD_RELEASES_WEBHOOK_PL -> #polski).
+A language whose webhook is not set is skipped. Every post links the release notes
+and CHANGELOG.md. Mentions are disabled, so a post can never ping @everyone or a role.
 
 Standard library only.
 Usage: GITHUB_TOKEN=... GITHUB_REPOSITORY=owner/repo DISCORD_RELEASES_WEBHOOK=... \
+       DISCORD_RELEASES_WEBHOOK_PL=... \
        announce_release.py --tag v0.0.7 [--pl "Krótki opis po polsku"] [--dry-run]
        announce_release.py --notes-file notes.md --tag v0.0.7 --dry-run   (offline test)
 """
@@ -27,13 +32,34 @@ API = "https://api.github.com"
 DISCORD_LIMIT = 2000  # characters in one Discord message
 MAX_ITEMS = 8
 
-# release-please section headings -> (English label, Polish label)
+# release-please section headings -> English label
 SECTIONS = {
-    "features": ("New", "nowości"),
-    "bug fixes": ("Fixes", "poprawki"),
-    "performance improvements": ("Faster", "przyspieszenia"),
-    "reverts": ("Reverted", "wycofane zmiany"),
-    "documentation": ("Docs", "dokumentacja"),
+    "features": "New",
+    "bug fixes": "Fixes",
+    "performance improvements": "Faster",
+    "reverts": "Reverted",
+    "documentation": "Docs",
+}
+
+# Other languages, each posted to its own channel. The automatic text only counts
+# the changes per section (the change list itself stays English, in the release
+# notes); a person can replace it with a written summary (--pl etc.).
+# To add a language: add an entry here, a webhook secret
+# DISCORD_RELEASES_WEBHOOK_<CODE> and an input in announce-release.yml.
+LANGUAGES = {
+    "pl": {
+        "title": "🚀 **MM OS v{version} już jest**",
+        "sections": {
+            "features": "nowości",
+            "bug fixes": "poprawki",
+            "performance improvements": "przyspieszenia",
+            "reverts": "wycofane zmiany",
+            "documentation": "dokumentacja",
+        },
+        "counts": "W tej wersji: {counts}. Pełna lista zmian (po angielsku) jest w informacjach o wydaniu.",
+        "empty": "Wydanie porządkowe, szczegóły w informacjach o wydaniu.",
+        "links": "Informacje o wydaniu: <{release}>\nLista zmian: <{changelog}>",
+    },
 }
 
 BULLET = re.compile(r"^\s*[*-]\s+(.*)$")
@@ -61,16 +87,20 @@ def parse_notes(body: str) -> list[tuple[str, list[str]]]:
     return [(h, items) for h, items in sections if items]
 
 
-def build_message(repo: str, tag: str, notes: str, pl_summary: str = "") -> str:
+def _urls(repo: str, tag: str) -> tuple[str, str]:
+    return (f"https://github.com/{repo}/releases/tag/{tag}",
+            f"https://github.com/{repo}/blob/main/CHANGELOG.md")
+
+
+def build_message(repo: str, tag: str, notes: str) -> str:
+    """The English post for #welcome."""
     version = tag.lstrip("v")
-    release_url = f"https://github.com/{repo}/releases/tag/{tag}"
-    changelog_url = f"https://github.com/{repo}/blob/main/CHANGELOG.md"
+    release_url, changelog_url = _urls(repo, tag)
     sections = parse_notes(notes)
 
-    en_lines, pl_counts, shown = [], [], 0
+    en_lines, shown = [], 0
     for heading, items in sections:
-        en_label, pl_label = SECTIONS.get(heading.lower(), (heading, heading.lower()))
-        pl_counts.append(f"{pl_label}: {len(items)}")
+        en_label = SECTIONS.get(heading.lower(), heading)
         for item in items:
             if shown >= MAX_ITEMS:
                 break
@@ -82,29 +112,33 @@ def build_message(repo: str, tag: str, notes: str, pl_summary: str = "") -> str:
     if not en_lines:
         en_lines.append("• Maintenance release, see the release notes.")
 
-    if pl_summary.strip():
-        pl_body = pl_summary.strip()
-    elif pl_counts:
-        pl_body = "W tej wersji: " + ", ".join(pl_counts) + ". Lista zmian (po angielsku) jest wyżej i w informacjach o wydaniu."
-    else:
-        pl_body = "Wydanie porządkowe, szczegóły w informacjach o wydaniu."
-
     parts = [
         f"🚀 **MM OS v{version} is out**",
         "\n".join(en_lines),
         f"Release notes: <{release_url}>\nChangelog: <{changelog_url}>",
-        f"🇵🇱 **MM OS v{version} już jest**",
-        pl_body,
-        f"Informacje o wydaniu: <{release_url}>\nLista zmian: <{changelog_url}>",
     ]
     message = "\n\n".join(parts)
-    if len(message) > DISCORD_LIMIT:
-        # Drop list items from the end until it fits; links and the Polish part always stay.
-        while len(message) > DISCORD_LIMIT and len(en_lines) > 1:
-            en_lines.pop(-2 if en_lines[-1].startswith("• …") else -1)
-            parts[1] = "\n".join(en_lines + ["• …more in the release notes"])
-            message = "\n\n".join(parts)
+    # Drop list items from the end until it fits; the links always stay.
+    while len(message) > DISCORD_LIMIT and len(en_lines) > 1:
+        en_lines.pop(-2 if en_lines[-1].startswith("• …") else -1)
+        parts[1] = "\n".join(en_lines + ["• …more in the release notes"])
+        message = "\n\n".join(parts)
     return message[:DISCORD_LIMIT]
+
+
+def build_translated(lang: str, repo: str, tag: str, notes: str, summary: str = "") -> str:
+    """The post for one language in LANGUAGES: a summary written by a person, or change counts."""
+    t = LANGUAGES[lang]
+    release_url, changelog_url = _urls(repo, tag)
+    if summary.strip():
+        body = summary.strip()
+    else:
+        counts = [f"{t['sections'].get(h.lower(), h.lower())}: {len(items)}" for h, items in parse_notes(notes)]
+        body = t["counts"].format(counts=", ".join(counts)) if counts else t["empty"]
+    links = t["links"].format(release=release_url, changelog=changelog_url)
+    title = t["title"].format(version=tag.lstrip("v"))
+    room = DISCORD_LIMIT - len(title) - len(links) - 4
+    return "\n\n".join([title, body[:room], links])
 
 
 def github_release(repo: str, tag: str, token: str) -> dict:
@@ -134,7 +168,7 @@ def post_discord(webhook: str, content: str) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tag", required=True, help="release tag, e.g. v0.0.7")
-    ap.add_argument("--pl", default="", help="optional Polish summary written by a person")
+    ap.add_argument("--pl", default="", help="optional Polish summary written by a person (#polski post)")
     ap.add_argument("--notes-file", help="read release notes from this file instead of the GitHub API")
     ap.add_argument("--dry-run", action="store_true", help="print the post, do not send it")
     args = ap.parse_args()
@@ -149,17 +183,23 @@ def main() -> None:
             sys.exit(f"{args.tag} is a draft release; not announcing it")
         notes = release.get("body") or ""
 
-    message = build_message(repo, args.tag, notes, args.pl)
-    print(message)
-    print(f"\n({len(message)} characters)")
+    posts = [("en", "DISCORD_RELEASES_WEBHOOK", build_message(repo, args.tag, notes))]
+    summaries = {"pl": args.pl}
+    for lang in LANGUAGES:
+        posts.append((lang, f"DISCORD_RELEASES_WEBHOOK_{lang.upper()}",
+                      build_translated(lang, repo, args.tag, notes, summaries.get(lang, ""))))
+
+    for lang, secret, message in posts:
+        print(f"--- {lang} -> {secret} ({len(message)} characters) ---\n{message}\n")
     if args.dry_run:
         return
-    webhook = os.environ.get("DISCORD_RELEASES_WEBHOOK", "").strip()
-    if not webhook:
-        print("::warning::DISCORD_RELEASES_WEBHOOK is not set; the release was not announced on Discord. "
-              "See docs/guides/releasing.md#announce-the-release.")
-        return
-    post_discord(webhook, message)
+    for lang, secret, message in posts:
+        webhook = os.environ.get(secret, "").strip()
+        if not webhook:
+            print(f"::warning::{secret} is not set; the {lang} announcement was not posted. "
+                  "See docs/guides/releasing.md#announce-the-release.")
+            continue
+        post_discord(webhook, message)
 
 
 if __name__ == "__main__":
