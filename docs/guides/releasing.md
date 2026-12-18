@@ -78,3 +78,7 @@ For each channel in the table:
 
 If a secret is missing the workflow only warns and that language is not announced:
 post it by hand in the same format, in that language's channel only.
+
+## History rewrite of 2026-12-17
+
+The history of `main` was rewritten on 2026-12-17 (commit authors and messages only; every file tree is unchanged). Rewritten commits have no associated pull requests on GitHub, so release-please could not find the last release on its own and proposed a release covering the whole history. `release-please-config.json` therefore pins `last-release-sha` to the rewritten `v0.0.7` commit. Remove that key in the pull request that follows the next release (`v0.0.8`); from then on release-please finds releases through their merged release pull requests again.
