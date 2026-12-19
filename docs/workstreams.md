@@ -1,6 +1,6 @@
 # Workstreams
 
-How the work is split. Each workstream has an owner (a maintainer, a contributor, or an AI-assisted thread supervised by a human, see [AI_POLICY.md](https://github.com/mishmesh-network/net/blob/main/AI_POLICY.md)) and a GitHub label.
+How the work is split. Each workstream has an owner (a maintainer or a contributor, see [AI_POLICY.md](https://github.com/mishmesh-network/net/blob/main/AI_POLICY.md)) and a GitHub label.
 
 | No. | Workstream | Output | Depends on | Directory |
 |---|---|---|---|---|
