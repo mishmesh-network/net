@@ -7,16 +7,16 @@ code from the pull request: it reads the PR through the GitHub API only.
 
 Level 0, rules (always): author profile, risky files in the diff, DCO sign-off, the AI
 disclosure in the PR template. Gives a rule-based recommendation without any AI.
-Level 1, GitHub Models (free allowance, GITHUB_TOKEN with models: read).
-Level 2, OpenRouter (free ":free" models only), used when GitHub Models is out of quota
-or fails. Never used for private repositories (free providers may log prompts).
-If both AI levels are unavailable the comment says so and keeps the rule-based result.
+Level 1, OpenRouter, free ":free" models only (price 0), tried one after another until one
+answers. Never used for private repositories (free providers may log prompts).
+If no free model answers the comment says so and keeps the rule-based result.
+(GitHub Models was the first AI level until GitHub retired the service on 2026-07-30.)
 
 The script only comments and labels. It never approves, merges or
 closes a pull request, and the final decision is always a maintainer's.
 
 Environment: GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_PATH, optional
-OPENROUTER_API_KEY, DISCORD_PR_WEBHOOK, PR_REVIEW_GH_MODEL, PR_REVIEW_OPENROUTER_MODELS,
+OPENROUTER_API_KEY, DISCORD_PR_WEBHOOK, PR_REVIEW_OPENROUTER_MODELS (comma-separated, first wins),
 TRUSTED_BOTS_FILE, DRY_RUN=1 (print only),
 PR_REVIEW_REQUIRE_DCO=0 and PR_REVIEW_REQUIRE_AI_DISCLOSURE=0 for repos without those rules.
 """
@@ -33,14 +33,19 @@ import urllib.parse
 import urllib.request
 
 API = "https://api.github.com"
-GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
 MARKER = "<!-- mishmesh-pr-review -->"
 AI_LABELS = {"MERGE": "ai: merge-ok", "REQUEST_CHANGES": "ai: changes", "REJECT": "ai: reject"}
 RECOMMENDATIONS = ("MERGE", "REQUEST_CHANGES", "REJECT")
-# Free GitHub Models tiers accept about 8k input tokens per request; OpenRouter free
-# models usually accept far more. Characters, roughly 3 to 4 per token.
-DIFF_BUDGET = {"github": 16000, "openrouter": 60000}
+# Free OpenRouter models have large context windows; keep the prompt modest anyway.
+DIFF_BUDGET = 60000
+# Tried first when they are free today; any other free model with a big enough context follows.
+PREFERRED_FREE_MODELS = [
+    "z-ai/glm-5.3:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "google/gemma-4-31b-it:free",
+    "prime-intellect/intellect-4:free",
+]
 
 # Paths whose change can run code in CI, on users' devices or in the release.
 # Repositories without a DCO check or an AI section in the PR template set these to 0.
@@ -363,43 +368,32 @@ def free_openrouter_models(key: str, wanted: list[str]) -> list[str]:
         if m.get("id", "").endswith(":free") and str(pr.get("prompt")) in ("0", "0.0") \
                 and str(pr.get("completion")) in ("0", "0.0"):
             free[m["id"]] = m.get("context_length") or 0
-    ordered = [w for w in wanted if w in free]
-    ordered += sorted((i for i in free if i not in ordered and free[i] >= 32000),
+    ordered = [w for w in (wanted or PREFERRED_FREE_MODELS) if w in free]
+    # "~" ids are moving aliases; skip them in the automatic choice.
+    ordered += sorted((i for i in free if i not in ordered and free[i] >= 32000 and not i.startswith("~")),
                       key=lambda i: -free[i])
-    return ordered[:3]
+    return ordered[:4]
 
 
 def ai_review(meta, files, policy_text, private_repo, log) -> tuple[dict | None, str, list[str]]:
     """Returns (result, provider description, skipped files)."""
-    gh_token = os.environ.get("GITHUB_TOKEN", "")
-    gh_model = os.environ.get("PR_REVIEW_GH_MODEL") or "openai/gpt-4.1"
-    diff, skipped = build_diff(files, DIFF_BUDGET["github"])
-    try:
-        text = call_chat(GITHUB_MODELS_URL, gh_token, gh_model, build_messages(meta, diff, policy_text))
-        res = parse_ai(text)
-        if res:
-            return res, f"GitHub Models ({gh_model})", skipped
-        log.append("GitHub Models: answer was not valid JSON")
-    except (QuotaError, HttpError, OSError) as e:
-        log.append(f"GitHub Models unavailable: {e}")
-
     key = os.environ.get("OPENROUTER_API_KEY", "")
     if private_repo:
         log.append("OpenRouter skipped: private repository")
-        return None, "", skipped
+        return None, "", []
     if not key:
         log.append("OpenRouter skipped: no OPENROUTER_API_KEY")
-        return None, "", skipped
+        return None, "", []
     wanted = [m.strip() for m in os.environ.get("PR_REVIEW_OPENROUTER_MODELS", "").split(",") if m.strip()]
     try:
         models = free_openrouter_models(key, wanted)
     except (HttpError, OSError) as e:
         log.append(f"OpenRouter model list unavailable: {e}")
-        return None, "", skipped
+        return None, "", []
     if not models:
         log.append("OpenRouter: no free model available")
-        return None, "", skipped
-    diff, skipped = build_diff(files, DIFF_BUDGET["openrouter"])
+        return None, "", []
+    diff, skipped = build_diff(files, DIFF_BUDGET)
     for model in models:
         try:
             text = call_chat(f"{OPENROUTER_URL}/chat/completions", key, model,
@@ -440,8 +434,8 @@ def render_comment(rec, rec_reasons, provider, ai, profile, farm, high, notes, p
         out += ["", f"> AI review skipped: {ai_skipped_reason}. Add the `ai-review` label to force it."]
     else:
         out.append(f"**Recommendation:** `{rec}` (rule checks only)")
-        out += ["", ("> ⚠️ **AI review unavailable.** The free GitHub Models and OpenRouter allowances "
-                     "are used up or unreachable. The result below comes from the rule checks only. "
+        out += ["", ("> ⚠️ **AI review unavailable.** No free OpenRouter model answered "
+                     "(daily allowance used up or service unreachable). The result below comes from the rule checks only. "
                      "Add the `ai-review` label to try again later.")]
     out += ["", "### Rule checks", ""]
     out += [f"- {r}" for r in rec_reasons]
