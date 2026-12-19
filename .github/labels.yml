@@ -10,7 +10,6 @@
 - { name: "area: rns",            color: "1d4ed8", description: "Reticulum configuration and bridges; extra human review" }
 - { name: "area: openwrt",        color: "1d4ed8", description: "OpenWrt feed, Box Lite, native nodes" }
 - { name: "area: lab",            color: "1d4ed8", description: "Tests, simulations, measurements" }
-- { name: "ai-assisted",          color: "c5def5", description: "Contribution made with AI assistance (see AI_POLICY.md)" }
 - { name: "area: drivers",        color: "1d4ed8", description: "Router web-UI drivers" }
 - { name: "area: gateways",       color: "1d4ed8", description: "Meshtastic, MeshCore, APRS, SMS, radio, Matrix" }
 - { name: "area: image",          color: "1d4ed8", description: "Box Pro system image" }

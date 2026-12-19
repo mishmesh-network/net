@@ -5,7 +5,7 @@ MishMesh Network is developed with the help of AI coding assistants. We say so o
 ## Rules for every contribution
 
 1. **A human is responsible.** Whoever opens a pull request must understand every line of it and be able to explain and maintain it. "The AI wrote it" is never an answer in review.
-2. **Disclose assistance.** Tick the AI checkbox in the pull request template and say briefly what was assisted (for example "tests drafted with an assistant, reviewed and edited by me").
+2. **No AI signatures.** Commits, branch names and pull request descriptions carry no AI tool markers: no `Co-Authored-By` lines for tools, no "Generated with/by …" footers, no links to AI sessions, no "written by <tool>" notes and no AI disclosure checkboxes. The person who opens the pull request is its author and answers for it under rule 1.
 3. **Human review before merge.** Every pull request needs at least one approving review from a human maintainer who is not the author. Security-relevant and protocol changes need two.
 4. **No laundering of other people's code.** Do not use an AI tool to reproduce, translate or "re-implement" code from another project whose licence forbids it or does not allow it to be relicensed under our licence.
 5. **Tests and sources.** Generated code must come with tests. Claims in documentation must cite a source or a measurement.

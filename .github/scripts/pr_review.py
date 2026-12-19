@@ -18,7 +18,8 @@ closes a pull request, and the final decision is always a maintainer's.
 Environment: GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_PATH, optional
 OPENROUTER_API_KEY, DISCORD_PR_WEBHOOK, PR_REVIEW_OPENROUTER_MODELS (comma-separated, first wins),
 TRUSTED_BOTS_FILE, DRY_RUN=1 (print only),
-PR_REVIEW_REQUIRE_DCO=0 and PR_REVIEW_REQUIRE_AI_DISCLOSURE=0 for repos without those rules.
+PR_REVIEW_REQUIRE_DCO=0 for repos without DCO, PR_REVIEW_REQUIRE_AI_DISCLOSURE=1 to require
+an AI checkbox (off by default: the project uses no AI signatures).
 """
 
 from __future__ import annotations
@@ -50,7 +51,7 @@ PREFERRED_FREE_MODELS = [
 # Paths whose change can run code in CI, on users' devices or in the release.
 # Repositories without a DCO check or an AI section in the PR template set these to 0.
 REQUIRE_DCO = os.environ.get("PR_REVIEW_REQUIRE_DCO", "1") != "0"
-REQUIRE_AI_DISCLOSURE = os.environ.get("PR_REVIEW_REQUIRE_AI_DISCLOSURE", "1") != "0"
+REQUIRE_AI_DISCLOSURE = os.environ.get("PR_REVIEW_REQUIRE_AI_DISCLOSURE", "0") != "0"
 
 HIGH_RISK = [
     (r"^\.github/", "GitHub configuration or workflows"),

@@ -25,9 +25,5 @@
 - [ ] `pre-commit run --all-files` passes
 - [ ] No credentials, keys or personal data in the diff
 - [ ] No code copied, translated or derived from Reticulum or other projects with incompatible licences
-
-## AI assistance ([AI_POLICY.md](../AI_POLICY.md))
-
-- [ ] No AI assistance was used
-- [ ] AI assistance was used for: <!-- e.g. drafting tests, docs wording -->. I have reviewed, understood and tested every line and take responsibility for it.
+- [ ] I understand every line of this change and answer for it ([AI_POLICY.md](../AI_POLICY.md))
 - [ ] Radio-related code respects band rules (no encryption on amateur bands, power and duty-cycle limits)
