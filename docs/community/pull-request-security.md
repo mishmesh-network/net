@@ -18,9 +18,8 @@ The bot never approves, merges or closes a pull request. A person always decides
 The bot is our own script, `.github/scripts/pr_review.py`, run by `.github/workflows/pr-review.yml`.
 
 - **Rules (always):** account age, how many pull requests the account opened across GitHub in the last 7 days and in how many repositories, requests for testimonials or endorsements, changes to workflows, scripts, build, signing or update code, dependencies, binary or minified files, obfuscated content, missing `Signed-off-by` lines, unticked AI disclosure.
-- **Free AI, first choice:** [GitHub Models](https://docs.github.com/en/github-models) through the workflow's own token. Paid usage stays off, so it costs nothing.
-- **Free AI, fallback:** OpenRouter, only with models whose ID ends in `:free` and whose listed price is zero. Used when GitHub Models is out of its free allowance. Never used for private repositories, because free providers may log prompts.
-- **No AI available:** the comment says so and keeps the rule-based result. Adding the `ai-review` label runs the review again.
+- **Free AI:** OpenRouter, only with models whose ID ends in `:free` and whose listed price is zero, tried one after another (the repository variable `PR_REVIEW_OPENROUTER_MODELS` sets the order). The OpenRouter account has no credits, so nothing can be charged. Never used for private repositories, because free providers may log prompts. (GitHub Models, the first choice in the original design, was retired by GitHub on 30 July 2026.)
+- **No AI available:** when no free model answers, the comment says so and keeps the rule-based result. Adding the `ai-review` label runs the review again.
 
 The model never gets tools or credentials. It only reads the diff, and everything written by the pull request author is marked as untrusted data in the prompt.
 
