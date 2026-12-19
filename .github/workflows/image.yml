@@ -81,7 +81,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ env.TAG || github.sha }}
           fetch-depth: 0
@@ -93,7 +93,7 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "name=mm-os-$v-${{ matrix.board }}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: { go-version-file: agent/go.mod, cache-dependency-path: agent/go.mod }
 
       - name: Build mm-agent
@@ -112,7 +112,7 @@ jobs:
           fi
 
       - name: Cache base image
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: image/out/cache
           key: base-${{ matrix.board }}-${{ hashFiles(format('image/boards/{0}.env', matrix.board)) }}
@@ -147,7 +147,7 @@ jobs:
           mv ${{ steps.v.outputs.name }}.* ../../dist/
           cd ../../dist && sha256sum * > SHA256SUMS.${{ matrix.board }} && cat SHA256SUMS.${{ matrix.board }} && ls -la
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mm-os-${{ matrix.board }}
           path: dist/
@@ -167,9 +167,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { ref: "${{ env.TAG || github.sha }}" }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: mm-os-generic-arm64, path: img }
       - name: Boot
         run: |
@@ -178,7 +178,7 @@ jobs:
           LAB_NODE_NAME=arm64-ci python3 lab/pve/mmn-lab-payload.py "$RUNNER_TEMP/payload.json"
           lab/qemu/boot-smoke-x86.sh "$(ls img/*.img.xz | head -n1)" --arch arm64 --slot "$RUNNER_TEMP/payload.json" --workdir "$RUNNER_TEMP/arm64"
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qemu-console-arm64
           path: ${{ runner.temp }}/arm64/*.log
@@ -190,9 +190,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { ref: "${{ env.TAG || github.sha }}" }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { name: mm-os-x86-amd64, path: img }
       - name: Boot
         run: |
@@ -203,7 +203,7 @@ jobs:
           LAB_NODE_NAME=x86-ci python3 lab/pve/mmn-lab-payload.py "$RUNNER_TEMP/payload.json"
           lab/qemu/boot-smoke-x86.sh "$(ls img/*.img.xz | head -n1)" --slot "$RUNNER_TEMP/payload.json" --workdir "$RUNNER_TEMP/x86"
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qemu-console-x86
           path: ${{ runner.temp }}/x86/*.log
@@ -219,7 +219,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with: { path: dist, pattern: mm-os-*, merge-multiple: true }
 
       - name: Merge checksums and the platform list
@@ -235,7 +235,7 @@ jobs:
           cat SHA256SUMS.* > SHA256SUMS && rm SHA256SUMS.* && cat SHA256SUMS
 
       - name: Attest build provenance (Sigstore)
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/*
 
