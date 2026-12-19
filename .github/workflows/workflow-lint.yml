@@ -1,0 +1,28 @@
+# Static security analysis of GitHub Actions workflows with zizmor (https://docs.zizmor.sh).
+# Fails on high-severity findings; .github/zizmor.yml lists the justified exceptions.
+name: Workflow lint
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/**", ".github/zizmor.yml"]
+  pull_request:
+    paths: [".github/workflows/**", ".github/zizmor.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install zizmor==1.33.1
+      - name: zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor --min-severity high --format github .github/workflows

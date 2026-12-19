@@ -1,0 +1,16 @@
+# zizmor (https://docs.zizmor.sh) configuration. Every ignore needs a reason.
+rules:
+  dangerous-triggers:
+    ignore:
+      # workflow_run on the Release workflow; runs only the default-branch workflow file
+      # and never checks out fork code (see the header of lab-bench.yml).
+      - lab-bench.yml
+      # pull_request_target without checking out or running PR code: it only reads
+      # the base branch and calls the GitHub API (see the headers of both files).
+      - external-pr-gate.yml
+      - pr-review.yml
+  cache-poisoning:
+    ignore:
+      # The image build caches the Raspberry Pi OS base image (its SHA-256 is verified
+      # after restore, image/build.sh) and the Go module cache (go.sum is verified by go).
+      - image.yml

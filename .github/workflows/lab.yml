@@ -25,8 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: lab } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: lab/scripts/ci-prepare.sh
       - run: sudo python3 -m pip install --break-system-packages -q pytest
       - name: Run scenarios
@@ -52,7 +52,7 @@ jobs:
       - if: always()
         run: sudo chmod -R a+rX "$RUNNER_TEMP/lab-logs" || true
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lab-logs
           path: |

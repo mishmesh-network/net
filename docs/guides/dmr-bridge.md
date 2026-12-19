@@ -39,7 +39,7 @@ Limits: APRS text ≤ 67 characters; some DMR handhelds show only ~127 character
 
 ## 2. What the DM-32UV can and cannot do
 
-Darek's unit: ROW variant (ribbed SK1/SK2), stock firmware `DM32.NRF.01.049`.
+Reference unit: ROW variant (ribbed SK1/SK2), stock firmware `DM32.NRF.01.049`.
 
 | Function | Stock 049 | Source |
 |---|---|---|

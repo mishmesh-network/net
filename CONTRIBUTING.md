@@ -57,6 +57,8 @@ mkdocs serve
 5. Open a pull request and fill in the template. Link the issue it closes.
 6. A human maintainer reviews within about a week. At least one human approval is required for every merge; two for protocol, security or `area: rns` changes.
 
+Pull requests from contributors outside the core team also get an automatic review comment and wait for explicit approval by the MishMesh Team before they can be merged. See [Pull request security](docs/community/pull-request-security.md).
+
 ## Commit sign-off (DCO)
 
 We use the [Developer Certificate of Origin](https://developercertificate.org). Sign off every commit:

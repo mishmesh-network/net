@@ -53,7 +53,7 @@ It is fair and grows linearly, but keys are free: a dishonest manager can invent
 Proposed refinement:
 
 - **Technical code**, automatic, from the key: `9yka.mm.internal`, with owner names under it (`alice.9yka.mm.internal`); see [Technical codes, name prefixes and uniqueness](#technical-codes-name-prefixes-and-uniqueness).
-- **One flat personal name per person key** (`darek.mm.internal`) with **unlimited subdomains** managed by the owner (`shop.darek.mm.internal`).
+- **One flat personal name per person key** (`alex.mm.internal`) with **unlimited subdomains** managed by the owner (`shop.alex.mm.internal`).
 - **Island names for everyone** (`bakery.krk.mm.internal`), managed by the island's Anchor, working offline.
 - **Registrar quotas** (for example 10 new people a month per registrar), growing with the node's age and contribution points ([ADR 0003](../adr/0003-points-before-token.md)); Anchor vouching for a registrar's first enrolment.
 - **Expiry** after one year without renewal, or after 90 days without the node for names that require one.
@@ -79,8 +79,8 @@ Added 2026-12-08 after the founder's follow-up questions. This section replaces 
 | Layer | Example | Unique? | Who checks |
 |---|---|---|---|
 | Technical ID (Snowflake) | `80351110224678912` | yes, globally | Discord's servers: 64 bits made of a millisecond timestamp, worker, process and sequence number |
-| Username (since 2023, replaced `name#1234`) | `darek` | yes, globally | Discord's central database (lowercase, 2 to 32 characters) |
-| Display name and per-server nickname | `Darek (Wroclaw)` | no | nobody; free text shown next to the username |
+| Username (since 2023, replaced `name#1234`) | `alex` | yes, globally | Discord's central database (lowercase, 2 to 32 characters) |
+| Display name and per-server nickname | `Alex (Wroclaw)` | no | nobody; free text shown next to the username |
 
 Discord has one central registry, so uniqueness is trivial there. MishMesh has no central server and islands can be cut off for months, so we cannot copy the username layer as it is. We copy the idea of three layers instead:
 
@@ -107,7 +107,7 @@ The founder's proposal fits the model directly: every node and every person with
 - DNS is case-insensitive: `WhiteBarber.9yka` is stored as `whitebarber.9yka`; the app and the panel keep the original case for display.
 - The name field appears **first** in the Box setup wizard and in the captive portal of a guest network, with a live preview (`whitebarber.9yka.mm.internal`) and a check against names already under that code.
 - Certificates: when the node is online at least once, it receives a short-lived certificate for `*.9yka.mm.internal` from the island or global issuing CA (ACME). A node that was never online serves its names over HTTP or with a self-signed certificate pinned by key in the MishMesh app, and gets a real certificate the first time it reaches an Anchor.
-- The upper layers stay optional: island names (`bakery.krk.mm.internal`, managed by the island's Anchor) and flat names (`darek.mm.internal`, in the ledger with quotas) from the naming model above.
+- The upper layers stay optional: island names (`bakery.krk.mm.internal`, managed by the island's Anchor) and flat names (`alex.mm.internal`, in the ledger with quotas) from the naming model above.
 
 ### Why the earlier example had a hyphen (`n-7f3a`)
 
@@ -161,9 +161,9 @@ Added 2026-12-08. LoRa itself (the radio modulation) has no addresses at all: a 
 |---|---|---|---|---|
 | LoRaWAN (star, not mesh) | DevAddr, 32 bits, assigned by the network server at join | DevEUI, 64 bits, set by the manufacturer | none in the protocol; names live in the operator's console | DevAddr `260B1A2C`, DevEUI `70B3D57ED005A1B2` |
 | APRS (ham radio, AX.25) | callsign + SSID | the licence | the callsign is the name | `SP6ABC-9` (mobile), `SP6ABC-10` (internet gateway) |
-| Meshtastic | 4-byte node number for sender and destination, `!ffffffff` = broadcast | node number from the radio's MAC (random if taken) + Curve25519 key since 2.5 | long name (up to ~39 bytes) and short name (up to 4 characters), both free | `!a1b2c3d4`, default long name `Meshtastic c3d4`, short name `c3d4`; user sets e.g. `Darek Wro` / `DRK` |
-| MeshCore | 1-byte prefix of the public key per hop (1 to 3 bytes in newer path encoding) | Ed25519 public key, 32 bytes | name in a signed advert, up to 32 bytes | key `a3f29c…` (64 hex), path `a3 → 7e → 15`, name `Darek Repeater` |
-| Reticulum | 16-byte destination hash | 16-byte identity hash of the key; destination = hash of identity + app name + aspects | display name in the announce (Sideband, NomadNet) | `<4faf1b2e0a077e6a9d92fa051f256038>` for `lxmf.delivery`, display name `Darek` |
+| Meshtastic | 4-byte node number for sender and destination, `!ffffffff` = broadcast | node number from the radio's MAC (random if taken) + Curve25519 key since 2.5 | long name (up to ~39 bytes) and short name (up to 4 characters), both free | `!a1b2c3d4`, default long name `Meshtastic c3d4`, short name `c3d4`; user sets e.g. `Alex Wro` / `ALX` |
+| MeshCore | 1-byte prefix of the public key per hop (1 to 3 bytes in newer path encoding) | Ed25519 public key, 32 bytes | name in a signed advert, up to 32 bytes | key `a3f29c…` (64 hex), path `a3 → 7e → 15`, name `Alex Repeater` |
+| Reticulum | 16-byte destination hash | 16-byte identity hash of the key; destination = hash of identity + app name + aspects | display name in the announce (Sideband, NomadNet) | `<4faf1b2e0a077e6a9d92fa051f256038>` for `lxmf.delivery`, display name `Alex` |
 | AREDN (Wi-Fi, ham) | IPv4 10.x derived from the MAC | MAC | node name with callsign, required by licence | `SP6ABC-ROOF.local.mesh` |
 
 Projects that **derive names from keys and need no connection or registry**:
@@ -181,7 +181,7 @@ Projects that **derive names from keys and need no connection or registry**:
 | Nostr | `npub1` + bech32 of the key | 63 | `npub1…` (63 characters) | NIP-05: `alice@example.com` checked against a web domain |
 | Briar | no visible identifier | – | – | contacts are added face to face or by link, names are local |
 
-The pattern is the same everywhere and has a name, **Zooko's triangle**: a name can be at most two of *secure*, *decentralised* and *human-friendly*. Key-derived names are secure and decentralised but long; free display names are friendly and decentralised but not secure; registries are secure and friendly but need someone to agree. MishMesh uses all three corners on purpose: the key and its code (`9yka`) are secure and decentralised, owner names under the code (`alice.9yka`) stay secure because only the key owner can create them, and flat or island names (`darek`, `bakery.krk`) are friendly and secured by the ledger or the island's Anchor. The short code also follows the LoRa lesson: short and convenient for people, with the full key always behind it.
+The pattern is the same everywhere and has a name, **Zooko's triangle**: a name can be at most two of *secure*, *decentralised* and *human-friendly*. Key-derived names are secure and decentralised but long; free display names are friendly and decentralised but not secure; registries are secure and friendly but need someone to agree. MishMesh uses all three corners on purpose: the key and its code (`9yka`) are secure and decentralised, owner names under the code (`alice.9yka`) stay secure because only the key owner can create them, and flat or island names (`alex`, `bakery.krk`) are friendly and secured by the ledger or the island's Anchor. The short code also follows the LoRa lesson: short and convenient for people, with the full key always behind it.
 
 On a LoRa link MishMesh does not invent its own addressing: a bridge uses the native identifiers of each protocol (Meshtastic node number, MeshCore key prefix, Reticulum hash) and maps them to MishMesh keys and names in the Box.
 
@@ -216,7 +216,7 @@ Answers and analysis for the founder's message of 2026-12-09. Decisions taken th
 
 ### Drop `mm` and use bare `*.internal`?
 
-Proposal under discussion: `alice.009yka.internal`, `darek.internal`, `example.com.internal` instead of the same names under `mm.internal`.
+Proposal under discussion: `alice.009yka.internal`, `alex.internal`, `example.com.internal` instead of the same names under `mm.internal`.
 
 | | `*.mm.internal` (current) | bare `*.internal` |
 |---|---|---|
@@ -255,7 +255,7 @@ All of these are computed from a hash of the key, so they **work fully offline**
 
 | Situation at first registration | What the user gets | Later |
 |---|---|---|
-| Connected to a node that has the registry (directly or through its island) | technical code **and**, if they qualify, a unique own name in the MM registry (`darek.mm.internal`) | – |
+| Connected to a node that has the registry (directly or through its island) | technical code **and**, if they qualify, a unique own name in the MM registry (`alex.mm.internal`) | – |
 | Offline (island never connected, or island without a registry copy) | technical code only, marked *provisional*, with a message: "connect to an island with the registry to claim your own name" | after joining, the user can claim a unique own name; the technical code and everything under it keep working |
 
 This is the same model as the documents describe, with clearer wording. Unique own names are scarce and valuable, so they are earned (see below), while technical codes and unlimited prefixes are free for everyone.
