@@ -40,3 +40,4 @@ Both workflows use `pull_request_target` so that they also run for forks. That t
 - `.github/trusted-bots.txt` lists bot accounts only (for example Dependabot).
 - "Merge all pull requests" means our own pull requests only. External pull requests always wait for the MishMesh Team's approval of the gate. See [AGENTS.md](https://github.com/mishmesh-network/net/blob/main/AGENTS.md) for the rules AI agents follow in this repository.
 - Settings that live outside the repository (rulesets, environments, secrets, Actions policies) are listed in the maintainer checklist in the project workspace.
+
