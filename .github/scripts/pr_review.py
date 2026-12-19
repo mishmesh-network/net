@@ -17,7 +17,8 @@ closes a pull request, and the final decision is always a maintainer's.
 
 Environment: GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_PATH, optional
 OPENROUTER_API_KEY, DISCORD_PR_WEBHOOK, PR_REVIEW_GH_MODEL, PR_REVIEW_OPENROUTER_MODELS,
-REVIEW_MAINTAINER (default porczynski), TRUSTED_AUTHORS_FILE, DRY_RUN=1 (print only).
+REVIEW_MAINTAINER (default porczynski), TRUSTED_AUTHORS_FILE, DRY_RUN=1 (print only),
+PR_REVIEW_REQUIRE_DCO=0 and PR_REVIEW_REQUIRE_AI_DISCLOSURE=0 for repos without those rules.
 """
 
 from __future__ import annotations
@@ -42,6 +43,10 @@ RECOMMENDATIONS = ("MERGE", "REQUEST_CHANGES", "REJECT")
 DIFF_BUDGET = {"github": 16000, "openrouter": 60000}
 
 # Paths whose change can run code in CI, on users' devices or in the release.
+# Repositories without a DCO check or an AI section in the PR template set these to 0.
+REQUIRE_DCO = os.environ.get("PR_REVIEW_REQUIRE_DCO", "1") != "0"
+REQUIRE_AI_DISCLOSURE = os.environ.get("PR_REVIEW_REQUIRE_AI_DISCLOSURE", "1") != "0"
+
 HIGH_RISK = [
     (r"^\.github/", "GitHub configuration or workflows"),
     (r"(^|/)CODEOWNERS$", "code owners"),
@@ -234,9 +239,9 @@ def policy_checks(commits: list[dict], body: str) -> dict:
 
 def rule_recommendation(farm: list[str], high: list[str], notes: list[str], pol: dict):
     reasons = []
-    if pol["dco_unsigned_commits"]:
+    if REQUIRE_DCO and pol["dco_unsigned_commits"]:
         reasons.append("commits without Signed-off-by (DCO): " + ", ".join(pol["dco_unsigned_commits"]))
-    if not pol["ai_disclosure_ticked"]:
+    if REQUIRE_AI_DISCLOSURE and not pol["ai_disclosure_ticked"]:
         reasons.append("AI disclosure in the PR template is not ticked (AI_POLICY.md)")
     if high:
         reasons.append("touches high-risk files; needs a careful line-by-line review")
@@ -519,7 +524,8 @@ def main() -> int:
             with open("AI_POLICY.md", encoding="utf-8") as fh:
                 policy_text = fh.read()
         except FileNotFoundError:
-            policy_text = "Every PR needs human review; disclose AI help; sign off commits (DCO)."
+            policy_text = "Every PR needs human review; AI help should be disclosed." + (
+                " Commits must be signed off (DCO)." if REQUIRE_DCO else " No DCO sign-off is required.")
         meta = {
             "repository": repo, "pr_number": number, "pr_title": pr.get("title") or "",
             "pr_body": pr.get("body") or "", "author_profile": profile, "author_flags": farm,
