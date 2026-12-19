@@ -265,7 +265,7 @@ A job that waits for a runner never fails on its own: GitHub keeps it queued for
 
 | Where | What | Catches | Fixes by itself |
 |---|---|---|---|
-| GitHub, `.github/workflows/ci-watchdog.yml`, every 15 min | `.github/scripts/ci_watchdog.py` lists jobs queued or pending longer than 30 min and says why | missing or wrong label, concurrency group held by a stuck run, runner offline or removed, host down | only with `CI_WATCHDOG_AUTO_CANCEL=true`: cancels stuck Lab bench runs that can never start or have a newer run |
+| GitHub, `.github/workflows/ci-watchdog.yml`, every hour (run by hand from the Actions tab for an immediate check) | `.github/scripts/ci_watchdog.py` lists jobs queued or pending longer than 30 min and says why | missing or wrong label, concurrency group held by a stuck run, runner offline or removed, host down | only with `CI_WATCHDOG_AUTO_CANCEL=true`: cancels stuck Lab bench runs that can never start or have a newer run |
 | Each lab host, `mmn-lab-runner-watchdog.timer`, every 5 min | `mmn-lab-runner.sh watchdog` | runner container stopped, runner service down, `mmn-lab-ci.path` down, registration deleted by GitHub, no internet in the container | starts the container (only while the isolation firewall is up) and restarts the services |
 
 **Alarm.** The GitHub watchdog opens one issue labelled `ci-watchdog`, assigned to the

@@ -1,6 +1,6 @@
 name: CI watchdog
 
-# No job may wait for a runner unnoticed. Every 15 minutes: jobs queued or pending longer than
+# No job may wait for a runner unnoticed. Every hour: jobs queued or pending longer than
 # STALL_MINUTES (default 30) open or update one issue labelled ci-watchdog (assigned to the
 # CODEOWNERS default owner) and turn this run red; the issue closes itself when the queue clears.
 # Repository variables: CI_WATCHDOG_STALL_MINUTES, CI_WATCHDOG_AUTO_CANCEL=true (cancel stuck
@@ -9,7 +9,7 @@ name: CI watchdog
 # docs/guides/test-environments.md, section "Runner watchdog".
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7 * * * *" # hourly; every 15 min used ~3,000 runner minutes a month for little gain
   workflow_dispatch:
 
 permissions:
