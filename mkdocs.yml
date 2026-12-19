@@ -82,6 +82,7 @@ nav:
       - Translations: community/translations.md
       - Brand: community/brand.md
       - How we describe MishMesh: community/messaging.md
+      - Pull request security: community/pull-request-security.md
   - Related projects: related-projects.md
   - FAQ: faq.md
   - Glossary: glossary.md
