@@ -6,9 +6,9 @@ MishMesh Network welcomes contributions from anyone. Because our code ends up in
 
 1. You open a pull request from your fork, as usual.
 2. CI workflows on your fork run only after a maintainer clicks **Approve and run**. They run with a read-only token and no secrets.
-3. The **External PR gate** labels the pull request `external` and `needs-darek` and waits.
+3. The **External PR gate** labels the pull request `external` and `approval-needed` and waits.
 4. The **PR review** bot posts one comment with a recommendation (`MERGE`, `REQUEST_CHANGES` or `REJECT`). It checks your account history, risky files, the DCO sign-off and the AI disclosure from [AI_POLICY.md](https://github.com/mishmesh-network/net/blob/main/AI_POLICY.md), and asks a free AI model for a second opinion when one is available.
-5. A maintainer reads your change and the recommendation. If the change is good, they approve the `external-pr-approval` deployment, which turns the required `external-pr-gate` check green. A new push to the pull request needs a new approval.
+5. A member of the MishMesh Team reads your change and the recommendation. If the change is good, they approve the `external-pr-approval` deployment, which turns the required `external-pr-gate` check green. A new push to the pull request needs a new approval.
 6. Then the pull request can be merged.
 
 The bot never approves, merges or closes a pull request. A person always decides.
@@ -29,14 +29,15 @@ The model never gets tools or credentials. It only reads the diff, and everythin
 Both workflows use `pull_request_target` so that they also run for forks. That trigger has access to repository secrets, so the workflows follow strict rules:
 
 - they never check out, import or run code from the pull request;
-- the gate reads `.github/trusted-authors.txt` from the base branch through the API;
-- the review checks out only its own script, the trusted-authors list and `AI_POLICY.md` from the base branch and reads the pull request through the API;
+- the gate reads `.github/trusted-bots.txt` from the base branch and the author's repository permission through the API;
+- the review checks out only its own script, the trusted-bots list and `AI_POLICY.md` from the base branch and reads the pull request through the API;
 - tokens get the smallest permissions each job needs.
 
 [zizmor](https://docs.zizmor.sh) checks every workflow change in CI (`.github/workflows/workflow-lint.yml`).
 
 ## For maintainers
 
-- Trusted accounts are listed in `.github/trusted-authors.txt`. Only add people who already have write access.
-- "Merge all pull requests" means our own pull requests only. External pull requests always wait for the maintainer's approval of the gate. See [AGENTS.md](https://github.com/mishmesh-network/net/blob/main/AGENTS.md) for the rules AI agents follow in this repository.
+- People are trusted through write access to the repository, which the MishMesh Team on GitHub grants. No personal account is named in the code. Membership of the team is managed by the organisation owners, and the same team is the reviewer of the `external-pr-approval` environment and the code owner in `CODEOWNERS`.
+- `.github/trusted-bots.txt` lists bot accounts only (for example Dependabot).
+- "Merge all pull requests" means our own pull requests only. External pull requests always wait for the MishMesh Team's approval of the gate. See [AGENTS.md](https://github.com/mishmesh-network/net/blob/main/AGENTS.md) for the rules AI agents follow in this repository.
 - Settings that live outside the repository (rulesets, environments, secrets, Actions policies) are listed in the maintainer checklist in the project workspace.

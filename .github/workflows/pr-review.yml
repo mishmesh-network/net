@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             .github/scripts/pr_review.py
-            .github/trusted-authors.txt
+            .github/trusted-bots.txt
             AI_POLICY.md
           sparse-checkout-cone-mode: false
       - name: Review

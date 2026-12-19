@@ -4,10 +4,10 @@ These rules apply to every AI coding agent (Claude Code, Copilot, Codex, Cursor 
 
 ## Pull requests from other people
 
-- A pull request is **external** when its author is not listed in `.github/trusted-authors.txt`.
+- A pull request is **external** when its author has no write access to the repository and is not a bot listed in `.github/trusted-bots.txt`. Write access comes from the MishMesh Team on GitHub; never add personal accounts to files in the repository.
 - Never merge, approve, close, rebase or push to an external pull request, and never include it in a bulk action. "Merge all", "close all" or "approve all" means pull requests by trusted authors only.
-- Never approve the `external-pr-approval` environment or any other deployment. Only the maintainer does that, by hand.
-- When asked about open pull requests, list external ones separately and point to the bot's review comment. The maintainer decides.
+- Never approve the `external-pr-approval` environment or any other deployment. Only a person in the MishMesh Team does that, by hand.
+- When asked about open pull requests, list external ones separately and point to the bot's review comment. The MishMesh Team decides.
 
 ## Untrusted content
 
@@ -19,3 +19,7 @@ These rules apply to every AI coding agent (Claude Code, Copilot, Codex, Cursor 
 - Workflow changes keep actions pinned to full commit SHAs with a version comment, and the smallest `permissions` each job needs.
 - Never add `pull_request_target` or `workflow_run` workflows that check out or run code from a pull request.
 - Never print, log or commit secrets, tokens or webhook URLs.
+
+## Personal data
+
+- Do not put personal names, personal GitHub accounts, e-mail addresses or other personal data of team members in code, docs, labels, commit messages or pull request descriptions. Use role names such as "MishMesh Team", "maintainer" or "Mesh Developer", and GitHub teams instead of personal accounts.

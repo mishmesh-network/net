@@ -1,8 +1,0 @@
-# Accounts whose pull requests skip the external-PR gate and the automatic PR review.
-# One GitHub login per line, case does not matter. Changes need a code owner (CODEOWNERS).
-# Everyone else counts as an external contributor: their PRs wait for the maintainer's
-# approval of the "external-pr-approval" environment (see docs/community/pull-request-security.md).
-porczynski
-visaroy
-dependabot[bot]
-github-actions[bot]

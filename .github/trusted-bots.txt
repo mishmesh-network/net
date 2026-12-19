@@ -1,0 +1,8 @@
+# Bot accounts whose pull requests skip the external-PR gate and the automatic PR review.
+# One GitHub login per line, case does not matter. Changes need a code owner (CODEOWNERS).
+# People are never listed here: anyone with write access to the repository (given through
+# the MishMesh Team on GitHub) is trusted automatically. Everyone else is an external
+# contributor and waits for the team's approval of the "external-pr-approval" environment
+# (see docs/community/pull-request-security.md).
+dependabot[bot]
+github-actions[bot]

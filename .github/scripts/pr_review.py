@@ -12,12 +12,12 @@ Level 2, OpenRouter (free ":free" models only), used when GitHub Models is out o
 or fails. Never used for private repositories (free providers may log prompts).
 If both AI levels are unavailable the comment says so and keeps the rule-based result.
 
-The script only comments, labels and requests a review. It never approves, merges or
+The script only comments and labels. It never approves, merges or
 closes a pull request, and the final decision is always a maintainer's.
 
 Environment: GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_PATH, optional
 OPENROUTER_API_KEY, DISCORD_PR_WEBHOOK, PR_REVIEW_GH_MODEL, PR_REVIEW_OPENROUTER_MODELS,
-REVIEW_MAINTAINER (default porczynski), TRUSTED_AUTHORS_FILE, DRY_RUN=1 (print only),
+TRUSTED_BOTS_FILE, DRY_RUN=1 (print only),
 PR_REVIEW_REQUIRE_DCO=0 and PR_REVIEW_REQUIRE_AI_DISCLOSURE=0 for repos without those rules.
 """
 
@@ -142,6 +142,11 @@ class GitHub:
 # --------------------------------------------------------------------------- level 0: rules
 
 
+# Humans are trusted through their access to the repository (granted by the maintainers'
+# team), never by a list of names in the code. Only bot accounts are listed in a file.
+TRUSTED_PERMISSIONS = {"admin", "maintain", "write"}
+
+
 def load_trusted(path: str) -> set[str]:
     try:
         with open(path, encoding="utf-8") as fh:
@@ -149,6 +154,15 @@ def load_trusted(path: str) -> set[str]:
     except FileNotFoundError:
         return set()
     return {ln.split("#", 1)[0].strip().lower() for ln in lines if ln.split("#", 1)[0].strip()}
+
+
+def has_write_access(gh: GitHub, login: str) -> bool:
+    try:
+        perm = gh.get(f"/repos/{gh.repo}/collaborators/{urllib.parse.quote(login)}/permission")
+    except HttpError as e:
+        print(f"permission check failed, treating {login} as external: {e}")
+        return False
+    return (perm.get("role_name") or perm.get("permission") or "") in TRUSTED_PERMISSIONS
 
 
 def author_profile(gh: GitHub, login: str, now: dt.datetime) -> dict:
@@ -411,7 +425,7 @@ def neutral(text, limit=600) -> str:
     return " ".join(s.split())
 
 
-def render_comment(rec, rec_reasons, provider, ai, profile, farm, high, notes, pol, skipped, log, maint,
+def render_comment(rec, rec_reasons, provider, ai, profile, farm, high, notes, pol, skipped, log,
                    ai_skipped_reason=""):
     icon = {"MERGE": "✅", "REQUEST_CHANGES": "🛠️", "REJECT": "⛔"}[rec]
     words = {"MERGE": "can be merged after a maintainer's review",
@@ -456,8 +470,8 @@ def render_comment(rec, rec_reasons, provider, ai, profile, farm, high, notes, p
     if log:
         out += ["", "<details><summary>Reviewer log</summary>", ""] + [f"- {neutral(l, 300)}" for l in log] \
                + ["", "</details>"]
-    out += ["", (f"This bot never approves or merges. Decision: @{maint} "
-                 "(approve the `external-pr-approval` deployment to let the PR merge).")]
+    out += ["", ("This bot never approves or merges. Decision: the MishMesh Team (a code owner approves "
+                 "the `external-pr-approval` deployment to let the PR merge).")]
     return "\n".join(out)
 
 
@@ -486,7 +500,6 @@ def main() -> int:
     token = os.environ["GITHUB_TOKEN"]
     repo = os.environ["GITHUB_REPOSITORY"]
     dry = os.environ.get("DRY_RUN") == "1"
-    maint = os.environ.get("REVIEW_MAINTAINER", "porczynski")
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
         event = json.load(fh)
     pr = event["pull_request"]
@@ -497,15 +510,15 @@ def main() -> int:
     if action == "labeled" and (event.get("label") or {}).get("name") != "ai-review":
         print("labeled with something else than ai-review: nothing to do")
         return 0
-    trusted = load_trusted(os.environ.get("TRUSTED_AUTHORS_FILE", ".github/trusted-authors.txt"))
-    if author.lower() in trusted and "ai-review" not in labels:
-        print(f"{author} is a trusted author: no review needed")
-        return 0
     if pr.get("draft") and action != "labeled":
         print("draft pull request: review when it is ready")
         return 0
 
     gh = GitHub(token, repo, dry)
+    bots = load_trusted(os.environ.get("TRUSTED_BOTS_FILE", ".github/trusted-bots.txt"))
+    if "ai-review" not in labels and (author.lower() in bots or has_write_access(gh, author)):
+        print(f"{author} is a trusted bot or has write access: no review needed")
+        return 0
     now = dt.datetime.now(dt.timezone.utc)
     profile = author_profile(gh, author, now)
     files = gh.paged(f"/repos/{repo}/pulls/{number}/files", 300)
@@ -545,7 +558,7 @@ def main() -> int:
         rec = ai["recommendation"]
 
     body = render_comment(rec, rule_reasons, provider, ai, profile, farm, high, notes, pol,
-                          skipped, log, maint, ai_skipped)
+                          skipped, log, ai_skipped)
     if dry:
         print(body)
     existing = None
@@ -570,11 +583,7 @@ def main() -> int:
             gh.write("DELETE", f"/repos/{repo}/issues/{number}/labels/{urllib.parse.quote(name)}", None)
         except HttpError:
             pass
-    if author.lower() != maint.lower():
-        try:
-            gh.write("POST", f"/repos/{repo}/pulls/{number}/requested_reviewers", {"reviewers": [maint]})
-        except HttpError as e:
-            print(f"review request failed: {e}")
+    # Review requests come from CODEOWNERS (the maintainers' team), not from this script.
 
     webhook = os.environ.get("DISCORD_PR_WEBHOOK", "")
     if webhook and not dry:

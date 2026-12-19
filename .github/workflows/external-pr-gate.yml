@@ -1,13 +1,15 @@
 # Gate for pull requests from outside contributors (docs/community/pull-request-security.md).
 #
-# The job "external-pr-gate" is a required status check on main. For accounts listed in
-# .github/trusted-authors.txt it passes at once. For anyone else it runs in the protected
-# environment "external-pr-approval" and waits until the maintainer approves the deployment
-# on github.com or in GitHub Mobile. Every new push to the PR needs a new approval.
+# The job "external-pr-gate" is a required status check on main. It passes at once for
+# people with write access to the repository (granted through the maintainers' team, so no
+# personal account is named here) and for the bots in .github/trusted-bots.txt. For anyone
+# else it runs in the protected environment "external-pr-approval" and waits until a
+# reviewer of that environment (the maintainers' team) approves the deployment on
+# github.com or in GitHub Mobile. Every new push to the PR needs a new approval.
 #
 # pull_request_target is used so the gate also runs for forks. It is safe here because the
 # workflow never checks out or runs code from the pull request: it reads one file from the
-# base branch through the API and labels the PR.
+# base branch and the author's permission through the API, and labels the PR.
 name: External PR gate
 
 on:
@@ -31,7 +33,7 @@ jobs:
       trusted: ${{ steps.check.outputs.trusted }}
     steps:
       - id: check
-        name: Is the author in .github/trusted-authors.txt on the base branch?
+        name: Does the author have write access, or is it a trusted bot?
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -40,17 +42,21 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          list=$(gh api "repos/$REPO/contents/.github/trusted-authors.txt?ref=$BASE" \
-                   -H "Accept: application/vnd.github.raw" || true)
           author=$(printf '%s' "$AUTHOR" | tr '[:upper:]' '[:lower:]')
-          if printf '%s\n' "$list" | sed 's/#.*//; s/[[:space:]]//g' | tr '[:upper:]' '[:lower:]' \
+          bots=$(gh api "repos/$REPO/contents/.github/trusted-bots.txt?ref=$BASE" \
+                   -H "Accept: application/vnd.github.raw" || true)
+          role=$(gh api "repos/$REPO/collaborators/$AUTHOR/permission" --jq '.role_name // .permission' || echo none)
+          if printf '%s\n' "$bots" | sed 's/#.*//; s/[[:space:]]//g' | tr '[:upper:]' '[:lower:]' \
                | grep -qxF -- "$author"; then
             echo "trusted=true" >> "$GITHUB_OUTPUT"
-            echo "Trusted author: $AUTHOR"
+            echo "Trusted bot."
+          elif [ "$role" = admin ] || [ "$role" = maintain ] || [ "$role" = write ]; then
+            echo "trusted=true" >> "$GITHUB_OUTPUT"
+            echo "Author has $role access."
           else
             echo "trusted=false" >> "$GITHUB_OUTPUT"
-            echo "External author: $AUTHOR. Waiting for the maintainer's approval."
-            gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=external" -f "labels[]=needs-darek" >/dev/null
+            echo "External author ($role access). Waiting for approval by the MishMesh Team."
+            gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=external" -f "labels[]=approval-needed" >/dev/null
           fi
 
   approval:
@@ -73,6 +79,6 @@ jobs:
           if [ "$TRUSTED" = true ]; then
             echo "Trusted author, no approval needed."
           else
-            echo "Approved by the maintainer through the external-pr-approval environment."
-            gh api -X DELETE "repos/$REPO/issues/$PR/labels/needs-darek" >/dev/null 2>&1 || true
+            echo "Approved by the MishMesh Team through the external-pr-approval environment."
+            gh api -X DELETE "repos/$REPO/issues/$PR/labels/approval-needed" >/dev/null 2>&1 || true
           fi

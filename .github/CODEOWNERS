@@ -1,15 +1,15 @@
-# Default owner until area maintainers are appointed.
+# Code owners: the MishMesh Team (GitHub team mishmesh-network/mishmesh-team) until area teams exist.
 # Every pull request needs approval from a human code owner (see AI_POLICY.md).
-*                   @porczynski
-/docs/              @porczynski
-/agent/             @porczynski
-/drivers/           @porczynski
-/image/             @porczynski
-/openwrt-feed/      @porczynski
-/mesh/              @porczynski
-/rns/               @porczynski
-/services/          @porczynski
-/AI_POLICY.md       @porczynski
-/AGENTS.md          @porczynski
-/CLAUDE.md          @porczynski
-/.github/           @porczynski
+*                   @mishmesh-network/mishmesh-team
+/docs/              @mishmesh-network/mishmesh-team
+/agent/             @mishmesh-network/mishmesh-team
+/drivers/           @mishmesh-network/mishmesh-team
+/image/             @mishmesh-network/mishmesh-team
+/openwrt-feed/      @mishmesh-network/mishmesh-team
+/mesh/              @mishmesh-network/mishmesh-team
+/rns/               @mishmesh-network/mishmesh-team
+/services/          @mishmesh-network/mishmesh-team
+/AI_POLICY.md       @mishmesh-network/mishmesh-team
+/AGENTS.md          @mishmesh-network/mishmesh-team
+/CLAUDE.md          @mishmesh-network/mishmesh-team
+/.github/           @mishmesh-network/mishmesh-team
