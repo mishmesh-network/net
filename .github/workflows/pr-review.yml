@@ -1,0 +1,53 @@
+# Automatic review of pull requests from outside contributors (docs/community/pull-request-security.md).
+#
+# Runs .github/scripts/pr_review.py from the BASE branch. It reads the pull request through
+# the GitHub API only, never checks out or runs its code, and only comments, labels and
+# requests a review. It never approves or merges: the external-pr-gate does the gating.
+#
+# AI levels: GitHub Models (free allowance, GITHUB_TOKEN with models: read), then OpenRouter
+# free models (secret OPENROUTER_API_KEY in the "ai-review" environment). If both are out of
+# quota the comment says so and keeps the rule-based result. Re-run with the "ai-review" label.
+name: PR review
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
+
+permissions: {}
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: review external PR
+    if: github.event.action != 'labeled' || github.event.label.name == 'ai-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Holds the OpenRouter key and the Discord webhook. Do not add required reviewers here.
+    environment: ai-review
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      models: read
+    steps:
+      - name: Check out the base branch (never the PR)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/pr_review.py
+            .github/trusted-authors.txt
+            AI_POLICY.md
+          sparse-checkout-cone-mode: false
+      - name: Review
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          DISCORD_PR_WEBHOOK: ${{ secrets.DISCORD_PR_WEBHOOK }}
+          PR_REVIEW_GH_MODEL: ${{ vars.PR_REVIEW_GH_MODEL }}
+          PR_REVIEW_OPENROUTER_MODELS: ${{ vars.PR_REVIEW_OPENROUTER_MODELS }}
+        run: python3 -I .github/scripts/pr_review.py

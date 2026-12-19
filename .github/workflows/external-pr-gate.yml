@@ -1,0 +1,78 @@
+# Gate for pull requests from outside contributors (docs/community/pull-request-security.md).
+#
+# The job "external-pr-gate" is a required status check on main. For accounts listed in
+# .github/trusted-authors.txt it passes at once. For anyone else it runs in the protected
+# environment "external-pr-approval" and waits until the maintainer approves the deployment
+# on github.com or in GitHub Mobile. Every new push to the PR needs a new approval.
+#
+# pull_request_target is used so the gate also runs for forks. It is safe here because the
+# workflow never checks out or runs code from the pull request: it reads one file from the
+# base branch through the API and labels the PR.
+name: External PR gate
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: external-pr-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  classify:
+    name: classify author
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      trusted: ${{ steps.check.outputs.trusted }}
+    steps:
+      - id: check
+        name: Is the author in .github/trusted-authors.txt on the base branch?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          list=$(gh api "repos/$REPO/contents/.github/trusted-authors.txt?ref=$BASE" \
+                   -H "Accept: application/vnd.github.raw" || true)
+          author=$(printf '%s' "$AUTHOR" | tr '[:upper:]' '[:lower:]')
+          if printf '%s\n' "$list" | sed 's/#.*//; s/[[:space:]]//g' | tr '[:upper:]' '[:lower:]' \
+               | grep -qxF -- "$author"; then
+            echo "trusted=true" >> "$GITHUB_OUTPUT"
+            echo "Trusted author: $AUTHOR"
+          else
+            echo "trusted=false" >> "$GITHUB_OUTPUT"
+            echo "External author: $AUTHOR. Waiting for the maintainer's approval."
+            gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=external" -f "labels[]=needs-darek" >/dev/null
+          fi
+
+  approval:
+    # This job's name is the required status check.
+    name: external-pr-gate
+    needs: classify
+    runs-on: ubuntu-latest
+    # No environment (passes at once) for trusted authors; the protected environment otherwise.
+    environment: ${{ needs.classify.outputs.trusted != 'true' && 'external-pr-approval' || '' }}
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Record the decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          TRUSTED: ${{ needs.classify.outputs.trusted }}
+        run: |
+          if [ "$TRUSTED" = true ]; then
+            echo "Trusted author, no approval needed."
+          else
+            echo "Approved by the maintainer through the external-pr-approval environment."
+            gh api -X DELETE "repos/$REPO/issues/$PR/labels/needs-darek" >/dev/null 2>&1 || true
+          fi

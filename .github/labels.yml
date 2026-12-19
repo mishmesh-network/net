@@ -21,3 +21,9 @@
 - { name: "good first issue",     color: "7057ff", description: "Good for newcomers" }
 - { name: "help wanted",          color: "008672", description: "Extra attention is needed" }
 - { name: "legal",                color: "5319e7", description: "Spectrum, privacy or financial regulation" }
+- { name: "external",             color: "fbca04", description: "Pull request from an outside contributor; waits for the maintainer's approval" }
+- { name: "needs-darek",          color: "b60205", description: "Waiting for the maintainer to approve the external-pr-gate" }
+- { name: "ai-review",            color: "c5def5", description: "Run the automatic PR review (again)" }
+- { name: "ai: merge-ok",         color: "0e8a16", description: "PR review bot: can be merged after a maintainer's review" }
+- { name: "ai: changes",          color: "fbca04", description: "PR review bot: needs changes" }
+- { name: "ai: reject",           color: "b60205", description: "PR review bot: should be closed" }
