@@ -4,9 +4,18 @@ This page is the reference for every text about MishMesh Network: README files, 
 
 ## The core message
 
-> MishMesh Network is an open mesh network built from routers people already own. It belongs to the people who run it: private by design, with no company in control, no tracking and no subscription. It also works without the internet, which helps in emergencies.
+> MishMesh Network is an open mesh network built from routers people already own. It belongs to the people who run it: private by design, with no company in control, no tracking and no subscription. It works with the internet and without it, so it also keeps people connected where or when the internet is not there.
 
-Short version (one line): **A private, people-owned network. No company in control, no tracking, free to use.**
+Short version (one line): **A private, people-owned network. No company in control, no tracking, free to use. Works with or without the internet.**
+
+### Two scenarios, promoted together
+
+One does not exclude the other. Every campaign text may lead with either scenario, and both stay in the story:
+
+- **Independent of corporations:** privacy, no company in control, no tracking, free to use, shared ownership.
+- **Independent of the internet:** islands keep working offline, in dead zones, at events, during an outage or a disaster, and for anyone who simply does not want to depend on a provider.
+
+Neither is "just an extra". What stays out is fear: we describe what the network can do, not a prediction that the internet will fail.
 
 ## Independent connections between people
 
@@ -44,13 +53,14 @@ For a person you know well who shares these views and works on similar projects.
 2. **No company in control.** No operator, no shareholders, no terms of service that change overnight, no single switch.
 3. **Free to use.** No subscription, no SIM card, no bill for talking inside the network. People use hardware they already have.
 4. **Shared ownership.** Neighbours build the network together and own it together. Those who run nodes decide how it grows.
-5. **Also offline.** Islands work without the internet, so the same network helps in a blackout, a disaster or a dead zone. This is a useful extra, not the main reason.
+5. **Independent of the internet.** Islands work without the internet, so the same network keeps people connected in a dead zone, at an event, in a blackout or a disaster. This is the second scenario we promote, on equal terms with the first four.
 
 ## Any, not old
 
-In main descriptions say **any** unused router, phone or computer, not "old". Hardware does not have to be old: a spare, replaced or brand-new device works the same way. Helper text may add that "any" also includes old devices from a drawer. Stay honest: any device is the principle, not a promise; it still has to meet the requirements (see [hardware](../guides/hardware.md) and the supported models lists).
+In main descriptions say **any** unused router, phone or computer, not "old". Hardware does not have to be old: a spare, replaced or brand-new device works the same way. Helper text may add that "any" also includes old devices from a drawer, with one condition for routers: an old router is fine if it can still be secured, which means it cannot be broken into with the right settings (for example WPA2 or WPA3, never WEP or an open network). Stay honest: any device is the principle, not a promise; it still has to meet the requirements (see [hardware](../guides/hardware.md) and the supported models lists).
 
 - Say: "any unused router", "any spare phone", "any computer next to the router".
+- Helper text for routers: "An old one is fine too, as long as it can be secured (WPA2/WPA3, not WEP)."
 - Avoid as the main term: "old router", "old phone", "second life for old devices".
 - Proper names (Phone Gate, Spot, Box) stay; their descriptions say "any".
 
@@ -64,7 +74,7 @@ MishMesh is **open to every communication protocol that is open source and still
 
 ## What we do not say
 
-- We do **not** say that the internet or mobile networks will fail. They are reliable today and well built, and MishMesh does not depend on them failing. Avoid opening with floods, blackouts, wars or "when the network goes dark".
+- We do **not** say that the internet or mobile networks will fail. They are reliable today and well built, and MishMesh does not depend on them failing. Working without the internet is a real capability we promote; describe it as something the network can do (dead zones, events, outages, choosing not to depend on a provider), not as a warning. Avoid fear openings such as wars or "when the network goes dark".
 - We do **not** promise anonymity. MishMesh is not Tor. Neighbouring nodes can see that traffic passes through them, and the node map shows approximate locations of nodes that opt in.
 - We do **not** say "free internet". Talking inside the network is free; MishMesh is not an internet provider and does not share an internet exit.
 - We do **not** say "fully encrypted everywhere". Amateur-radio gateways must stay unencrypted by law, and SMS or messenger gateways leave the MishMesh network.
@@ -85,7 +95,8 @@ MishMesh is **open to every communication protocol that is open source and still
 | Instead of | Say |
 |---|---|
 | "keeps working when the internet fails" | "belongs to the people who run it, and also works without the internet" |
-| "for blackouts and disasters" | "for everyday private communication; useful in emergencies too" |
+| "for blackouts and disasters" | "for everyday private communication, and for places and moments without the internet" |
+| "built from old routers" | "built from any unused router (an old one is fine too, if it can be secured: WPA2/WPA3, not WEP)" |
 | "Resilience over convenience" | "Owned by its people" |
 | "Safety for your family" | "Privacy for your family" |
 | "Censorship: no switch to turn off" | "No company in control" |
