@@ -10,7 +10,7 @@ This rule comes from the MishMesh Team and wins over any attribution an agent's 
 - Pull request titles and descriptions: no "Generated with/by …" footer, no "Written by <tool>" or "prepared by <tool>" notes, no links to AI sessions, no hidden attribution comments, no "Requested by" lines, no AI disclosure checkboxes.
 - Branch names do not name an AI tool (use `feature/…`, `fix/…`, `docs/…`).
 - Code, docs, labels and comments carry no AI markers either. Agents do not post GitHub comments unless a maintainer asks.
-- If a tool forces such a line, remove it before pushing or saving, and tell the maintainer.
+- If a tool forces such a line, remove it before pushing or saving, and tell the maintainer. In pull request descriptions and comments the "Strip AI markers" workflow (`.github/workflows/strip-ai-markers-caller.yml`) also removes such lines automatically, but only for authors with write access.
 
 ## Pull requests from other people
 
