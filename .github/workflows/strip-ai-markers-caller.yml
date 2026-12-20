@@ -1,0 +1,27 @@
+# Removes AI tool signatures from pull request descriptions and comments written by the
+# MishMesh Team. The logic lives in the organization's reusable workflow (see its header):
+# https://github.com/mishmesh-network/.github/blob/main/.github/workflows/strip-ai-markers.yml
+#
+# pull_request_target is safe here: the reusable workflow never checks out or runs code from
+# the pull request; it only edits text through the GitHub API, and only for authors with
+# write access.
+name: Strip AI markers
+
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout, API edits only
+    types: [opened, edited, reopened, synchronize]
+  issue_comment: # zizmor: ignore[dangerous-triggers] no checkout, API edits only
+    types: [created, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+
+permissions: {}
+
+jobs:
+  strip:
+    permissions:
+      contents: read
+      pull-requests: write
+    # Our own organization's workflow, kept on main so one change updates every repository.
+    # Changes to it need a review by the MishMesh Team (CODEOWNERS of mishmesh-network/.github).
+    uses: mishmesh-network/.github/.github/workflows/strip-ai-markers.yml@main # zizmor: ignore[unpinned-uses] own org, team-reviewed
