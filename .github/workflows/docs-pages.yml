@@ -30,3 +30,31 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Second copy on Cloudflare Pages, which can send real security headers (docs/_headers).
+  # Setup and domain switch: docs/guides/docs-hosting.md. Remove the "deploy" job above and the
+  # Pages artifact after the switch.
+  cloudflare:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency: { group: docs-cloudflare }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - id: secrets
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, skipping. See docs/guides/docs-hosting.md."
+          fi
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: github-pages }
+      - if: steps.secrets.outputs.ok == 'true'
+        run: |
+          mkdir site && tar -xf artifact.tar -C site
+          # Fails harmlessly when the project already exists.
+          npx --yes wrangler@4.171.0 pages project create mishmesh-docs --production-branch=main || true
+          npx --yes wrangler@4.171.0 pages deploy site --project-name=mishmesh-docs --branch=main --commit-dirty=true

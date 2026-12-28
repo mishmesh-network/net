@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """MkDocs hook: add a strict Content-Security-Policy to every page of the docs site.
 
-GitHub Pages cannot send custom HTTP headers, so the policy goes into a <meta> element.
+The policy differs on every page and GitHub Pages cannot send custom HTTP headers, so it goes
+into a <meta> element. The other security headers are in docs/_headers (Cloudflare Pages).
 Material for MkDocs has a few small inline scripts and styles whose content depends on the
 page, so their SHA-256 hashes are calculated for each page. Browsers ignore frame-ancestors,
 report-uri and sandbox in <meta>; those need a real header.

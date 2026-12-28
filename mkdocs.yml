@@ -81,6 +81,7 @@ nav:
       - Testing and emulators: guides/testing.md
       - Test environments (Proxmox): guides/test-environments.md
       - Release checklist: guides/releasing.md
+      - Documentation hosting: guides/docs-hosting.md
   - Research:
       - Flashing from a web page: research/web-flashing.md
       - Open mesh and LoRa projects: research/open-mesh-projects.md
