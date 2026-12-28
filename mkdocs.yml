@@ -24,6 +24,16 @@ theme:
 
 extra_css: [assets/mishmesh.css]
 
+plugins:
+  - search
+  # Copies fonts and scripts from other servers (Google Fonts, unpkg) into the site at build time,
+  # so readers' browsers do not contact them.
+  - privacy:
+      links: false
+
+hooks:
+  - scripts/docs_csp.py # Content-Security-Policy in every page
+
 markdown_extensions:
   - admonition
   - tables

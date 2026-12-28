@@ -3,7 +3,7 @@ name: Docs site
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "overrides/**", "mkdocs.yml"]
+    paths: ["docs/**", "overrides/**", "mkdocs.yml", "scripts/docs_csp.py"]
   workflow_dispatch:
 
 permissions:

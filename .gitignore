@@ -19,3 +19,4 @@ image/out/
 agent/bin/
 drivers/.venv/
 .DS_Store
+.cache/
