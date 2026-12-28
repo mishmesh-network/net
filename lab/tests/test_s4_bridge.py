@@ -43,5 +43,7 @@ def test_islands_talk_through_bridges(lab_ready: None) -> None:
         ygg_b1 = b1.yggdrasil(multicast="^bat0$")
 
         assert ygg_a1.startswith("2") and ygg_b1.startswith("2")
-        assert a1.ping(ygg_b1, timeout=90), "a1 (island A) -> b1 (island B) over Yggdrasil"
+        # Usually takes about 30 s. In some CI runs Yggdrasil 0.5.5 needed about 90 s to find the
+        # path, even though every peering was up after 30 s.
+        assert a1.ping(ygg_b1, timeout=180), "a1 (island A) -> b1 (island B) over Yggdrasil"
         assert b1.ping(ygg_a1, timeout=30), "and back"

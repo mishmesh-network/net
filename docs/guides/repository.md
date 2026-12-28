@@ -16,7 +16,7 @@
 | `mesh/`, `rns/` | reference network settings, Reticulum notes | reference |
 | `services/` | portal and gateways plans | planned |
 | `lab/` | test bench and emulator plans | planned, separate workstream |
-| `.github/workflows/` | CI (Go tests and cross-compile for arm64/arm/mipsle/amd64, Python lint and tests, docs build, manifest validation, Reticulum-code policy), docs to GitHub Pages, release-please versioning | working |
+| `.github/workflows/` | CI (Go tests and cross-compile for arm64/arm/mipsle/amd64, Python lint and tests, docs build, manifest validation, Reticulum-code policy), docs to GitHub Pages and Cloudflare Pages ([docs hosting](docs-hosting.md)), release-please versioning | working |
 
 ## How to use it today
 
